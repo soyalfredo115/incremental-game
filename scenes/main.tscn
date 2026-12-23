@@ -1,0 +1,256 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
+[ext_resource type="Script" path="res://scripts/field.gd" id="field"]
+[ext_resource type="Script" path="res://scripts/zone_data.gd" id="zone_data"]
+[ext_resource type="Script" path="res://scripts/mower_audio.gd" id="audio"]
+[ext_resource type="PackedScene" path="res://scenes/mower.tscn" id="mower"]
+[ext_resource type="Shader" path="res://shaders/grass.gdshader" id="grass"]
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="ground"]
+
+[sub_resource type="Resource" id="z0"]
+script = ExtResource("zone_data")
+name = "Trigal seco"
+tip_color = Color(0.80, 0.62, 0.22, 1)
+dry_color = Color(0.90, 0.76, 0.36, 1)
+base_color = Color(0.34, 0.22, 0.07, 1)
+cut_color = Color(0.86, 0.74, 0.42, 1)
+height = 1.35
+flowers = 0
+
+[sub_resource type="Resource" id="z1"]
+script = ExtResource("zone_data")
+name = "Campo de lavanda"
+tip_color = Color(0.47, 0.29, 0.74, 1)
+dry_color = Color(0.62, 0.40, 0.78, 1)
+base_color = Color(0.14, 0.20, 0.12, 1)
+cut_color = Color(0.60, 0.66, 0.46, 1)
+height = 1.1
+flowers = 0
+
+[sub_resource type="Resource" id="z2"]
+script = ExtResource("zone_data")
+name = "Prado otoñal"
+tip_color = Color(0.82, 0.36, 0.12, 1)
+dry_color = Color(0.90, 0.58, 0.16, 1)
+base_color = Color(0.28, 0.10, 0.04, 1)
+cut_color = Color(0.86, 0.60, 0.32, 1)
+height = 1.0
+flowers = 300
+
+[sub_resource type="Resource" id="z3"]
+script = ExtResource("zone_data")
+name = "Pradera de flores"
+tip_color = Color(0.34, 0.62, 0.22, 1)
+dry_color = Color(0.52, 0.70, 0.28, 1)
+base_color = Color(0.07, 0.22, 0.08, 1)
+cut_color = Color(0.52, 0.78, 0.36, 1)
+height = 1.0
+flowers = 6000
+
+[sub_resource type="Resource" id="z4"]
+script = ExtResource("zone_data")
+name = "Jardín de casa"
+tip_color = Color(0.30, 0.56, 0.11, 1)
+dry_color = Color(0.55, 0.62, 0.17, 1)
+base_color = Color(0.06, 0.19, 0.04, 1)
+cut_color = Color(0.45, 0.72, 0.23, 1)
+height = 1.0
+flowers = 900
+
+[sub_resource type="Resource" id="z5"]
+script = ExtResource("zone_data")
+name = "Hierba alta"
+tip_color = Color(0.10, 0.44, 0.30, 1)
+dry_color = Color(0.22, 0.56, 0.36, 1)
+base_color = Color(0.02, 0.13, 0.10, 1)
+cut_color = Color(0.32, 0.64, 0.42, 1)
+height = 1.9
+flowers = 0
+
+[sub_resource type="StandardMaterial3D" id="outside_mat"]
+albedo_color = Color(0.36, 0.56, 0.2, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="outside_mesh"]
+material = SubResource("outside_mat")
+size = Vector2(700, 700)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.93, 0.9, 0.84, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="trunk"]
+albedo_color = Color(0.36, 0.24, 0.15, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="leaves"]
+albedo_color = Color(0.2, 0.43, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.25, 0.52, 0.85, 1)
+sky_horizon_color = Color(0.78, 0.88, 0.94, 1)
+ground_bottom_color = Color(0.36, 0.5, 0.26, 1)
+ground_horizon_color = Color(0.78, 0.88, 0.94, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.92, 0.86, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.74, 0.85, 0.92, 1)
+fog_density = 0.0022
+fog_sky_affect = 0.0
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0, 0, 0, 0.35)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="bar_fill"]
+bg_color = Color(0.72, 0.93, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="Main" type="Node3D"]
+script = ExtResource("main")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -38, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.62
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 65.0
+far = 500.0
+current = true
+
+[node name="Outside" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("outside_mesh")
+
+[node name="Field" type="Node3D" parent="."]
+script = ExtResource("field")
+zone_data = Array[ExtResource("zone_data")]([SubResource("z0"), SubResource("z1"), SubResource("z2"), SubResource("z3"), SubResource("z4"), SubResource("z5")])
+grass_shader = ExtResource("grass")
+ground_shader = ExtResource("ground")
+wood = SubResource("wood")
+trunk = SubResource("trunk")
+leaves = SubResource("leaves")
+
+[node name="Mower" parent="." node_paths=PackedStringArray("field") instance=ExtResource("mower")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 44)
+field = NodePath("../Field")
+
+[node name="Audio" type="Node" parent="." node_paths=PackedStringArray("mower", "field")]
+script = ExtResource("audio")
+mower = NodePath("../Mower")
+field = NodePath("../Field")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Top" type="VBoxContainer" parent="Hud"]
+offset_left = 22.0
+offset_top = 10.0
+offset_right = 342.0
+offset_bottom = 122.0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="Hud/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 12
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.9)
+theme_override_font_sizes/font_size = 52
+text = "0"
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Hud/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("bar_fill")
+show_percentage = false
+
+[node name="ZoneName" type="Label" parent="Hud/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.9)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Prompt" type="Label" parent="Hud"]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -150.0
+offset_bottom = -110.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.9)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Stats" type="Label" parent="Hud"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 14.0
+offset_right = -18.0
+grow_horizontal = 0
+theme_override_constants/outline_size = 8
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.9)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 0
+
+[node name="Message" type="Label" parent="Hud"]
+unique_name_in_owner = true
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/outline_size = 14
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.9)
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="Hud"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -44.0
+offset_bottom = -14.0
+grow_vertical = 0
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.07, 0.17, 0.05, 0.8)
+theme_override_font_sizes/font_size = 16
+text = "W/S: avanzar   ·   Ratón o A/D: girar   ·   E: abrir zona   ·   Rueda: tamaño de la podadora (prueba)   ·   C: cámara aérea   ·   R: volver a crecer"
