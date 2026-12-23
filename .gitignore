@@ -1,3 +1,2 @@
-.godot/
-/build/
-*.translation
+node_modules/
+dist/

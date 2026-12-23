@@ -1,0 +1,51 @@
+@font-face { font-family: Titular; src: url(../fuentes/lilita-one-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: Texto; src: url(../fuentes/nunito-latin-700-normal.woff2) format('woff2'); }
+:root { --tinta: #14300f; --papel: #fffdf0; --lima: #c6f04a; --rojo: #e2382a; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #a9d8ee; color: var(--papel); font: 700 16px/1.4 Texto, system-ui, sans-serif; user-select: none; -webkit-user-select: none; touch-action: none; }
+#mundo { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+b, h1, #usar, #aviso, #letreros strong { font-family: Titular, Texto, sans-serif; font-weight: 400; }
+
+/* el contorno se pinta por detrás de la letra */
+#hud, #letreros { --c: var(--tinta); text-shadow: 0 2px 0 var(--c), 0 -2px 0 var(--c), 2px 0 0 var(--c), -2px 0 0 var(--c), 1.5px 1.5px 0 var(--c), -1.5px 1.5px 0 var(--c), 1.5px -1.5px 0 var(--c), -1.5px -1.5px 0 var(--c); }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#cuenta { position: absolute; left: 22px; top: 16px; width: min(300px, 60vw); }
+#banco { display: flex; align-items: center; gap: 10px; transform-origin: 0 50%; }
+#banco svg { width: 40px; height: 40px; fill: var(--lima); stroke: var(--tinta); stroke-width: 2; paint-order: stroke; flex: none; }
+#banco b { font-size: 46px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#barra { height: 14px; margin: 8px 0 5px; border-radius: 7px; background: rgb(20 48 15 / .55); overflow: hidden; border: 2px solid var(--tinta); }
+#barra i { display: block; height: 100%; width: 0; background: var(--lima); }
+#datos { position: absolute; right: 18px; top: 14px; font-size: 14px; text-align: right; }
+#guia { position: absolute; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 15px; padding: 0 16px; }
+#usar { position: absolute; left: 50%; bottom: 25%; transform: translateX(-50%); font-size: 26px; text-align: center; width: max-content; max-width: 92vw; }
+#usar.puede { color: var(--lima); }
+#aviso { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: clamp(28px, 5vw, 46px); line-height: 1.2; opacity: 0; transition: opacity .35s; white-space: pre-line; padding: 0 16px; }
+#aviso.ver { opacity: 1; }
+
+#letreros { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+#letreros div { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; will-change: transform; }
+#letreros strong { display: block; font-size: 24px; line-height: 1.15; }
+
+#menu { position: fixed; inset: 0; overflow-y: auto; padding: clamp(20px, 7vh, 80px) clamp(22px, 6vw, 96px); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; background: linear-gradient(90deg, rgb(20 60 18 / .82), rgb(20 60 18 / .5) 38%, rgb(20 60 18 / 0) 68%); }
+#menu h1 { margin: 0; font-size: clamp(46px, 9vw, 104px); line-height: .92; max-width: 6em; color: var(--papel); text-shadow: 0 6px 0 var(--tinta); }
+#lema { margin: 0; font-size: 18px; max-width: 26em; }
+#jugar { font: 400 28px/1 Titular, sans-serif; color: var(--papel); background: var(--rojo); border: 0; border-radius: 12px; padding: 16px 38px 18px; box-shadow: 0 6px 0 #8f1a10; cursor: pointer; margin: 8px 0 14px; }
+#jugar:hover { background: #f04a3a; }
+#jugar:active { transform: translateY(4px); box-shadow: 0 2px 0 #8f1a10; }
+#jugar:disabled { background: #6f7f66; box-shadow: 0 6px 0 #45523e; font-size: 20px; }
+#opciones { display: grid; gap: 8px; }
+#opciones label { display: grid; grid-template-columns: 8em 180px; align-items: center; min-height: 40px; }
+select { font: inherit; color: var(--tinta); background: var(--papel); border: 0; border-radius: 8px; padding: 8px 10px; }
+input[type=range] { accent-color: var(--lima); width: 100%; height: 32px; margin: 0; }
+:focus-visible { outline: 3px solid var(--lima); outline-offset: 3px; }
+#consejo { margin: 0; font-size: 14px; max-width: 34em; }
+
+#tactil button { position: fixed; right: 18px; min-width: 88px; height: 52px; border: 2px solid var(--tinta); border-radius: 26px; background: rgb(255 253 240 / .85); color: var(--tinta); font: 700 16px Texto, sans-serif; }
+#tactil [data-a=usar] { bottom: 26px; }
+#tactil [data-a=camara] { bottom: 90px; }
+#tactil [data-a=pausa] { top: 48px; }
+#palanca { position: fixed; left: 26px; bottom: 26px; width: 124px; height: 124px; border-radius: 50%; background: rgb(20 48 15 / .35); border: 2px solid rgb(255 253 240 / .6); pointer-events: none; }
+#palanca i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgb(255 253 240 / .85); }
+@media (max-width: 700px) { #banco b { font-size: 34px; } #usar { font-size: 20px; } #cuenta { left: 14px; } }
+@media (max-height: 480px) { #menu { justify-content: flex-start; } }
