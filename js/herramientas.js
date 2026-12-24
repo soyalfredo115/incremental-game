@@ -7,12 +7,12 @@
   const U = K.U, T = K.Herramientas = {}, N = K.Manos = {};
   /* cadencia: pasadas por segundo; lejos: metros hasta donde llega; momento: parte de la pasada en la que actúa */
   T.lista = [
-    { id: 'mano', nombre: 'Las manos', precio: 0, tecla: 1, cadencia: 2, lejos: 2.3, momento: 0.42, largo: 0.1, alto: 0.26, dice: 'Arrancan y recogen' },
-    { id: 'guadana', nombre: 'Guadaña', precio: 300, tecla: 2, cadencia: 1.15, lejos: 2.1, momento: 0.42, largo: 1.25, alto: 0.12, dice: 'Corta un abanico y lo deja suelto' },
-    { id: 'rastrillo', nombre: 'Rastrillo', precio: 700, tecla: 3, cadencia: 1.3, lejos: 3.2, momento: 0.5, largo: 1.6, alto: 0.05, dice: 'Recoge las matas sueltas' },
-    { id: 'aspiradora', nombre: 'Tragahojas', precio: 6000, tecla: 4, cadencia: 1, lejos: 4.6, apunta: true, dice: 'Aspira todo lo que esté suelto' },
-    { id: 'petardos', nombre: 'Lanzapetardos', precio: 9000, tecla: 5, cadencia: 0.8, lejos: 14, momento: 0.02, apunta: true, dice: 'Arranca un corro entero y lo desperdiga' },
-    { id: 'cortacesped', nombre: 'Cortacésped', precio: 45000, tecla: 6, cadencia: 1, lejos: 1.6, carro: true, dice: 'Corta y recoge a la vez' },
+    { id: 'mano', nombre: 'Las manos', precio: 0, tecla: 1, cadencia: 2, lejos: 2.3, momento: 0.42, largo: 0.1, alto: 0.26 },
+    { id: 'guadana', nombre: 'Guadaña', precio: 900, tecla: 2, cadencia: 1.15, lejos: 2.1, momento: 0.42, largo: 1.25, alto: 0.12 },
+    { id: 'rastrillo', nombre: 'Rastrillo', precio: 2800, tecla: 3, cadencia: 1.3, lejos: 3.2, momento: 0.5, largo: 1.6, alto: 0.05 },
+    { id: 'aspiradora', nombre: 'Tragahojas', precio: 24000, tecla: 4, cadencia: 1, lejos: 4.6, apunta: true },
+    { id: 'petardos', nombre: 'Lanzapetardos', precio: 36000, tecla: 5, cadencia: 0.8, lejos: 14, momento: 0.02, apunta: true },
+    { id: 'cortacesped', nombre: 'Cortacésped', precio: 180000, tecla: 6, cadencia: 1, lejos: 1.6, carro: true },
   ];
   T.de = (id) => T.lista.find((h) => h.id === id);
 

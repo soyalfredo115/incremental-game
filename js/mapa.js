@@ -4,7 +4,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa = {};
-  M.PASO = 0.42; // metros entre matas
+  M.PASO = 0.2; // metros entre matas
 
   M.regiones = [
     { id: 'patio', nombre: 'El Granero', x0: -26, z0: -20, x1: 26, z1: 20 },
@@ -12,7 +12,7 @@
     { id: 'huerto', nombre: 'El Huerto Viejo', x0: 26, z0: -34, x1: 96, z1: 36 },
     { id: 'claro', nombre: 'El Claro', x0: -50, z0: -112, x1: 26, z1: -20 },
     { id: 'cantera', nombre: 'La Cantera', x0: -100, z0: -20, x1: -26, z1: 50 },
-    { id: 'pradera', nombre: 'La Gran Pradera', x0: 26, z0: -142, x1: 144, z1: -34 },
+    { id: 'pradera', nombre: 'La Gran Pradera', x0: 26, z0: -246, x1: 226, z1: -34 },
   ];
   M.region = (id) => M.regiones.find((r) => r.id === id);
 
@@ -20,18 +20,20 @@
      premio: lo que se queda para siempre al vaciarlo; base y punta: colores */
   const c = U.color;
   M.campos = [
-    { nombre: 'El Jardín', region: 'jardin', cx: 0, cz: 30.5, nx: 20, nz: 10, h: 0.15, dura: 1, vale: 1, premio: ['valor', 0.1], base: c(0.13, 0.50, 0.10), punta: c(0.62, 0.90, 0.24) },
-    { nombre: 'Bancal bajo', region: 'huerto', cx: 42, cz: 15, nx: 40, nz: 30, h: 0.3, dura: 1, vale: 1, premio: ['rapidez', 0.15], base: c(0.12, 0.52, 0.14), punta: c(0.55, 0.92, 0.30) },
-    { nombre: 'Bancal medio', region: 'huerto', cx: 42, cz: -15, nx: 50, nz: 40, h: 1.3, dura: 1, vale: 1, premio: ['valor', 0.15], base: c(0.20, 0.52, 0.06), punta: c(0.80, 0.93, 0.22) },
-    { nombre: 'Bancal alto', region: 'huerto', cx: 76, cz: 0, nx: 70, nz: 50, h: 2.4, dura: 2, vale: 2, premio: ['fuerza', 1], base: c(0.08, 0.47, 0.18), punta: c(0.45, 0.90, 0.38) },
-    { nombre: 'Claro de la entrada', region: 'claro', cx: -34, cz: -38, nx: 60, nz: 50, h: 0.6, dura: 2, vale: 2, premio: ['correr', 0.1], base: c(0.05, 0.45, 0.28), punta: c(0.42, 0.92, 0.55) },
-    { nombre: 'Claro del arroyo', region: 'claro', cx: 3, cz: -40, nx: 100, nz: 60, h: 1.2, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.10, 0.50, 0.12), punta: c(0.62, 0.95, 0.35) },
-    { nombre: 'Claro grande', region: 'claro', cx: -12, cz: -84, nx: 110, nz: 100, h: 2.2, dura: 4, vale: 4, premio: ['robots', 0.25], base: c(0.04, 0.42, 0.34), punta: c(0.38, 0.88, 0.62) },
-    { nombre: 'Cantera seca', region: 'cantera', cx: -52, cz: -5, nx: 100, nz: 50, h: -0.6, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.26, 0.46, 0.05), punta: c(0.84, 0.92, 0.30) },
-    { nombre: 'Cantera honda', region: 'cantera', cx: -50, cz: 31, nx: 100, nz: 70, h: -1.8, dura: 4, vale: 4, premio: ['fuerza', 2], base: c(0.22, 0.38, 0.06), punta: c(0.68, 0.80, 0.26) },
-    { nombre: 'Cantera del fondo', region: 'cantera', cx: -87, cz: 15, nx: 40, nz: 100, h: 0.6, dura: 5, vale: 5, premio: ['robots', 0.25], base: c(0.18, 0.42, 0.10), punta: c(0.80, 0.95, 0.46) },
-    { nombre: 'Pradera del sur', region: 'pradera', cx: 92, cz: -49, nx: 200, nz: 50, h: 1.4, dura: 6, vale: 7, premio: ['valor', 0.5], base: c(0.04, 0.38, 0.36), punta: c(0.46, 0.88, 0.80) },
-    { nombre: 'La Gran Pradera', region: 'pradera', cx: 92, cz: -100, nx: 200, nz: 170, h: 3, dura: 8, vale: 9, premio: ['valor', 1], base: c(0.06, 0.45, 0.16), punta: c(0.55, 0.95, 0.38) },
+    { nombre: 'El Jardín', region: 'jardin', cx: 0, cz: 30.5, nx: 42, nz: 21, h: 0.15, dura: 1, vale: 1, premio: ['valor', 0.1], base: c(0.13, 0.50, 0.10), punta: c(0.62, 0.90, 0.24) },
+    { nombre: 'Bancal bajo', region: 'huerto', cx: 42, cz: 15, nx: 84, nz: 63, h: 0.3, dura: 1, vale: 1, premio: ['rapidez', 0.15], base: c(0.12, 0.52, 0.14), punta: c(0.55, 0.92, 0.30) },
+    { nombre: 'Bancal medio', region: 'huerto', cx: 42, cz: -15, nx: 105, nz: 84, h: 1.3, dura: 1, vale: 1, premio: ['valor', 0.15], base: c(0.20, 0.52, 0.06), punta: c(0.80, 0.93, 0.22) },
+    { nombre: 'Bancal alto', region: 'huerto', cx: 76, cz: 0, nx: 150, nz: 200, h: 2.4, dura: 2, vale: 2, premio: ['fuerza', 1], base: c(0.08, 0.47, 0.18), punta: c(0.45, 0.90, 0.38) },
+    { nombre: 'Claro de la entrada', region: 'claro', cx: -34, cz: -38, nx: 126, nz: 105, h: 0.6, dura: 2, vale: 2, premio: ['correr', 0.1], base: c(0.05, 0.45, 0.17), punta: c(0.44, 0.92, 0.40) },
+    { nombre: 'Claro del arroyo', region: 'claro', cx: 3, cz: -40, nx: 210, nz: 126, h: 1.2, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.10, 0.50, 0.12), punta: c(0.62, 0.95, 0.35) },
+    { nombre: 'Claro grande', region: 'claro', cx: -12, cz: -87, nx: 320, nz: 210, h: 2.2, dura: 4, vale: 4, premio: ['robots', 0.25], base: c(0.04, 0.42, 0.20), punta: c(0.40, 0.90, 0.46) },
+    { nombre: 'Cantera seca', region: 'cantera', cx: -52, cz: -5, nx: 210, nz: 105, h: -0.6, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.26, 0.46, 0.05), punta: c(0.84, 0.92, 0.30) },
+    { nombre: 'Cantera honda', region: 'cantera', cx: -50, cz: 31, nx: 210, nz: 147, h: -1.8, dura: 4, vale: 4, premio: ['fuerza', 2], base: c(0.22, 0.38, 0.06), punta: c(0.68, 0.80, 0.26) },
+    { nombre: 'Cantera del fondo', region: 'cantera', cx: -87, cz: 15, nx: 84, nz: 250, h: 0.6, dura: 5, vale: 5, premio: ['robots', 0.25], base: c(0.18, 0.42, 0.10), punta: c(0.80, 0.95, 0.46) },
+    { nombre: 'Pradera del sur', region: 'pradera', cx: 136, cz: -50, nx: 840, nz: 120, h: 1.4, dura: 6, vale: 7, premio: ['valor', 0.5], base: c(0.05, 0.42, 0.20), punta: c(0.52, 0.92, 0.50) },
+    { nombre: 'La Gran Pradera', region: 'pradera', cx: 136, cz: -194, nx: 840, nz: 460, h: 3, dura: 8, vale: 9, premio: ['valor', 1], base: c(0.06, 0.45, 0.16), punta: c(0.55, 0.95, 0.38) },
+    { nombre: 'Loma del Viento', region: 'pradera', cx: 92.5, cz: -105, nx: 405, nz: 370, h: 4, dura: 7, vale: 8, premio: ['robots', 0.5], base: c(0.16, 0.48, 0.08), punta: c(0.76, 0.95, 0.30) },
+    { nombre: 'Pradera Honda', region: 'pradera', cx: 179.5, cz: -105, nx: 405, nz: 370, h: 0.8, dura: 7, vale: 8, premio: ['valor', 0.5], base: c(0.05, 0.42, 0.24), punta: c(0.44, 0.90, 0.52) },
   ];
   /* cada puerta pide la llave que da un campo; x, z: centro; dir: por dónde corre la valla */
   M.puertas = [
@@ -44,6 +46,7 @@
   ];
   M.puertas.forEach((p, i) => { p.i = i; p.abierta = p.llave === null; p.giro = p.abierta ? 1 : 0; });
 
+  M.LIM = { x0: -106, z0: -252, ancho: 348, fondo: 312, cx: 63, cz: -95 }; // lo que ocupa todo, y su centro
   M.total = 0;
   M.campos.forEach((q, i) => {
     q.i = i; q.total = q.nx * q.nz; M.total += q.total; q.r = M.region(q.region); (q.r.campos = q.r.campos || []).push(q); q.color = q.punta;

@@ -6,12 +6,13 @@
 (function () {
   const U = K.U, M = K.Mapa, Q = K.Matas, E = K.Eco, C = K.Cosas, R = K.Robots = {}, pon = U.pon; let esc;
   R.oye = { repara() {}, vende() {} };
-  R.TIPOS = { segador: { nombre: 'Segador', color: 0x5f6b2c, dice: 'Corta matas' }, recogedor: { nombre: 'Recogedor', color: 0x47663a, dice: 'Junta las sueltas en balas' }, cargador: { nombre: 'Cargador', color: 0x75692f, dice: 'Lleva las balas al tubo' } };
+  R.TIPOS = { segador: { nombre: 'Segador', color: 0x5f6b2c }, recogedor: { nombre: 'Recogedor', color: 0x47663a }, cargador: { nombre: 'Cargador', color: 0x75692f } };
   R.lista = [
-    ['segador', 'huerto', 54, 6, 450], ['recogedor', 'huerto', 56.5, 7.5, 450], ['cargador', 'huerto', 59.5, 6, 1000],
-    ['recogedor', 'claro', -20.5, -54, 2500], ['segador', 'claro', -20, -61, 2500], ['cargador', 'claro', -11, -60.5, 3500], ['segador', 'claro', 13, -61, 6000],
-    ['segador', 'cantera', -76, 4, 9000], ['recogedor', 'cantera', -73.8, 14, 9000], ['cargador', 'cantera', -77, 13, 12000], ['segador', 'cantera', -30, 12, 15000],
-    ['segador', 'pradera', 47.4, -57, 40000], ['recogedor', 'pradera', 47.4, -61.5, 40000], ['cargador', 'pradera', 40, -57, 50000], ['segador', 'pradera', 47.6, -80, 60000], ['recogedor', 'pradera', 47.6, -84, 60000], ['cargador', 'pradera', 40.5, -66, 70000],
+    ['segador', 'huerto', 54, 6, 1800], ['recogedor', 'huerto', 56.5, 7.5, 1800], ['cargador', 'huerto', 59.5, 6, 4000],
+    ['recogedor', 'claro', -20.5, -54, 10000], ['segador', 'claro', -20, -61, 10000], ['cargador', 'claro', -11, -60.5, 14000], ['segador', 'claro', 13, -61, 24000],
+    ['segador', 'cantera', -76, 4, 36000], ['recogedor', 'cantera', -73.8, 14, 36000], ['cargador', 'cantera', -77, 13, 48000], ['segador', 'cantera', -30, 12, 60000],
+    ['segador', 'pradera', 47.4, -57, 160000], ['recogedor', 'pradera', 47.4, -61.5, 160000], ['cargador', 'pradera', 40, -57, 200000], ['segador', 'pradera', 47.6, -80, 240000], ['recogedor', 'pradera', 47.6, -84, 240000], ['cargador', 'pradera', 40.5, -66, 280000],
+    ['segador', 'pradera', 134.4, -138, 400000], ['recogedor', 'pradera', 137.6, -138, 400000], ['cargador', 'pradera', 134.4, -134, 480000], ['segador', 'pradera', 137.6, -134, 600000], ['recogedor', 'pradera', 134.4, -130, 600000], ['cargador', 'pradera', 137.6, -130, 720000], ['segador', 'pradera', 134.4, -126, 900000], ['segador', 'pradera', 137.6, -126, 1200000],
   ].map(([tipo, region, x, z, precio], i) => ({ i, tipo, region: M.region(region), x, z, x0: x, z0: z, precio, bien: false, giro: i * 1.3, carga: E.carga(), meta: null, t: 0, trabaja: 0, atasco: 0, rodeo: 0, lado: 1, paso: 0 }));
 
   /* ------------------------------------------------------------------ reglas */
@@ -24,20 +25,18 @@
   }
   const HAZ = {
     segador(r, dt) {
-      if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.PLANTADA) { r.meta = Q.unaDe(r.region, r.x + Math.sin(r.i * 2.4) * 0.8, r.z + Math.cos(r.i * 2.4) * 0.8, Q.PLANTADA); if (r.meta < 0) { r.dice = 'Ya no queda nada plantado'; return; } }
-      r.dice = 'Cortando'; if (!va(r, Q.x[r.meta], Q.z[r.meta], 0.75, dt)) return; r.trabaja = 0.3; r.t += dt * 1.15 * E.val('segRapidez') * (1 + E.premio('robots')); if (r.t < 1) return; r.t = 0;
-      const n = E.val('segMatas'), F = E.val('segFuerza') + E.premio('fuerza'); for (const i of Q.masCercanas(Q.x[r.meta], Q.z[r.meta], 0.3 + 0.32 * Math.sqrt(n), Q.PLANTADA, n)) if (Q.tiron(i, F)) Q.suelta(i, Q.x[i] + (Math.random() - 0.5) * 0.5, Q.z[i] + (Math.random() - 0.5) * 0.5); if (Q.estado[r.meta] !== Q.PLANTADA) r.meta = -1;
+      if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.PLANTADA) { r.meta = Q.unaDe(r.region, r.x + Math.sin(r.i * 2.4) * 0.8, r.z + Math.cos(r.i * 2.4) * 0.8, Q.PLANTADA); if (r.meta < 0) return; } if (!va(r, Q.x[r.meta], Q.z[r.meta], 0.75, dt)) return; r.trabaja = 0.3; r.t += dt * 1.15 * E.val('segRapidez') * (1 + E.premio('robots')); if (r.t < 1) return; r.t = 0;
+      const n = E.val('segMatas'), F = E.val('segFuerza') + E.premio('fuerza'); for (const i of Q.masCercanas(Q.x[r.meta], Q.z[r.meta], Q.radio(n), Q.PLANTADA, n)) if (Q.tiron(i, F)) Q.suelta(i, Q.x[i] + (Math.random() - 0.5) * 0.5, Q.z[i] + (Math.random() - 0.5) * 0.5); if (Q.estado[r.meta] !== Q.PLANTADA) r.meta = -1;
     },
     recogedor(r, dt) {
       const tope = E.val('recBala'), empaca = () => { C.hazBala(r.x + Math.sin(r.giro) * 0.95, r.z + Math.cos(r.giro) * 0.95, r.carga); r.carga = E.carga(); r.meta = -1; };
-      if (r.carga.n >= tope) empaca(); if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.SUELTA) { r.meta = Q.unaDe(r.region, r.x, r.z, Q.SUELTA); if (r.meta < 0) { r.espera = (r.espera || 0) + dt; if (r.carga.n && r.espera > 4) empaca(); r.dice = 'Espera matas sueltas'; return; } } r.espera = 0;
-      r.dice = `Llenando la bala: ${r.carga.n} de ${tope}`; va(r, Q.x[r.meta], Q.z[r.meta], 0.3, dt); r.t += dt * 10 * E.val('recRapidez') * (1 + E.premio('robots')); let n = Math.floor(r.t); if (n < 1) return; r.t -= n; r.t = Math.min(r.t, 1); n = Math.min(n, tope - r.carga.n);
+      if (r.carga.n >= tope) empaca(); if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.SUELTA) { r.meta = Q.unaDe(r.region, r.x, r.z, Q.SUELTA); if (r.meta < 0) { r.espera = (r.espera || 0) + dt; if (r.carga.n && r.espera > 4) empaca(); return; } } r.espera = 0; va(r, Q.x[r.meta], Q.z[r.meta], 0.3, dt); r.t += dt * 44 * E.val('recRapidez') * (1 + E.premio('robots')); let n = Math.floor(r.t); if (n < 1) return; r.t = Math.min(r.t - n, 1); n = Math.min(n, tope - r.carga.n);
       for (const i of Q.masCercanas(r.x, r.z, 1.15, Q.SUELTA, n)) { if (M.campos[Q.campo[i]].r !== r.region) continue; const x = Q.x[i], z = Q.z[i], y = Q.alturaDe(i), c = Q.coge(i); r.carga.por[c]++; r.carga.n++; r.trabaja = 0.3; if (r.visto) Q.vuela(x, y + 0.15, z, r.x, M.alto(r.x, r.z) + 0.75, r.z, 0.3, 0.35, c, 0.2); }
     },
     cargador(r, dt) {
-      const q = C.embudoDe(r.region), balas = r.balas || (r.balas = []); if (!q.abierto) { r.dice = 'Falta destapar el tubo'; return; } const llena = balas.length >= E.val('carBalas');
-      if (!llena) { if (!r.meta || !C.balas.includes(r.meta)) { r.meta = null; let md = 1e9; for (const b of C.balas) if (M.regionEn(b.x, b.z) === r.region && !R.lista.some((o) => o !== r && o.bien && o.tipo === 'cargador' && o.meta === b)) { const d = Math.hypot(b.x - r.x, b.z - r.z); if (d < md) { md = d; r.meta = b; } } } if (r.meta) { r.dice = 'Va a por una bala'; if (va(r, r.meta.x, r.meta.z, 0.95, dt)) { C.quitaBala(r.meta); balas.push(r.meta); r.meta = null; } return; } }
-      if (!balas.length) { r.dice = 'Espera una bala'; return; } r.dice = 'Lleva la bala al tubo'; if (!va(r, q.x, q.z, 1.9, dt)) return;
+      const q = C.embudoDe(r.region, r.x, r.z), balas = r.balas || (r.balas = []); if (!q.abierto) return; const llena = balas.length >= E.val('carBalas');
+      if (!llena) { if (!r.meta || !C.balas.includes(r.meta)) { r.meta = null; let md = 1e9; for (const b of C.balas) if (M.regionEn(b.x, b.z) === r.region && !R.lista.some((o) => o !== r && o.bien && o.tipo === 'cargador' && o.meta === b)) { const d = Math.hypot(b.x - r.x, b.z - r.z); if (d < md) { md = d; r.meta = b; } } } if (r.meta) { if (va(r, r.meta.x, r.meta.z, 0.95, dt)) { C.quitaBala(r.meta); balas.push(r.meta); r.meta = null; } return; } }
+      if (!balas.length) return; if (!va(r, q.x, q.z, 1.9, dt)) return;
       const b = balas.pop(); let c = b.carga.por.findIndex(Boolean); const n = b.carga.n; if (r.visto) for (let i = 0; i < Math.min(14, n); i++) Q.vuela(r.x + (Math.random() - 0.5) * 0.6, M.alto(r.x, r.z) + 1.1, r.z + (Math.random() - 0.5) * 0.6, q.x + (Math.random() - 0.5) * 0.6, M.alto(q.x, q.z) + 1.2, q.z + (Math.random() - 0.5) * 0.6, 0.4 + Math.random() * 0.3, 1.2, c, 0.6); const g = E.vende(b.carga); q.pulso = 1; R.oye.vende(g, q);
     },
   };
@@ -56,7 +55,7 @@
     else if (r.tipo === 'recogedor') { pon(cu, U.caja(0.62, 0.3, 0.74, 0.04, 2), c, 0, 0.46, 0.03); caja(0.62, 0.2, 0.5, 0.3); cara(0.86, -0.2, 0.86); for (const x of [-0.25, 0.25]) tuerca(x, 0.5, -0.35); const b = new THREE.LatheGeometry([[0.1, 0], [0.12, 0.1], [0.22, 0.24], [0.25, 0.3], [0.22, 0.32], [0.17, 0.24], [0.04, 0.06]].map((q) => new THREE.Vector2(...q)), 6); pon(cu, b, oro, 0, 0.38, -0.32, -Math.PI / 2 - 0.45).scale.set(1.35, 1, 0.8); }
     else { pon(cu, U.caja(0.66, 0.24, 0.96, 0.03, 2), c, 0, 0.44, 0.05); cara(0.84, -0.34, 0.84); caja(0.56, 0.28, 0.66, 0.26); for (const x of [-0.27, 0.27]) tuerca(x, 0.44, -0.44); r.pila = [0, 1, 2, 3, 4, 5].map((i) => { const b = C.mallaBala(); b.scale.setScalar(0.72); b.position.set(0, 0.6 + i * 0.52, 0.28); b.visible = false; cu.add(b); return b; }); }
     r.humo = [0, 1, 2].map(() => pon(g, U.bola(0.13, 12), new THREE.MeshBasicMaterial({ color: 0x8a8f98, transparent: true, opacity: 0.6 }))); U.sombrea(g); U.funde(g, [...r.ruedas, ...r.ojos, r.luz, ...r.humo]); for (const h of r.humo) h.castShadow = false; esc.add(g);
-    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? [T.nombre, r.dice || '', 'hecho'] : [`${T.nombre} averiado`, num(r.precio) + ' monedas', E.monedas >= r.precio ? 'puede' : 'no', T.dice]), accion: () => (r.bien ? null : `reparar ${T.nombre.toLowerCase()} por ${num(r.precio)}`), usa: () => { if (r.bien || !E.paga(r.precio)) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
+    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [T.nombre, num(r.precio), E.monedas >= r.precio ? 'puede' : 'no']), accion: () => (r.bien ? null : 'Reparar'), usa: () => { if (r.bien || !E.paga(r.precio)) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
   }
   const roto = new THREE.Color(0x8b8f8c);
   R.monta = (escena) => { esc = escena; R.lista.forEach(haz); };

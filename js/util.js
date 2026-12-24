@@ -65,7 +65,7 @@
     uJug: { value: new THREE.Vector3() }, // x, z y cuánto aparta las matas
     uTira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z de la mata agarrada y cuánto se estira
     uMira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z, radio de lo que se va a coger; w: 1 si son sueltas
-    uNiebla: { value: new THREE.Color(0.50, 0.78, 0.92) }, uLejos: { value: new THREE.Vector2(35, 420) }, uSol: { value: new THREE.Vector3(0.62, 0.56, 0.42).normalize() },
+    uNiebla: { value: new THREE.Color(0.50, 0.78, 0.92) }, uLejos: { value: new THREE.Vector2(35, 520) }, uSol: { value: new THREE.Vector3(0.62, 0.56, 0.42).normalize() },
     // la misma luz que las lámparas de la escena (escenario.js), para que la hierba y el resto casen
     uLuzSol: { value: new THREE.Color() }, uLuzCielo: { value: new THREE.Color() }, uLuzSuelo: { value: new THREE.Color() },
     uSom: { value: null }, uSomM: { value: new THREE.Matrix4() }, uSomK: { value: 0 }, // sombras de la escena sobre la hierba

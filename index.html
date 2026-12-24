@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Cortar césped</title>
-  <meta name="claude:search" content="Juego incremental 3D en primera persona sobre cortar césped. Se arrancan matas a mano una a una, se llevan en la mochila a un embudo que las paga y se gastan las monedas en mejoras, herramientas y robots. Un solo mapa con un granero en medio, doce campos y 86.900 matas; al vaciar campos salen llaves para abrir puertas.">
+  <meta name="claude:search" content="Juego incremental 3D en primera persona sobre cortar césped. Se arrancan matas a mano una a una, se llevan en la mochila a un tubo de venta que las paga y se gastan las monedas en mejoras, herramientas y robots. Un solo mapa con un granero en medio, catorce campos y un millón de matas; al vaciar campos salen llaves para abrir puertas.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="stylesheet" href="css/juego.css">
 </head>
@@ -12,8 +12,7 @@
   <div id="letreros"></div>
   <div id="hud" hidden>
     <div id="cuenta">
-      <div id="campo"><header><b></b><span></span></header><p><span>Matas</span><span></span></p><div class="barra"><i></i></div><p><small></small></p></div>
-      <div id="meta"><small>Ahora</small><span></span></div>
+      <div id="campo"><header><b></b><span></span></header><div class="barra"><i></i></div><p></p></div>
     </div>
     <div id="arriba">
       <div id="banco"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#b9771b"/><circle cx="16" cy="16" r="12.4" fill="#f3b63a"/><circle cx="16" cy="16" r="9" fill="#e09a22"/><path d="M15 23C14 17 12 13 8 11c5-.5 7 2 8 6 .5-5 3-8 8-9-4 3-5 7-5 15z" fill="#fff3cf"/></svg><b>0</b></div>
@@ -22,13 +21,13 @@
     </div>
     <div id="mira"></div>
     <div id="numeros"></div>
-    <div id="usar" hidden></div>
+    <div id="usar" hidden><kbd></kbd><span></span></div>
     <div id="aviso"></div>
     <div id="abajo">
       <div id="bolsa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 29C14 18 10 11 3 8c8 0 11 4 13 9 1-7 5-12 13-14-6 5-9 13-9 26z" fill="#6aa81a"/><path d="M12 29C12 22 9 18 5 17c5-1 9 2 10 6zM21 29c0-6 2-10 7-12-2 3-3 7-3 12z" fill="#8cc63a"/></svg><span></span><div class="barra"><i></i></div></div>
       <div id="cinto"></div>
     </div>
-    <div id="datos"></div>
+    <div id="datos" hidden></div>
   </div>
   <div id="tactil" hidden>
     <div id="palanca"><i></i></div>
@@ -42,7 +41,6 @@
   </div>
   <div id="menu">
     <h1>Cortar césped</h1>
-    <p id="lema"></p>
     <button id="jugar" type="button" disabled>Cargando…</button>
     <button id="nueva" type="button" hidden>Empezar de nuevo</button>
     <button id="ajustes" type="button" aria-expanded="false" aria-controls="opciones">Ajustes</button>
@@ -53,6 +51,7 @@
       <label>Música <input id="musica" type="range" min="0" max="1" step="0.05"></label>
       <label>Sonido <input id="volumen" type="range" min="0" max="1" step="0.05"></label>
       <label>Sensibilidad <input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+      <label>Ver FPS <input id="verfps" type="checkbox"></label>
     </div>
     <p id="consejo"></p>
   </div>
@@ -66,6 +65,7 @@
   <script src="js/plantas.js"></script>
   <script src="js/escenario.js"></script>
   <script src="js/prado.js"></script>
+  <script src="js/ambiente.js"></script>
   <script src="js/entrada.js"></script>
   <script src="js/herramientas.js"></script>
   <script src="js/cosas.js"></script>

@@ -7,13 +7,13 @@
   V.movil = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   V.ORDEN = ['minima', 'baja', 'media', 'alta'];
   /* px: puntos por punto de pantalla, como mucho; mp: millones de puntos por imagen, como mucho;
-     cerca y medio: metros hasta los que las matas llevan todas las hojas, y la mitad; sombra: tamaño del mapa de sombras (0, sin sombras);
+     cerca y medio: metros hasta los que las matas llevan todas las hojas, y la mitad; lejos: hasta donde se dibuja una de cada 4, y luego una de cada 16; sombra: tamaño del mapa de sombras (0, sin sombras);
      prado: metros hasta los que se ve la hierba corta del suelo */
   const NIV = {
-    minima: { px: 0.8, mp: 0.6, cerca: 0.01, medio: 9, sombra: 0, prado: 9 },
-    baja: { px: 1, mp: 1, cerca: 4, medio: 18, sombra: 1024, prado: 15 },
-    media: { px: 1.25, mp: 2, cerca: 9, medio: 32, sombra: 2048, prado: 23 },
-    alta: { px: 2, mp: 3.7, cerca: 16, medio: 55, sombra: 2048, prado: 32 },
+    minima: { px: 0.8, mp: 0.6, cerca: 0.01, medio: 7, lejos: 34, sombra: 0, prado: 9 },
+    baja: { px: 1, mp: 1, cerca: 2, medio: 14, lejos: 55, sombra: 1024, prado: 15 },
+    media: { px: 1.25, mp: 2, cerca: 7, medio: 26, lejos: 85, sombra: 2048, prado: 23 },
+    alta: { px: 2, mp: 3.7, cerca: 13, medio: 42, lejos: 120, sombra: 2048, prado: 32 },
   };
   const cal = V.cal = {};
   V.fps = 0; V.escala = 1; V.nivel = V.movil ? 1 : 2; V.elegida = 'auto'; V.programa = V.integrada = false;

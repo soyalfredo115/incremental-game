@@ -1,7 +1,7 @@
 # Cortar césped
 
-Juego incremental 3D para navegador, en primera persona: un solo mapa con un granero en medio, doce campos y
-86.900 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un tubo de venta que las paga y se gastan
+Juego incremental 3D para navegador, en primera persona: un solo mapa con un granero en medio, catorce campos y
+1.012.704 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un tubo de venta que las paga y se gastan
 las monedas en mejoras, herramientas y robots. La forma de jugar y el estilo siguen a Quadrillion Carrots; los
 modelos, nombres, textos y sonidos son propios.
 Está hecho con HTML, CSS y JS, con three.js empaquetado. No hay compilación, ni imágenes, ni archivos de sonido.
@@ -25,7 +25,7 @@ La partida se guarda sola en el navegador cada 15 segundos, al comprar y al sali
 
 ## Cómo va
 
-1. Arrancar matas hasta llenar la mochila (5 al empezar) y echarlas al tubo celeste (en el código, `embudo`).
+1. Arrancar matas hasta llenar la mochila (20 al empezar) y echarlas al tubo celeste (en el código, `embudo`).
 2. Comprar mejoras: hay 28, casi todas de muchos niveles.
 3. Vaciar un campo da un premio para siempre y, en cinco de ellos, la llave de una puerta.
 4. En el granero se compran herramientas. Unas arrancan y dejan las matas sueltas (guadaña, petardos), otras las
@@ -46,11 +46,12 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `prado.js`: la hierba corta que cubre el suelo cerca del jugador (no se corta).
 - Aspecto: pintado a mano y muy vivo (verdes lima, cielo turquesa, madera con veta, metal naranja y verde con tornillos).
   Los materiales con manchas y veta salen de `U.mate`, `U.madera` y `U.metal` en `util.js`.
-- `sonido.js`: efectos y música.
+- `ambiente.js`: polen, mariposas y briznas que saltan. `sonido.js`: efectos y música.
+- Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
 - `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta` y ajuste automático.
 - `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y panel, cámara y bucle.
 
-Las matas se dibujan por trozos de 8 × 8 m, con tres figuras según la distancia. Un trozo solo se rehace cuando algo
+Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Un trozo solo se rehace cuando algo
 cambia en él, y los vuelos los calcula la tarjeta gráfica.
 
 ## Pruebas

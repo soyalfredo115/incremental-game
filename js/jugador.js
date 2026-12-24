@@ -26,7 +26,7 @@
   /** Dónde se apunta en el suelo y qué se cogería. */
   function apunta() {
     const d = J.def, lej = J.lejos(), mira = J.cabeceo < -0.04 ? (OJO + J.y) / Math.tan(-J.cabeceo) : 99, q = d.id === 'guadana' ? lej * 0.8 : U.lim(mira, 0.55, lej); J.px = J.x + J.fx() * q; J.pz = J.z + J.fz() * q; const m = U.comun.uMira.value; m.z = 0; J.meta = -1;
-    if (d.id === 'mano') { if (J.golpeando && meta < 0) { J.px = J.x + J.fx() * 1.1; J.pz = J.z + J.fz() * 1.1; } if (J.golpeando && !hecho && meta >= 0) { J.px = Q.x[meta]; J.pz = Q.z[meta]; } const i = J.golpeando && !hecho ? meta : (Q.masCercanas(J.px, J.pz, 1.3, -1, 12).find((k) => Math.hypot(Q.x[k] - J.x, Q.z[k] - J.z) < lej + 0.4) ?? -1); J.meta = i; if (i >= 0) m.set(Q.x[i], Q.z[i], 0.06 + 0.24 * Math.sqrt(cuantas(i)), Q.estado[i]); }
+    if (d.id === 'mano') { if (J.golpeando && meta < 0) { J.px = J.x + J.fx() * 1.1; J.pz = J.z + J.fz() * 1.1; } if (J.golpeando && !hecho && meta >= 0) { J.px = Q.x[meta]; J.pz = Q.z[meta]; } const i = J.golpeando && !hecho ? meta : (Q.masCercanas(J.px, J.pz, 0.9, -1, 12).find((k) => Math.hypot(Q.x[k] - J.x, Q.z[k] - J.z) < lej + 0.4) ?? -1); J.meta = i; if (i >= 0) m.set(Q.x[i], Q.z[i], Q.radio(cuantas(i)) - 0.05, Q.estado[i]); }
     else if (d.id === 'guadana') m.set(J.x + J.fx() * lej * 0.62, J.z + J.fz() * lej * 0.62, lej * 0.6, 0); else if (d.id === 'rastrillo') { const a = J.golpeando ? U.mez(2.5, 1, U.suave(0.2, 0.7, J.pasada)) : 2.2; J.px = J.x + J.fx() * a; J.pz = J.z + J.fz() * a; m.set(J.x + J.fx() * 1.9, J.z + J.fz() * 1.9, 1.5 * E.val('rasAncho'), 1); } else if (d.id === 'cortacesped') m.set(J.x + J.fx() * 1.25, J.z + J.fz() * 1.25, radioCorte(), 0);
   }
   const cuantas = (i) => E.val('cosecha') * (Q.estado[i] === Q.SUELTA ? 3 : 1), radioCorte = () => 1.05 * E.val('corAncho');
@@ -35,7 +35,7 @@
   function actua() {
     const id = J.def.id, fx = J.fx(), fz = J.fz(), r = Math.random;
     if (id === 'mano') {
-      if (meta < 0 || Q.estado[meta] === Q.FUERA) { J.oye.golpe(id, 0); return; } const est = Q.estado[meta], x = Q.x[meta], z = Q.z[meta], n = cuantas(meta), l = Q.masCercanas(x, z, 0.3 + 0.32 * Math.sqrt(n), est, n), F = J.fuerza(); let k = 0; for (const i of l) if (est === Q.SUELTA) { if (!gana(i)) break; k++; } else if (Q.tiron(i, F)) { gana(i); k++; }
+      if (meta < 0 || Q.estado[meta] === Q.FUERA) { J.oye.golpe(id, 0); return; } const est = Q.estado[meta], x = Q.x[meta], z = Q.z[meta], n = cuantas(meta), l = Q.masCercanas(x, z, Q.radio(n), est, n), F = J.fuerza(); let k = 0; for (const i of l) if (est === Q.SUELTA) { if (!gana(i)) break; k++; } else if (Q.tiron(i, F)) { gana(i); k++; }
       if (k) J.oye.arranca(k, x, z); else if (l.length) J.oye.resiste(x, z); return;
     }
     if (id === 'guadana') { const R = J.lejos(), l = [], F = J.fuerza(); let k = 0; Q.cerca(J.x, J.z, R, Q.PLANTADA, (i, d) => { const dx = Q.x[i] - J.x, dz = Q.z[i] - J.z; if (dx * fx + dz * fz > Math.sqrt(d) * 0.5) l.push(i); }); for (const i of l) if (Q.tiron(i, F)) { const a = 0.35 + r() * 0.7; Q.suelta(i, Q.x[i] + fx * a * 0.6 + fz * a, Q.z[i] + fz * a * 0.6 - fx * a); k++; } J.oye.golpe(id, k); if (k) J.oye.arranca(k, J.px, J.pz, true); return; }
@@ -48,17 +48,17 @@
 
   function usa(dt) {
     const d = J.def, id = d.id; J.usando = I.usa; if (I.clic) pedido = 0.35; I.clic = false; pedido -= dt; apunta(); const puedeSeguir = id !== 'mano' || E.val('mantener') > 0;
-    if (id === 'aspiradora') { if (!I.usa) return; debe += dt * 38 * E.val('aspFuerza'); let n = Math.floor(debe); if (n < 1) return; debe -= n; n = Math.min(n, 400); const L = J.lejos(), fx = J.fx(), fz = J.fz(), l = []; Q.cerca(J.x + fx * L * 0.5, J.z + fz * L * 0.5, L * 0.6, Q.SUELTA, (i) => { const dx = Q.x[i] - J.x, dz = Q.z[i] - J.z, e = Math.hypot(dx, dz); if (e < L && (e < 0.9 || dx * fx + dz * fz > e * 0.86)) l.push([e, i]); }); if (l.length && !J.hueco()) { if (J.lleno <= 0) { J.lleno = 1.6; J.oye.lleno(); } return; } l.sort((a, b) => a[0] - b[0]); let k = 0; for (const [, i] of l) { if (k >= n || !gana(i, k < 6)) break; k++; } if (k) J.oye.arranca(k, J.px, J.pz); return; }
+    if (id === 'aspiradora') { if (!I.usa) return; debe += dt * 170 * E.val('aspFuerza'); let n = Math.floor(debe); if (n < 1) return; debe -= n; n = Math.min(n, 1200); const L = J.lejos(), fx = J.fx(), fz = J.fz(), l = []; Q.cerca(J.x + fx * L * 0.5, J.z + fz * L * 0.5, L * 0.6, Q.SUELTA, (i) => { const dx = Q.x[i] - J.x, dz = Q.z[i] - J.z, e = Math.hypot(dx, dz); if (e < L && (e < 0.9 || dx * fx + dz * fz > e * 0.86)) l.push([e, i]); }); if (l.length && !J.hueco()) { if (J.lleno <= 0) { J.lleno = 1.6; J.oye.lleno(); } return; } l.sort((a, b) => a[0] - b[0]); let k = 0; for (const [, i] of l) { if (k >= n || !gana(i, k < 6)) break; k++; } if (k) J.oye.arranca(k, J.px, J.pz); return; }
     if (id === 'cortacesped') { if (!I.usa) return; const x = J.x + J.fx() * 1.25, z = J.z + J.fz() * 1.25, R = radioCorte(), F = J.fuerza(), l = []; for (const e of [Q.PLANTADA, Q.SUELTA]) { Q.cerca(x, z, R, e, (i) => l.push(i)); Q.cerca(J.x, J.z, 0.55, e, (i) => l.push(i)); } let k = 0; debe += dt; const golpe = debe > 0.12; if (golpe) debe = 0; for (const i of l) if (Q.estado[i] === Q.SUELTA) { if (J.hueco() > 0 && gana(i, k < 5)) k++; } else if (Q.estado[i] === Q.PLANTADA && golpe && Q.tiron(i, F)) { gana(i, k < 5); k++; } if (k) J.oye.arranca(k, x, z, J.hueco() < 1); return; }
     if ((!J.golpeando && I.usa && puedeSeguir) || (!J.golpeando && pedido > 0)) { J.golpeando = true; J.pasada = 0; hecho = false; J.turno = 1 - J.turno; meta = J.meta; pedido = 0; }
     const t = U.comun.uTira.value; t.z = 0; if (!J.golpeando) return; J.pasada += dt * d.cadencia * ritmo();
-    if (id === 'mano' && meta >= 0 && !hecho && Q.estado[meta] === Q.PLANTADA) t.set(Q.x[meta], Q.z[meta], U.suave(0.24, d.momento, J.pasada), 0);
+    if (id === 'mano' && meta >= 0 && !hecho && Q.estado[meta] === Q.PLANTADA) t.set(Q.x[meta], Q.z[meta], U.suave(0.24, d.momento, J.pasada), Q.radio(cuantas(meta)));
     if (!hecho && J.pasada >= d.momento) { hecho = true; actua(); t.z = 0; } if (J.pasada >= 1) J.golpeando = false;
   }
   /** Echa la mochila al embudo, en un chorro de un segundo más o menos. */
   function echa(dt) {
     const q = J.echa; if (!q) return; if (!J.carga.n || Math.hypot(q.x - J.x, q.z - J.z) > 6.2) { J.echa = null; return; }
-    debeEcha += dt * Math.max(14, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = M.alto(q.x, q.z) + 1.2; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.x + (Math.random() - 0.5) * 0.5, by, q.z + (Math.random() - 0.5) * 0.5, 0.45, 1.5, c, 0.6);
+    debeEcha += dt * Math.max(60, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = M.alto(q.x, q.z) + 1.2; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.x + (Math.random() - 0.5) * 0.5, by, q.z + (Math.random() - 0.5) * 0.5, 0.45, 1.5, c, 0.6);
     const g = E.vende(J.carga, n); q.pulso = 1; J.oye.echa(n, g, q); if (!J.carga.n) { J.echa = null; J.echaba = 0; }
   }
   /** Bala de recogedor al alcance: se puede echar a la mochila. */
@@ -71,5 +71,7 @@
     if (J.y <= 0 && I.pulsa('saltar')) { vy = 4.7 * Math.sqrt(E.val('salto')); J.y = 0.001; } if (J.y > 0) { vy -= 13.5 * dt; J.y = Math.max(0, J.y + vy * dt); }
     usa(dt); tiros(dt); echa(dt); if (!J.echa) J.echaba = 0; U.comun.uJug.value.set(J.x, J.z, Math.max(0, 1 - J.y * 2));
   };
+  /** De qué campo es la hierba de ese sitio: para el color de los trozos que saltan. */
+  J.golpeC = (x, z) => { const q = M.campoEn(x, z, 3); return q ? q.i : 0; };
   J.ojo = OJO;
 })();
