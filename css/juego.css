@@ -23,6 +23,19 @@ b, h1, #usar, #aviso, #letreros strong { font-family: Titular, Texto, sans-serif
 #aviso { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: clamp(28px, 5vw, 46px); line-height: 1.2; opacity: 0; transition: opacity .35s; white-space: pre-line; padding: 0 16px; }
 #aviso.ver { opacity: 1; }
 
+#tienda { position: absolute; left: 22px; top: 122px; display: grid; gap: 7px; width: 270px; }
+#tienda button { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 46px; padding: 5px 14px 5px 8px; border: 2px solid var(--tinta); border-radius: 10px; background: rgb(20 48 15 / .62); color: var(--papel); font: 700 15px/1.2 Texto, sans-serif; text-align: left; text-shadow: none; pointer-events: auto; }
+#tienda kbd { display: grid; place-items: center; height: 30px; border-radius: 7px; background: rgb(255 253 240 / .2); font: 400 17px Titular, sans-serif; }
+#tienda b { font-size: 18px; font-variant-numeric: tabular-nums; }
+#tienda .puede { background: var(--lima); color: var(--tinta); }
+#tienda .puede kbd { background: var(--tinta); color: var(--lima); }
+#tienda .compra { animation: compra .35s; }
+@keyframes compra { 40% { transform: scale(1.07); } }
+#numeros span { position: absolute; left: 0; top: 0; font: 400 26px Titular, sans-serif; color: var(--lima); animation: sube .9s ease-out forwards; }
+@keyframes sube { from { translate: 0 0; opacity: 1; } 60% { opacity: 1; } to { translate: 0 -70px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #tienda .compra { animation: none; } #numeros span { animation-duration: .5s; } }
+#nueva { font: 700 15px Texto, sans-serif; color: var(--papel); background: none; border: 2px solid rgb(255 253 240 / .6); border-radius: 8px; min-height: 44px; padding: 8px 16px; cursor: pointer; }
+
 #letreros { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
 #letreros div { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; will-change: transform; }
 #letreros strong { display: block; font-size: 24px; line-height: 1.15; }
@@ -42,10 +55,17 @@ input[type=range] { accent-color: var(--lima); width: 100%; height: 32px; margin
 #consejo { margin: 0; font-size: 14px; max-width: 34em; }
 
 #tactil button { position: fixed; right: 18px; min-width: 88px; height: 52px; border: 2px solid var(--tinta); border-radius: 26px; background: rgb(255 253 240 / .85); color: var(--tinta); font: 700 16px Texto, sans-serif; }
-#tactil [data-a=usar] { bottom: 26px; }
-#tactil [data-a=camara] { bottom: 90px; }
+#tactil [data-a=cortar] { bottom: 26px; width: 104px; height: 104px; border-radius: 50%; background: var(--rojo); color: var(--papel); font-size: 19px; }
+#tactil [data-a=mas] { bottom: 26px; right: 136px; }
+#tactil [data-a=usar] { bottom: 88px; right: 136px; }
+#tactil [data-a=camara] { top: 48px; right: 118px; }
 #tactil [data-a=pausa] { top: 48px; }
-#palanca { position: fixed; left: 26px; bottom: 26px; width: 124px; height: 124px; border-radius: 50%; background: rgb(20 48 15 / .35); border: 2px solid rgb(255 253 240 / .6); pointer-events: none; }
-#palanca i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: rgb(255 253 240 / .85); }
+#palanca { position: fixed; left: 26px; bottom: 10px; width: 96px; height: 96px; border-radius: 50%; background: rgb(20 48 15 / .35); border: 2px solid rgb(255 253 240 / .6); pointer-events: none; }
+#palanca i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: rgb(255 253 240 / .85); }
+body.tactil #tienda { top: 114px; left: 14px; width: 220px; gap: 5px; }
+body.tactil #tienda button { min-height: 44px; font-size: 13px; }
+body.tactil #tienda b { font-size: 15px; }
+body.tactil #banco b { font-size: 34px; }
+body.tactil #banco svg { width: 32px; height: 32px; }
 @media (max-width: 700px) { #banco b { font-size: 34px; } #usar { font-size: 20px; } #cuenta { left: 14px; } }
 @media (max-height: 480px) { #menu { justify-content: flex-start; } }

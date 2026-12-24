@@ -9,7 +9,7 @@
     geo.setAttribute('iSale', a); geo.setAttribute('iVel', b); geo.setAttribute('iTono', c); geo.instanceCount = N;
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: U.comun, vertexShader: `attribute vec4 iSale, iVel; attribute vec3 iTono; varying vec3 vC; ${U.GLSL}
       void main(){ float t = uT - iSale.w, v = 1.15; if (t < 0.0 || t > v) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; } float f = (1.0 - exp(-1.6 * t)) / 1.6; vec3 p = iSale.xyz + iVel.xyz * f; p.y = max(p.y - 4.6 * t * t, altura(p.xz) + 0.05);
-        float g = iVel.w * 9.0 + t * (iVel.w - 0.5) * 34.0, s = sin(g), k = cos(g); vec3 q = position * sqrt(uPod.z / 0.55) * (1.0 - smoothstep(0.75, v, t)); q.xy = vec2(k * q.x - s * q.y, s * q.x + k * q.y); q.yz = vec2(k * q.y - s * q.z, s * q.y + k * q.z); vC = iTono; gl_Position = projectionMatrix * viewMatrix * vec4(p + q, 1.0); }`,
+        float g = iVel.w * 9.0 + t * (iVel.w - 0.5) * 34.0, s = sin(g), k = cos(g); vec3 q = position * sqrt(max(uPod.z, 0.42) / 0.55) * (1.0 - smoothstep(0.75, v, t)); q.xy = vec2(k * q.x - s * q.y, s * q.x + k * q.y); q.yz = vec2(k * q.y - s * q.z, s * q.y + k * q.z); vC = iTono; gl_Position = projectionMatrix * viewMatrix * vec4(p + q, 1.0); }`,
       fragmentShader: `varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0);
         #include <colorspace_fragment>
       }` })); m.frustumCulled = false; m.renderOrder = 20; esc.add(m);

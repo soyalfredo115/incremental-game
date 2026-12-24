@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Cortar césped</title>
-  <meta name="claude:search" content="Juego incremental 3D en primera persona sobre cortar césped. Se conduce una podadora por un mapa enorme con seis zonas y millones de briznas, y el césped cortado sirve para abrir las zonas vecinas en el orden que se quiera. Colores vivos, colinas suaves y viento.">
+  <meta name="claude:search" content="Juego incremental 3D en primera persona sobre cortar césped. Se empieza arrancando hierba con las manos en un mapa enorme con seis zonas y millones de briznas. Lo cortado sirve para comprar tijeras, hoz, guadaña, desbrozadora, podadora y tractor, y para abrir las zonas vecinas. Colores vivos, colinas suaves y viento.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <link rel="stylesheet" href="css/juego.css">
 </head>
@@ -17,13 +17,15 @@
       <span id="zona"></span>
     </div>
     <div id="datos"></div>
+    <div id="tienda"><button data-q="herramienta"><kbd>1</kbd><span></span><b></b></button><button data-q="alcance"><kbd>2</kbd><span></span><b></b></button><button data-q="ritmo"><kbd>3</kbd><span></span><b></b></button></div>
+    <div id="numeros"></div>
     <div id="usar" hidden></div>
     <div id="guia"></div>
     <div id="aviso"></div>
   </div>
   <div id="tactil" hidden>
     <div id="palanca"><i></i></div>
-    <button data-a="usar">Abrir</button><button data-a="camara">Cámara</button><button data-a="pausa">Pausa</button>
+    <button data-a="cortar">Cortar</button><button data-a="mas">Cambiar</button><button data-a="usar">Abrir</button><button data-a="camara">Cámara</button><button data-a="pausa">Pausa</button>
   </div>
   <div id="menu">
     <h1>Cortar césped</h1>
@@ -36,6 +38,7 @@
       <label>Sonido <input id="volumen" type="range" min="0" max="1" step="0.05"></label>
       <label>Sensibilidad <input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
     </div>
+    <button id="nueva" type="button" hidden>Empezar de nuevo</button>
     <p id="consejo"></p>
   </div>
   <script>window.K = {}; window.onerror = function (m, f, l) { var b = document.getElementById('jugar'); if (b && !K.listo) b.textContent = 'No se pudo cargar: ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };</script>
@@ -47,7 +50,10 @@
   <script src="js/escenario.js"></script>
   <script src="js/efectos.js"></script>
   <script src="js/entrada.js"></script>
-  <script src="js/podadora.js"></script>
+  <script src="js/herramientas.js"></script>
+  <script src="js/vehiculos.js"></script>
+  <script src="js/jugador.js"></script>
+  <script src="js/guardado.js"></script>
   <script src="js/sonido.js"></script>
   <script src="js/interfaz.js"></script>
   <script src="js/main.js"></script>

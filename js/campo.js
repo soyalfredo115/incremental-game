@@ -9,7 +9,7 @@
   C.MATAS = 1760;                                   // por baldosa: 110 por m²
   C.DENSIDAD = C.MATAS * POR_MATA / (BALDOSA * BALDOSA);
   C.COLS = 3; C.FILAS = 2; C.ANCHO = 60; C.LARGO = 48;  // cada zona, en metros (múltiplos de 4)
-  C.PRECIOS = [100000, 400000, 1000000, 2000000, 3500000]; // la primera que abras, la segunda…
+  C.PRECIOS = [90000, 400000, 1200000, 2500000, 5000000]; // la primera que abras, la segunda…
   C.ACABA = 0.97;                                   // desde aquí lo que queda cae solo
   C.MARGEN = 0.6;                                   // lo que la podadora se separa de una valla
 
@@ -78,6 +78,9 @@
     for (let j = q[1]; j <= q[3]; j++) for (let i = q[0]; i <= q[2]; i++) if (!pix[(j * W + i) * 4]) r.push([i, j, (i - cx) * (i - cx) + (j - cz) * (j - cz)]);
     r.sort((a, b) => b[2] - a[2]); z.restos = r;
   }
+  /** Qué está cortado en una zona, un bit por celda, y al revés (null = toda). Para guardar la partida. */
+  C.lee = (z) => { const q = celdas(z), b = new Uint8Array(Math.ceil((q[2] - q[0] + 1) * (q[3] - q[1] + 1) / 8)); let k = 0; for (let j = q[1]; j <= q[3]; j++) for (let i = q[0]; i <= q[2]; i++, k++) if (pix[(j * W + i) * 4]) b[k >> 3] |= 1 << (k & 7); return b; };
+  C.pone = (z, b) => { const q = celdas(z); let k = 0, n = 0; for (let j = q[1]; j <= q[3]; j++) for (let i = q[0]; i <= q[2]; i++, k++) if (!b || (b[k >> 3] >> (k & 7)) & 1) { pix[(j * W + i) * 4] = 255; n += briznas(i, j); } z.cortadas = n; mancha(...q); };
   /** Vuelve a crecer desde el centro, en una ola. */
   C.crece = function (z) {
     if (!z.cortadas || z.frente < 1000) return; const q = celdas(z), u = new Uint32Array(pix.buffer);

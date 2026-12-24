@@ -54,10 +54,10 @@
   }
 
   E.monta = function (esc) {
-    hazCielo(esc); hazSuelo(esc); hazVallas(esc); hazArboles(esc);
+    hazCielo(esc); hazSuelo(esc); hazVallas(esc); hazArboles(esc); for (const v of vallas) if (v.b && v.a.abierta && v.b.abierta) v.r.visible = false; // ya abiertas en la partida guardada
     const caja = document.getElementById('letreros'); letreros = C.zonas.map((z) => { const d = document.createElement('div'); d.append(document.createElement('strong'), document.createElement('span')); d.firstChild.textContent = z.nombre; caja.append(d); return { z, d, p: new THREE.Vector3((z.x0 + z.x1) / 2, 6, (z.z0 + z.z1) / 2) }; });
   };
-  E.abre = (z) => { for (const v of vallas) if (v.b && v.a.abierta && v.b.abierta && v.t < 0 && (v.a === z || v.b === z)) v.t = 0; };
+  E.abre = (z) => { for (const v of vallas) if (v.b && v.a.abierta && v.b.abierta && v.r.visible && v.t < 0 && (v.a === z || v.b === z)) v.t = 0; };
   E.anda = (dt) => { for (const v of vallas) if (v.t >= 0 && v.r.visible) { v.t += dt / 0.8; const t = Math.min(1, v.t); v.r.position.y = -1.6 * t * t * (2.7 * t - 1.7); if (t >= 1) v.r.visible = false; } };
   const p = new THREE.Vector3();
   E.dibuja = function (cam, ver) {

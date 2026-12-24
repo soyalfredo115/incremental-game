@@ -48,7 +48,7 @@
       vec3 segada = mix(uBase[z] * 1.6, uSegada[z], 0.4 + 0.6 * hh) * (1.0 + 0.22 * franja(k));
       vec3 v = normalize(w - cameraPosition); float contra = pow(max(dot(v, uSol), 0.0), 3.0);
       vC = mix(segada, alta * (0.94 + 0.12 * fract(aDato.y * 97.0)) + punta * contra * h * 0.45, pie);
-      vC *= (1.0 - 0.36 * nube(raiz)) * mix(sombra(raiz), 1.0, h * pie * 0.7); vD = d;
+      vC *= 1.0 + 0.5 * mira(raiz) * pie * (0.3 + 0.7 * h); vC *= (1.0 - 0.36 * nube(raiz)) * mix(sombra(raiz), 1.0, h * pie * 0.7); vD = d;
       gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
     }`;
   const VFLOR = `
