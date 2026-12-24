@@ -1,7 +1,9 @@
-# Cortar césped (prototipo)
+# Cortar césped
 
-Juego incremental 3D para navegador: solo cortar césped, muchísimo, en un único mapa dividido en zonas.
-Se empieza arrancándolo con las manos y se va comprando algo mejor: tijeras, hoz, guadaña, desbrozadora, podadora y tractor.
+Juego incremental 3D para navegador, en primera persona: un solo mapa con un granero en medio, doce campos y
+86.900 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un embudo que las paga y se gastan
+las monedas en mejoras, herramientas y robots. La forma de jugar y el estilo siguen a Quadrillion Carrots; los
+modelos, nombres, textos y sonidos son propios.
 Está hecho con HTML, CSS y JS, con three.js empaquetado. No hay compilación, ni imágenes, ni archivos de sonido.
 
 ## Jugar
@@ -10,39 +12,44 @@ Abre `index.html` con doble clic. Si prefieres un servidor: `python -m http.serv
 
 | Acción | Teclado y ratón | Mando | Táctil |
 | --- | --- | --- | --- |
-| Andar | W A S D | Palanca izquierda | Palanca |
+| Andar, correr | W A S D, Mayús | Palanca izquierda, LT | Palanca (a fondo corre) |
 | Mirar | Ratón | Palanca derecha | Arrastrar a la derecha |
-| Cortar (mantén) | Clic o espacio | RT | Cortar |
-| Conducir podadora y tractor | W / S, ratón o A / D | RT / LT o palancas | Palanca |
-| Comprar herramienta, alcance, ritmo | 1, 2, 3 | Cruceta ↑ ← → | Tocar el botón |
-| Cambiar de herramienta | Rueda, X y Z | LB / RB | Cambiar |
-| Abrir la zona de al lado | E | A | Abrir |
-| Cámara lejana, al conducir | C | Y | Cámara |
-| Volver a crecer la zona | R | X | |
+| Arrancar, usar la herramienta | Clic o F | RT | Arrancar |
+| Vender, abrir, comprar, reparar | E | X | Usar |
+| Saltar | Espacio | A | Saltar |
+| Mejoras y plano | Tab o Q | Y | Mejoras |
+| Cambiar de herramienta | 1 a 6, rueda, X y Z | LB / RB | Cambiar |
 | Pausa y opciones | Esc / P | Start | Pausa |
 
-La partida se guarda sola en el navegador cada 10 segundos, al comprar y al salir o pausar.
+La partida se guarda sola en el navegador cada 15 segundos, al comprar y al salir o pausar.
+
+## Cómo va
+
+1. Arrancar matas hasta llenar la mochila (5 al empezar) y echarlas al embudo azul.
+2. Comprar mejoras: hay 28, casi todas de muchos niveles.
+3. Vaciar un campo da un premio para siempre y, en cinco de ellos, la llave de una puerta.
+4. En el granero se compran herramientas. Unas arrancan y dejan las matas sueltas (guadaña, petardos), otras las
+   recogen (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
+5. Los robots averiados se reparan: el segador corta, el recogedor hace balas y el cargador las lleva al embudo.
+6. Con todo vacío, la palanca del granero hace crecer el mapa entero y cada mata vale el doble.
 
 ## Archivos
 
 Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas en metros: x al este, z al sur, y arriba.
 
-- `campo.js`: las reglas del mapa. Zonas (nombre, colores, altura, flores), `PRECIOS`, corte y vallas. No dibuja nada.
-- `herramientas.js`: `T.lista` tiene cada herramienta con su precio, radio y cadencia. Debajo, sus figuras y las manos.
-- `jugador.js`: andar, conducir, las pasadas y las mejoras (`J.MEJORAS`). `vehiculos.js`: figura de la podadora y el tractor.
-- `guardado.js`: la partida. `hierba.js`: dibuja las briznas. `escenario.js`: cielo, suelo, vallas y árboles.
-- `efectos.js`: los recortes. `sonido.js`: todo el audio.
-- `rendimiento.js`: los niveles `minima|baja|media|alta` y el ajuste automático. Para ver uno: `?calidad=media`.
-- `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y menú, cámara y bucle.
+- `mapa.js`: regiones, campos (`M.campos`: tamaño, dureza, valor, premio y colores), puertas, alturas y choques.
+- `matas.js`: el estado de cada mata (plantada, suelta o fuera) y su dibujo.
+- `economia.js`: `E.lista` tiene cada mejora con su precio y su efecto. Monedas, premios y temporadas.
+- `herramientas.js`: la lista de herramientas y sus figuras. `jugador.js`: qué hace cada una, andar, cargar y vender.
+- `cosas.js`: embudos, puertas, llaves, puestos del granero, fuentes, cofres y balas. `robots.js`: los ayudantes.
+- `escenario.js`: cielo, terreno, vallas, plantas y granero. `sonido.js`: efectos y música.
+- `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta` y ajuste automático.
+- `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y panel, cámara y bucle.
 
-## Cómo aguanta tanto césped
-
-- Hay una sola baldosa de hierba de 4 × 4 m en memoria, que se repite girada por todo el mapa.
-- Cuanto más lejos está una mata, menos briznas se dibujan y más anchas son. Es un cambio continuo, sin saltos.
-  El contador cuenta siempre las del detalle completo.
-- Lo cortado vive en una textura para todo el mapa, con una celda cada 8 cm. En cada fotograma se sube solo el trozo que cambia.
+Las matas se dibujan por trozos de 8 × 8 m, con tres figuras según la distancia. Un trozo solo se rehace cuando algo
+cambia en él, y los vuelos los calcula la tarjeta gráfica.
 
 ## Pruebas
 
-`node tests/juego.js [mano] [reglas] [dibujo] [bucle]` (necesita Playwright con Chromium).
-Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja.
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
+Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

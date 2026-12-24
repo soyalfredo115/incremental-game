@@ -2,49 +2,44 @@
    index.html?prueba=1 no arranca el bucle: las pruebas usan K.paso(dt) y K.pinta() (tests/juego.js). */
 'use strict';
 (function () {
-  const U = K.U, C = K.Campo, J = K.Jugador, I = K.Entrada, V = K.Rend, S = K.Sonido, UI = K.UI, prueba = /[?&]prueba=1/.test(location.search), cv = document.getElementById('mundo');
-  let R, esc, cam, antes = 0, t = 0, detras = 0, lejos = false, mira = 0, ojo = 1.2, atras = 0, paseo = 0; K.jugando = false;
+  const U = K.U, M = K.Mapa, Q = K.Matas, E = K.Eco, C = K.Cosas, J = K.Jugador, I = K.Entrada, V = K.Rend, S = K.Sonido, UI = K.UI, R = K.Robots, prueba = /[?&]prueba=1/.test(location.search), cv = document.getElementById('mundo');
+  let G, esc, cam, antes = 0, t = 0, paseo = 0, tiembla = 0, montado = false; K.jugando = false;
 
-  function tam() { R.setPixelRatio(V.razon(innerWidth, innerHeight)); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : 64; cam.updateProjectionMatrix(); }
+  function tam() { G.setPixelRatio(V.razon(innerWidth, innerHeight)); G.setSize(innerWidth, innerHeight, false); G.shadowMap.enabled = V.cal.sombra > 0; K.Escenario.calidad(V.cal); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 80 : 68; cam.updateProjectionMatrix(); }
   function monta() {
-    try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: !V.movil, powerPreference: 'high-performance' }); } catch (e) { document.getElementById('jugar').textContent = 'Este equipo no puede mostrar 3D'; document.getElementById('consejo').textContent = 'Prueba a activar la aceleración de gráficos del navegador, o con otro navegador.'; return false; }
-    V.elegida = UI.ajustes.calidad; V.conoce(R.getContext()); R.toneMapping = THREE.NoToneMapping; esc = new THREE.Scene(); esc.fog = new THREE.Fog(U.comun.uNiebla.value, U.comun.uLejos.value.x, U.comun.uLejos.value.y); cam = new THREE.PerspectiveCamera(64, 1, 0.05, 600);
-    esc.add(new THREE.HemisphereLight(0xeaf4ff, 0x9ab070, 2.0)); const sol = new THREE.DirectionalLight(0xfff0d0, 2.0); sol.position.copy(U.comun.uSol.value); esc.add(sol);
-    K.Hierba.monta(esc); K.Escenario.monta(esc); K.Efectos.monta(esc); K.Vehiculos.monta(esc); esc.add(cam); K.Herramientas.monta(cam); I.monta(cv); UI.monta(tam); tam(); addEventListener('resize', tam); return true;
+    try { G = new THREE.WebGLRenderer({ canvas: cv, antialias: !V.movil, powerPreference: 'high-performance' }); } catch (e) { document.getElementById('jugar').textContent = 'Este equipo no puede mostrar 3D'; document.getElementById('consejo').textContent = 'Prueba a activar la aceleración de gráficos del navegador, o con otro navegador.'; return false; }
+    V.elegida = UI.ajustes.calidad; V.conoce(G.getContext()); G.toneMapping = THREE.NoToneMapping; G.shadowMap.type = THREE.PCFSoftShadowMap; esc = new THREE.Scene(); esc.fog = new THREE.Fog(U.comun.uNiebla.value, U.comun.uLejos.value.x, U.comun.uLejos.value.y); cam = new THREE.PerspectiveCamera(68, 1, 0.06, 700); esc.add(cam);
+    Q.monta(esc); K.Herramientas.monta(cam, esc); C.monta(esc); R.monta(esc); K.Escenario.monta(esc); I.monta(cv); UI.monta(tam); tam(); addEventListener('resize', tam); montado = true; return true;
   }
-  C.oye = {
-    corta: (n) => S.corta(n), acaba: (z) => { S.fiesta(); UI.di(`¡${z.nombre}, terminado!\nPulsa R para que vuelva a crecer`); },
-    abre: (z) => { S.fiesta(); K.Escenario.abre(z); UI.di(`Zona abierta: ${z.nombre}`); K.Guardado.guarda(); },
-  };
 
-  const enPantalla = new THREE.Vector3();
-  J.oye = {
-    golpe: (id, n, x, z) => { S.golpe(id); if (!n) return; enPantalla.set(x, U.loma(x, z) + 0.55, z).project(cam); UI.numero(n, U.lim((enPantalla.x + 1) / 2, 0.1, 0.9) * innerWidth, U.lim((1 - enPantalla.y) / 2, 0.15, 0.8) * innerHeight); },
-    compra: (q) => { S.compra(); UI.compra(q); K.Guardado.guarda(); },
-  };
+  const p3 = new THREE.Vector3(), en = (x, y, z) => { p3.set(x, y, z).project(cam); return [U.lim((p3.x + 1) / 2, 0.08, 0.92) * innerWidth, U.lim((1 - p3.y) / 2, 0.12, 0.85) * innerHeight]; }, numero = (s, x, z, cl, h = 0.8) => { const [a, b] = en(x, M.alto(x, z) + h, z); UI.numero(s, a, b, cl); };
+  Object.assign(J.oye, {
+    arranca: (n, x, z, suelta) => { S.mata(); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n) + (suelta ? (n === 1 ? ' suelta' : ' sueltas') : ''), x, z, suelta ? 'suelta' : ''); }, resiste: (x, z) => { S.resiste(); numero('¡Fuerte!', x, z, 'dura'); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.di('¡Mochila llena!', 1.5); },
+    echa: (n, g) => { UI.gana(g); S.moneda(); }, oro: (g, x, y, z) => { S.fiesta(); UI.gana(g); numero('¡Mata de oro! +' + U.monedas(g), x, z, 'oro', 1.3); }, estalla: () => { S.bum(); tiembla = 0.35; }, util: () => {},
+  });
+  Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta(); UI.di(`¡${q.nombre}, vacío!` + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` + (q.llave === 1 ? ' y una llave' : '') : ''), 4.5); } });
+  Object.assign(C.oye, { abre: (que, o) => { S.fiesta(); UI.di(que === 'puerta' ? `${o.nombre}, abierta` : 'Embudo abierto'); K.Guardado.guarda(); }, llave: () => { S.fiesta(); UI.di('¡Tienes una llave!'); }, cofre: (c) => { S.fiesta(); UI.gana(c.oro); numero('+' + U.monedas(c.oro), c.x, c.z, 'oro', 1.2); }, fuente: () => { S.fiesta(); UI.di(`Monedas dobles durante ${E.val('fuente')} segundos`); }, util: (h) => { S.fiesta(); UI.di(`${h.nombre}\n${h.dice}`); K.Guardado.guarda(); }, temporada: () => { S.fiesta(); UI.di(`Temporada nueva: cada mata vale ×${E.temporada}`, 5); K.Guardado.guarda(); } });
+  Object.assign(R.oye, { repara: (r) => { S.fiesta(); UI.di(`¡${R.TIPOS[r.tipo].nombre} reparado!\n${R.TIPOS[r.tipo].dice}`); K.Guardado.guarda(); }, vende: (g, q) => { UI.gana(g); if (Math.hypot(q.x - J.x, q.z - J.z) < 30) { S.moneda(); numero('+' + U.monedas(g), q.x, q.z, 'oro', 2); } } });
 
   function camara(dt) {
-    if (!K.jugando && !mira) { // portada: un paseo lento sobre el mapa
-      const a = t * 0.035 + 0.5; cam.position.set(Math.sin(a) * 62, 11, Math.cos(a) * 40); cam.lookAt(Math.sin(a + 0.9) * 26, 1, Math.cos(a + 0.9) * 14); return;
-    }
-    const d = J.def, auto = d.tipo === 'vehiculo', s = auto ? J.visto : 1; if (!mira) ojo = d.ojo; mira = 1; detras = U.hacia(detras, lejos && auto ? 1 : 0, dt / 0.5); ojo = U.sigue(ojo, d.ojo * s, 6, dt); atras = U.sigue(atras, auto ? d.atras * s : 0, 8, dt);
-    const k = U.suave(0, 1, detras), a = U.mez(atras, 4.6 * s, k), x = J.x - J.fx() * a, z = J.z - J.fz() * a, pie = Math.abs(J.vel) / 3; paseo += dt * (auto ? 9 : 4.2 * Math.min(1.6, pie));
-    cam.position.set(x, U.mez(K.Escenario.altura(J.x, J.z), K.Escenario.altura(x, z), 0.6) + U.mez(ojo, 3.2 * s, k) + Math.sin(paseo * (auto ? 1 : 2)) * (auto ? 0.012 : 0.026) * Math.min(1, pie), z); cam.rotation.set(J.cabeceo - k * 0.12, J.giro, 0, 'YXZ');
+    if (!K.jugando) { const a = t * 0.02 + 0.55; if (!montado || UI.empezado) return; cam.position.set(-3 + Math.sin(a) * 2, 3.6, 42.5); cam.lookAt(-4 + Math.sin(a) * 2, 1.3, 26); return; }
+    UI.empezado = true; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const k = tiembla * 0.12; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); cam.rotation.set(J.cabeceo, J.giro, 0, 'YXZ');
   }
+  function usa() { const c = C.cercana(J.x, J.z); if (c) { if (!c.usa()) S.niega(); return; } const b = J.bala(); if (b) { J.cogeBala(b); S.compra(); } }
   function paso(dt) {
     t += dt; U.comun.uT.value = t; if (K.jugando) {
-      I.lee(dt); if (I.pulsa('pausa')) UI.pausa(); if (I.pulsa('camara')) lejos = !lejos; if (I.pulsa('mas')) J.cambia(1); if (I.pulsa('menos')) J.cambia(-1); for (const q of ['herramienta', 'alcance', 'ritmo']) if (I.pulsa(q) && !J.compra(q)) S.niega();
-      if (I.pulsa('usar')) { const v = C.vecina(J.x, J.z, 3); if (v && !C.abre(v)) S.niega(); } if (I.pulsa('crece')) { const z = C.zonaEn(J.x, J.z); if (z) C.crece(z); }
-      J.anda(dt); C.anda(dt); K.Escenario.anda(dt); UI.anda(dt); K.Guardado.anda(dt);
-    }
-    S.anda(dt, K.jugando);
+      I.lee(dt); if (I.pulsa('pausa')) { if (UI.panel) UI.mejoras(false); else UI.pausa(); } if (I.pulsa('mejoras')) UI.mejoras(!UI.panel); if (UI.panel) { I.mx = I.mz = I.gx = I.gy = 0; I.usa = I.clic = false; }
+      if (I.pulsa('mas')) J.cambia(1); if (I.pulsa('menos')) J.cambia(-1); for (const h of K.Herramientas.lista) if (I.pulsa('util' + h.tecla)) J.empuna(h.id); if (I.pulsa('usar')) usa();
+      J.anda(dt); R.anda(dt); E.anda(dt); C.anda(dt); UI.anda(dt); K.Guardado.anda(dt);
+    } else C.anda(dt);
+    S.anda(dt, K.jugando && !UI.panel);
   }
   function pinta(dt) {
-    J.fuera = !K.jugando; K.Vehiculos.dibuja(J, dt); camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); K.Escenario.dibuja(cam, K.jugando); K.Hierba.dibuja(R, cam, V.cal); R.render(esc, cam);
+    J.fuera = !K.jugando; camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); C.dibuja(cam); R.dibuja(cam, dt); K.Escenario.dibuja(cam); Q.dibuja(cam, V.cal); if (K.jugando) UI.carteles(cam); G.render(esc, cam);
   }
-  function bucle(ms) { requestAnimationFrame(bucle); const real = ms - antes, dt = U.lim(real / 1000, 0, 0.05); antes = ms; if (document.hidden) return; paso(dt); pinta(dt); V.anota(real, tam); }
+  function bucle(ms) { requestAnimationFrame(bucle); const real = ms - antes, dt = U.lim(real / 1000, 0, 0.05); antes = ms; if (document.hidden || dt <= 0) return; paso(dt); pinta(dt); V.anota(real, tam); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && !prueba) UI.pausa(); });
-  addEventListener('pagehide', () => { if (!prueba && mira && !UI.borrando) K.Guardado.guarda(); });
-  K.paso = paso; K.pinta = (dt = 1 / 60) => { pinta(dt); return R.info.render; }; K.ajusta = (c) => { V.elige(c); tam(); };
-  setTimeout(() => { const sigue = K.Guardado.carga(); if (!monta()) return; pinta(0.016); K.listo = true; UI.listo(sigue); if (!prueba) requestAnimationFrame((ms) => { antes = ms; bucle(ms); }); }, 30);
+  addEventListener('pagehide', () => { if (!prueba && UI.empezado && !UI.borrando) K.Guardado.guarda(); });
+  K.paso = paso; K.pinta = (dt = 1 / 60) => { pinta(dt); return G.info.render; }; K.ajusta = (c) => { V.elige(c); tam(); }; K.camara = () => cam; K.escena = () => esc;
+  setTimeout(() => { const sigue = K.Guardado.carga(); if (!monta()) return; C.anda(0); pinta(0.016); K.listo = true; UI.listo(sigue); if (!prueba) requestAnimationFrame((ms) => { antes = ms; bucle(ms); }); }, 30);
 })();

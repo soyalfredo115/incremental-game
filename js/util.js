@@ -1,5 +1,5 @@
 /* UTIL — cuentas sueltas, números con puntos y el código GLSL que comparten
-   la hierba, el suelo y los recortes. Medidas en metros: x al este, z al sur, y arriba. */
+   las matas, el suelo y el cielo. Medidas en metros: x al este, z al sur, y arriba. */
 'use strict';
 (function () {
   const U = K.U = {};
@@ -9,6 +9,8 @@
   U.sigue = (a, b, ritmo, dt) => a + (b - a) * (1 - Math.exp(-ritmo * dt));
   U.hacia = (a, b, paso) => (Math.abs(b - a) <= paso ? b : a + Math.sign(b - a) * paso);
   U.suave = (a, b, x) => { const t = U.lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  /** Monedas para leer de un vistazo: 950, 12.400, 1,25 M. */
+  U.monedas = (n) => { n = Math.floor(n + 1e-6); for (const [d, s] of [[1e12, ' B'], [1e6, ' M']]) if (n >= d) return (Math.floor(n / d * 100) / 100).toLocaleString('es', { maximumFractionDigits: 2 }) + s; return U.puntos(n); };
   U.puntos = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
   /** Azar con semilla: el mapa sale siempre igual. */
   U.azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -20,32 +22,38 @@
   /** Pone una pieza dentro de un grupo. */
   U.pon = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const q = new THREE.Mesh(geo, m); q.position.set(x, y, z); q.rotation.set(rx, ry, rz); g.add(q); return q; };
 
-  /** Lomas suaves. Tiene que dar lo mismo que altura() en U.GLSL. */
-  U.loma = (x, z) => 1.15 * Math.sin(x * 0.035 + 1) * Math.cos(z * 0.042) + 0.45 * Math.sin(x * 0.083 + z * 0.061);
+  /** Plástico suave, como de juguete: casi todo el mundo está hecho de esto. */
+  const mates = {}, mate = (color, op) => new THREE.MeshPhongMaterial(Object.assign({ color, shininess: 28, specular: 0x1c1c1c }, op));
+  U.mate = (color, op) => (op ? mate(color, op) : (mates[color] = mates[color] || mate(color))); // sin `op` se comparte: no se le cambia nada
+  /** Funde las piezas sueltas de cada grupo que tengan el mismo material: menos llamadas de dibujo.
+      Las de `vivas` (las que se mueven o se esconden por su cuenta) no se tocan. */
+  U.funde = function (g, vivas = []) {
+    for (const h of [...g.children]) if (h.isGroup) U.funde(h, vivas); else if (h.isMesh && h.children.length && !vivas.includes(h)) { const q = new THREE.Group(); q.position.copy(h.position); q.rotation.copy(h.rotation); q.scale.copy(h.scale); g.add(q); q.add(...h.children); U.funde(q, vivas); }
+    const por = new Map(); for (const h of g.children) if (h.isMesh && !h.children.length && !vivas.includes(h) && !h.material.transparent) (por.get(h.material) || por.set(h.material, []).get(h.material)).push(h);
+    for (const [m, l] of por) { if (l.length < 2) continue; const ge = l.map((h) => { h.updateMatrix(); const q = h.geometry.index ? h.geometry.toNonIndexed() : h.geometry.clone(); for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal') q.deleteAttribute(k); q.applyMatrix4(h.matrix); return q; }), u = new THREE.Mesh(THREE.mergeGeometries(ge), m); u.castShadow = l[0].castShadow; u.receiveShadow = l[0].receiveShadow; for (const h of l) g.remove(h); g.add(u); }
+    return g;
+  };
+  U.caja = (x, y, z, r = 0.05, n = 3) => new THREE.RoundedBoxGeometry(x, y, z, n, Math.min(r, x / 2, y / 2, z / 2));
+  U.bola = (r, n = 24) => new THREE.SphereGeometry(r, n, Math.max(8, n >> 1));
+  /** Todo lo que cuelga de `g` da y recibe sombra. */
+  U.sombrea = (g) => { g.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } }); return g; };
+  /** Tiñe una geometría entera (o según la altura, si `f` es una función) para poder fundir varias en una. */
+  U.tinte = (g, f) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const q = typeof f === 'function' ? f(p.getX(i), p.getY(i), p.getZ(i)) : f; c.set([q.r, q.g, q.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; };
 
   /** Uniformes comunes: main.js los pone al día una vez y los leen todos los materiales. */
   U.comun = {
-    uT: { value: 0 }, uCorte: { value: null }, uOrigen: { value: new THREE.Vector2() }, uTam: { value: new THREE.Vector2(1, 1) }, uZona: { value: new THREE.Vector2(1, 1) },
-    uMira: { value: new THREE.Vector3(0, 0, 0) }, // sitio al que se apunta: x, z, radio
-    uPod: { value: new THREE.Vector4(0, 0, 1, 0) }, // x, z, radio de corte, rumbo
-    uNiebla: { value: new THREE.Color(0xcfe6ee) }, uLejos: { value: new THREE.Vector2(70, 270) }, uSol: { value: new THREE.Vector3(0.45, 0.62, -0.64).normalize() },
-    uBase: { value: [] }, uPunta: { value: [] }, uSeca: { value: [] }, uSegada: { value: [] }, uAlto: { value: [] }, uFrente: { value: [] },
+    uT: { value: 0 },
+    uJug: { value: new THREE.Vector3() }, // x, z y cuánto aparta las matas
+    uTira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z de la mata agarrada y cuánto se estira
+    uMira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z, radio de lo que se va a coger; w: 1 si son sueltas
+    uNiebla: { value: new THREE.Color(0xbfe6f7) }, uLejos: { value: new THREE.Vector2(70, 330) }, uSol: { value: new THREE.Vector3(0.5, 0.72, 0.42).normalize() },
+    uBase: { value: [] }, uPunta: { value: [] },
   };
   U.GLSL = `
-    uniform float uT; uniform sampler2D uCorte; uniform vec2 uOrigen, uTam, uZona, uLejos; uniform vec4 uPod; uniform vec3 uMira; uniform vec3 uNiebla, uSol;
-    float altura(vec2 p){ return 1.15 * sin(p.x * 0.035 + 1.0) * cos(p.y * 0.042) + 0.45 * sin(p.x * 0.083 + p.y * 0.061); }
-    vec4 corte(vec2 p){ return textureLod(uCorte, (p - uOrigen) / uTam, 0.0); }
+    uniform float uT; uniform vec2 uLejos; uniform vec3 uJug; uniform vec4 uTira, uMira; uniform vec3 uNiebla, uSol;
     float dado(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dado(i), dado(i + vec2(1.0, 0.0)), f.x), mix(dado(i + vec2(0.0, 1.0)), dado(i + vec2(1.0, 1.0)), f.x), f.y); }
-    // sombras de nubes que cruzan el campo, y rachas de viento
-    float nube(vec2 p){ vec2 q = p * 0.021 + vec2(uT * 0.022, uT * 0.013); return smoothstep(0.46, 0.68, ruido(q) * 0.7 + ruido(q * 2.7) * 0.3); }
     float racha(vec2 p){ return smoothstep(0.35, 0.8, ruido(p * vec2(0.13, 0.075) - vec2(uT * 0.75, uT * 0.28))); }
-    // franjas de la siega: claras si la pasada va hacia el norte, oscuras si viene
-    float franja(vec4 c){ return -(c.b * 2.0 - 1.0) * c.r; }
-    // sombra de la podadora, sin mapa de sombras
-    float sombra(vec2 p){ vec2 d = p - uPod.xy - vec2(-0.2, 0.28) * uPod.z; float s = sin(uPod.w), c = cos(uPod.w); d = vec2(c * d.x - s * d.y, s * d.x + c * d.y) / uPod.z; return 1.0 - (uPod.z < 0.35 ? 0.3 : 0.5) * smoothstep(1.25, 0.7, length(d * vec2(1.1, 0.8))); }
-    // cerco claro en lo que se va a cortar
-    float mira(vec2 p){ return uMira.z > 0.0 ? 1.0 - smoothstep(uMira.z * 0.8, uMira.z * 1.05, distance(p, uMira.xy)) : 0.0; }
     vec3 lejania(vec3 c, float d){ return mix(c, uNiebla, smoothstep(uLejos.x, uLejos.y, d)); }
   `;
 })();

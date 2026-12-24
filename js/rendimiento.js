@@ -1,4 +1,4 @@
-/* RENDIMIENTO — cuánta hierba y cuántos puntos se dibujan. Igual que en Abismo:
+/* RENDIMIENTO — con cuánto detalle y cuántos puntos se dibujan. Igual que en Abismo:
    cuatro niveles y un vigilante que baja la resolución, y luego el nivel, si no va fluido.
    V.cal es siempre el mismo objeto; para ver un nivel: ?calidad=media */
 'use strict';
@@ -7,13 +7,12 @@
   V.movil = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
   V.ORDEN = ['minima', 'baja', 'media', 'alta'];
   /* px: puntos por punto de pantalla, como mucho; mp: millones de puntos por imagen, como mucho;
-     cerca: metros con toda la hierba; densidad: fracción de matas de cerca (las que quedan se ensanchan);
-     flores: metros hasta los que se ven */
+     cerca y medio: metros hasta los que las matas llevan todas las hojas, y la mitad; sombra: tamaño del mapa de sombras (0, sin sombras) */
   const NIV = {
-    minima: { px: 0.8, mp: 0.6, cerca: 4.5, densidad: 0.3, flores: 20 },
-    baja: { px: 1, mp: 1, cerca: 5.5, densidad: 0.5, flores: 30 },
-    media: { px: 1.25, mp: 2, cerca: 7.5, densidad: 0.8, flores: 45 },
-    alta: { px: 2, mp: 3.7, cerca: 10, densidad: 1, flores: 65 },
+    minima: { px: 0.8, mp: 0.6, cerca: 0.01, medio: 9, sombra: 0 },
+    baja: { px: 1, mp: 1, cerca: 4, medio: 18, sombra: 1024 },
+    media: { px: 1.25, mp: 2, cerca: 9, medio: 32, sombra: 2048 },
+    alta: { px: 2, mp: 3.7, cerca: 16, medio: 55, sombra: 2048 },
   };
   const cal = V.cal = {};
   V.fps = 0; V.escala = 1; V.nivel = V.movil ? 1 : 2; V.elegida = 'auto'; V.programa = V.integrada = false;
