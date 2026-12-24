@@ -61,23 +61,26 @@
   function mata(hojas, tramos, ancho, cortada) {
     const p = [], n = [], d = [], idx = [], rnd = U.azar(cortada ? 4 : 9);
     for (let j = 0; j < hojas; j++) {
-      const a = j * 2.39996, ox = Math.cos(a), oz = Math.sin(a), k = (j + 0.5) / hojas, r0 = (cortada ? 0.07 : 0.23) * Math.sqrt(k), w = ancho * U.mez(0.8, 1.2, rnd()), h = ALTO * (cortada ? U.mez(0.7, 1, rnd()) : U.mez(0.62, 1.12, rnd())), cae = cortada ? U.mez(-0.13, 0.13, rnd()) : U.mez(0.03, 0.2, rnd()), y0 = cortada ? -h * U.mez(0.4, 0.6, rnd()) : 0, g = rnd() * 6.283, vx = Math.cos(g), vz = Math.sin(g);
-      const pon = (t, lado) => { const s = cortada ? cae * (t - 0.5) * 2 : cae * t * t, l = w * Math.pow(1 - t, 0.6) * lado; p.push(ox * r0 + vx * s - vz * l, y0 + h * (t - (cortada ? 0 : 0.1 * t * t * t)), oz * r0 + vz * s + vx * l); const nx = vx * 0.5 - vz * lado * 0.35, nz = vz * 0.5 + vx * lado * 0.35, q = Math.hypot(nx, 0.85, nz); n.push(nx / q, 0.85 / q, nz / q); d.push(cortada ? 0.45 + 0.55 * t : t, lado); return p.length / 3 - 1; };
+      const a = j * 2.39996, ox = Math.cos(a), oz = Math.sin(a), k = (j + 0.5) / hojas, r0 = (cortada ? 0.07 : 0.23) * Math.sqrt(k), w = ancho * U.mez(0.8, 1.2, rnd()), h = ALTO * (cortada ? U.mez(0.7, 1, rnd()) : U.mez(0.62, 1.12, rnd())), cae = cortada ? U.mez(-0.13, 0.13, rnd()) : U.mez(0.03, 0.2, rnd()), y0 = cortada ? -h * U.mez(0.4, 0.6, rnd()) : 0, g = rnd() * 6.283, vx = Math.cos(g), vz = Math.sin(g), seca = rnd();
+      const pon = (t, lado) => { const s = cortada ? cae * (t - 0.5) * 2 : cae * t * t, l = w * Math.pow(1 - t, 0.6) * lado; p.push(ox * r0 + vx * s - vz * l, y0 + h * (t - (cortada ? 0 : 0.1 * t * t * t)), oz * r0 + vz * s + vx * l); const nx = vx * 0.5 - vz * lado * 0.35, nz = vz * 0.5 + vx * lado * 0.35, q = Math.hypot(nx, 0.85, nz); n.push(nx / q, 0.85 / q, nz / q); d.push(cortada ? 0.45 + 0.55 * t : t, lado, seca); return p.length / 3 - 1; };
       const m = Math.max(1, tramos); let v = null; for (let i = 0; i < m; i++) { const q = [pon(i / m, -1), pon(i / m, 1)]; if (v) idx.push(v[0], v[1], q[1], v[0], q[1], q[0]); v = q; } idx.push(v[0], v[1], pon(1, 0));
     }
-    const at = (v, k) => new THREE.BufferAttribute(new Float32Array(v), k); return { p: at(p, 3), n: at(n, 3), d: at(d, 2), i: new THREE.BufferAttribute(new Uint16Array(idx), 1) };
+    const at = (v, k) => new THREE.BufferAttribute(new Float32Array(v), k); return { p: at(p, 3), n: at(n, 3), d: at(d, 3), i: new THREE.BufferAttribute(new Uint16Array(idx), 1) };
   }
+  Q.mata = mata;
   const LUZ = `
     uniform vec3 uBase[12], uPunta[12];
-    vec3 tono(int c, vec2 d, vec3 n, float azar){
-      vec3 q = mix(uBase[c], uPunta[c], smoothstep(0.0, 0.95, d.x)); q *= 0.90 + 0.2 * azar;
-      return q * (0.66 + 0.46 * max(dot(n, uSol), 0.0)) * (d.y < -0.5 ? 0.92 : d.y > 0.5 ? 1.06 : 1.0);
+    /* color de la brizna con su luz: oscura en el pie, clara en la punta, alguna seca, y se enciende a contraluz */
+    vec3 tono(int c, vec3 d, vec3 n, float azar, vec3 raiz, vec3 v){
+      vec3 q = mix(uBase[c], uPunta[c], smoothstep(0.05, 1.0, d.x)); q = mix(q, vec3(0.62, 0.62, 0.10), step(0.88, d.z) * (0.25 + 0.5 * d.x)); q *= (0.80 + 0.4 * fract(d.z * 7.0)) * (0.85 + 0.3 * azar) * (d.y < 0.0 ? 0.88 : 1.0);
+      float s = solDa(raiz + vec3(0.0, 0.35, 0.0)); vec3 l = ilumina(q, normalize(n + vec3(0.0, 0.7, 0.0)), s) * mix(0.32, 1.12, d.x); return l + q * uLuzSol * s * d.x * pow(max(dot(normalize(v), uSol), 0.0), 5.0) * 0.9;
     }
     vec2 gira(vec2 p, float a){ float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }`;
   const FRAG = `varying vec3 vC; varying float vD; ${U.GLSL} void main(){ gl_FragColor = vec4(lejania(vC, vD), 1.0);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
     }`;
-  const CAB = `attribute vec2 aDato; attribute vec4 iA, iB; varying vec3 vC; varying float vD; ${U.GLSL} ${LUZ}`; // iA: x, y, z, giro; iB: talla, azar, campo, daño
+  const CAB = `attribute vec3 aDato; attribute vec4 iA, iB; varying vec3 vC; varying float vD; ${U.GLSL} ${LUZ}`; // iA: x, y, z, giro; iB: talla, azar, campo, daño
   const material = (v) => new THREE.ShaderMaterial({ uniforms: U.comun, side: THREE.DoubleSide, vertexShader: v, fragmentShader: FRAG });
   const VPLANTADA = `${CAB}
     void main(){
@@ -86,28 +89,28 @@
       vec2 l = r - uJug.xy; float d = max(length(l), 0.001), e = smoothstep(0.75, 0.2, d) * uJug.z; p.xz += l / d * e * 0.3 * b; p.y *= 1.0 - e * 0.35;
       float t = distance(r, uTira.xy) < 0.02 ? uTira.z : 0.0; p.y *= 1.0 + 0.5 * t; p.xz *= 1.0 - 0.45 * t * (0.4 + h); p.xz += gira(vec2(sin(uT * 60.0) * 0.015 * t, 0.0), iA.w);
       p.xz += vec2(0.10, -0.06) * iB.w * b; p.y *= 1.0 - 0.15 * iB.w; // a medio arrancar queda torcida
-      vec3 w = iA.xyz + p; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y);
-      float m = uMira.w < 0.5 && uMira.z > 0.0 ? 1.0 - smoothstep(uMira.z * 0.92, uMira.z, distance(r, uMira.xy)) : 0.0; vC *= 1.0 + 0.45 * m * (0.35 + h) + 0.4 * t; vC = mix(vC, vC * 0.62, (1.0 - h) * 0.45);
+      vec3 w = iA.xyz + p; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y, iA.xyz, w - cameraPosition);
+      float m = uMira.w < 0.5 && uMira.z > 0.0 ? 1.0 - smoothstep(uMira.z * 0.92, uMira.z, distance(r, uMira.xy)) : 0.0; vC *= 1.0 + 0.45 * m * (0.35 + h) + 0.4 * t;
       gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
     }`;
   const VSUELTA = `${CAB} attribute vec4 iC; /* de dónde salta y cuándo */
     void main(){
       float t = clamp((uT - iC.w) / 0.55, 0.0, 1.0), aire = 4.0 * t * (1.0 - t); vec3 p = position * iB.x * 0.92, n = normal; 
       float a = 1.42 + aire * 1.2 + (1.0 - t) * 5.0; p.yz = gira(p.yz, a); n.yz = gira(n.yz, a); p.xz = gira(p.xz, iA.w); n.xz = gira(n.xz, iA.w);
-      vec3 w = mix(iC.xyz, iA.xyz, t) + p; w.y += 0.05 + 0.05 * fract(iB.y * 7.0) + aire * 0.75; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y) * 1.06;
+      vec3 w = mix(iC.xyz, iA.xyz, t) + p; w.y += 0.05 + 0.05 * fract(iB.y * 7.0) + aire * 0.75; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y, iA.xyz, w - cameraPosition) * 1.06;
       float m = uMira.w > 0.5 && uMira.z > 0.0 ? 1.0 - smoothstep(uMira.z * 0.92, uMira.z, distance(iA.xz, uMira.xy)) : 0.0; vC *= 1.0 + 0.4 * m; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
     }`;
-  const VVUELO = `attribute vec2 aDato; attribute vec4 iDe, iA, iB; varying vec3 vC; varying float vD; ${U.GLSL} ${LUZ} /* iDe: desde, cuándo; iA: hasta, cuánto dura; iB: arco, campo, azar, talla final */
+  const VVUELO = `attribute vec3 aDato; attribute vec4 iDe, iA, iB; varying vec3 vC; varying float vD; ${U.GLSL} ${LUZ} /* iDe: desde, cuándo; iA: hasta, cuánto dura; iB: arco, campo, azar, talla final */
     void main(){
       float t = (uT - iDe.w) / iA.w; if (t < 0.0 || t > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
       vec3 p = position * mix(0.95, iB.w, t), n = normal; float a = iB.z * 6.0 + t * 9.0; p.yz = gira(p.yz, a); n.yz = gira(n.yz, a); p.xz = gira(p.xz, iB.z * 40.0);
-      vec3 w = mix(iDe.xyz, iA.xyz, t * t * (3.0 - 2.0 * t)) + p; w.y += 4.0 * t * (1.0 - t) * iB.x; vD = distance(cameraPosition, w); vC = tono(int(iB.y + 0.5), aDato, n, iB.z) * 1.08; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
+      vec3 w = mix(iDe.xyz, iA.xyz, t * t * (3.0 - 2.0 * t)) + p; w.y += 4.0 * t * (1.0 - t) * iB.x; vD = distance(cameraPosition, w); vC = tono(int(iB.y + 0.5), aDato, n, iB.z, w, w - cameraPosition) * 1.08; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
     }`;
 
   const inst = (v, k) => { const a = new THREE.InstancedBufferAttribute(v, k); a.setUsage(THREE.DynamicDrawUsage); return a; };
   const viste = (geo, f) => { geo.setAttribute('position', f.p); geo.setAttribute('normal', f.n); geo.setAttribute('aDato', f.d); geo.setIndex(f.i); return geo; };
   Q.monta = function (escena) {
-    esc = escena; U.comun.uBase.value = M.campos.map((q) => q.base); U.comun.uPunta.value = M.campos.map((q) => q.punta); matP = material(VPLANTADA); matS = material(VSUELTA);
+    esc = escena; { const h = {}, natural = (c, s, l) => { c.getHSL(h); return c.clone().setHSL(h.h, h.s * s, h.l * l); }; for (const q of M.campos) { q.base = natural(q.base, 1.1, 0.78); q.punta = natural(q.punta, 1.05, 0.86); } } U.comun.uBase.value = M.campos.map((q) => q.base); U.comun.uPunta.value = M.campos.map((q) => q.punta); matP = material(VPLANTADA); matS = material(VSUELTA);
     formas = { p: [mata(44, 3, 0.0125), mata(26, 2, 0.02), mata(12, 0, 0.05)], s: [mata(24, 2, 0.012, true), mata(14, 1, 0.02, true), mata(6, 0, 0.045, true)] };
     const g = viste(new THREE.InstancedBufferGeometry(), formas.s[1]); vuelos = ['iDe', 'iA', 'iB'].map((n) => { const a = inst(new Float32Array(VUELOS * 4), 4); g.setAttribute(n, a); return a; }); for (let i = 0; i < VUELOS; i++) vuelos[0].array[i * 4 + 3] = -99; g.instanceCount = VUELOS; const m = new THREE.Mesh(g, material(VVUELO)); m.frustumCulled = false; esc.add(m);
   };

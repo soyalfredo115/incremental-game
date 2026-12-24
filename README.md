@@ -1,7 +1,7 @@
 # Cortar césped
 
 Juego incremental 3D para navegador, en primera persona: un solo mapa con un granero en medio, doce campos y
-86.900 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un embudo que las paga y se gastan
+86.900 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un tubo de venta que las paga y se gastan
 las monedas en mejoras, herramientas y robots. La forma de jugar y el estilo siguen a Quadrillion Carrots; los
 modelos, nombres, textos y sonidos son propios.
 Está hecho con HTML, CSS y JS, con three.js empaquetado. No hay compilación, ni imágenes, ni archivos de sonido.
@@ -25,12 +25,12 @@ La partida se guarda sola en el navegador cada 15 segundos, al comprar y al sali
 
 ## Cómo va
 
-1. Arrancar matas hasta llenar la mochila (5 al empezar) y echarlas al embudo azul.
+1. Arrancar matas hasta llenar la mochila (5 al empezar) y echarlas al tubo celeste (en el código, `embudo`).
 2. Comprar mejoras: hay 28, casi todas de muchos niveles.
 3. Vaciar un campo da un premio para siempre y, en cinco de ellos, la llave de una puerta.
 4. En el granero se compran herramientas. Unas arrancan y dejan las matas sueltas (guadaña, petardos), otras las
    recogen (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
-5. Los robots averiados se reparan: el segador corta, el recogedor hace balas y el cargador las lleva al embudo.
+5. Los robots averiados se reparan: el segador corta, el recogedor hace balas y el cargador las lleva al tubo.
 6. Con todo vacío, la palanca del granero hace crecer el mapa entero y cada mata vale el doble.
 
 ## Archivos
@@ -42,7 +42,11 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
 - `economia.js`: `E.lista` tiene cada mejora con su precio y su efecto. Monedas, premios y temporadas.
 - `herramientas.js`: la lista de herramientas y sus figuras. `jugador.js`: qué hace cada una, andar, cargar y vender.
 - `cosas.js`: embudos, puertas, llaves, puestos del granero, fuentes, cofres y balas. `robots.js`: los ayudantes.
-- `escenario.js`: cielo, terreno, vallas, plantas y granero. `sonido.js`: efectos y música.
+- `escenario.js`: cielo, terreno, montes, vallas, faroles y granero. `plantas.js`: árboles, arbustos, rocas y flores.
+  `prado.js`: la hierba corta que cubre el suelo cerca del jugador (no se corta).
+- Aspecto: pintado a mano y muy vivo (verdes lima, cielo turquesa, madera con veta, metal naranja y verde con tornillos).
+  Los materiales con manchas y veta salen de `U.mate`, `U.madera` y `U.metal` en `util.js`.
+- `sonido.js`: efectos y música.
 - `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta` y ajuste automático.
 - `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y panel, cámara y bucle.
 

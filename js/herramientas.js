@@ -16,14 +16,14 @@
   ];
   T.de = (id) => T.lista.find((h) => h.id === id);
 
-  const M = U.metal, cuero = M(0xffc84a, 26), puno = M(0xe23b2e, 20), manga = M(0x3f86d6, 10), acero = M(0xc9d2d8, 130, { side: THREE.DoubleSide }), madera = M(0xc08446, 24), rojo = M(0xe23b2e, 80), negro = M(0x24262b, 25);
-  /** Guante de jardinero: palma hacia abajo, dedos hacia -z y el puño hacia +z. cierra(0 a 1) dobla los dedos. */
+  const M = U.metal, cuero = M(0xa86a34, 14), costura = M(0x6b3f1e, 10), acero = M(0x9aa2ab, 90, { side: THREE.DoubleSide }), hierro = M(0x434853, 60), madera = U.mate(0xb8733c, { veta: true }), madera2 = U.mate(0x8a5430, { veta: true }), naranja = M(0xe85c14, 50), lima = M(0x74b81c, 50), negro = M(0x1d1f25, 25);
+  /** Guante de cuero: palma hacia abajo, dedos hacia -z y el puño hacia +z. cierra(0 a 1) dobla los dedos. */
   N.guante = function (izquierda) {
-    const g = new THREE.Group(), m = new THREE.Group(), dedos = [], cap = (r, l) => { const q = new THREE.CapsuleGeometry(r, l, 5, 10); q.rotateX(Math.PI / 2); q.translate(0, 0, -l / 2); return q; }; g.add(m);
-    const palma = new THREE.SphereGeometry(0.058, 18, 12); palma.scale(0.92, 0.5, 1.15); U.pon(m, palma, cuero, 0, 0, 0.012);
-    for (let i = 0; i < 4; i++) { const x = -0.039 + i * 0.026, r = i === 3 ? 0.0135 : 0.0155, l = [0.036, 0.042, 0.039, 0.03][i], a = new THREE.Group(), b = new THREE.Group(); a.position.set(x, 0.004, -0.044 + Math.abs(i - 1.3) * 0.005); U.pon(a, cap(r, l), cuero); b.position.z = -l; U.pon(b, cap(r * 0.94, l * 0.85), cuero); a.add(b); m.add(a); dedos.push([a, b]); }
-    const p = new THREE.Group(), p2 = new THREE.Group(); p.position.set(-0.044, -0.006, 0.02); U.pon(p, cap(0.017, 0.036), cuero); p2.position.z = -0.036; U.pon(p2, cap(0.0155, 0.028), cuero); p.add(p2); m.add(p);
-    U.pon(m, U.cil(0.041, 0.05, 0.052), cuero, 0, 0, 0.085, -Math.PI / 2); const aro = new THREE.TorusGeometry(0.05, 0.012, 8, 24); U.pon(m, aro, puno, 0, 0, 0.112); U.pon(m, U.caja(0.105, 0.105, 0.15, 0.045, 4), manga, 0, 0, 0.18);
+    const g = new THREE.Group(), m = new THREE.Group(), dedos = [], cap = (r, l) => { const q = new THREE.CapsuleGeometry(r, l, 5, 12); q.rotateX(Math.PI / 2); q.translate(0, 0, -l / 2); return q; }; g.add(m);
+    U.pon(m, U.caja(0.094, 0.046, 0.105, 0.022, 5), cuero, 0, 0, 0.006); const dorso = U.bola(0.046, 18); dorso.scale(0.95, 0.45, 1.15); U.pon(m, dorso, cuero, 0, 0.012, 0.008);
+    for (let i = 0; i < 4; i++) { const x = -0.0355 + i * 0.0237, r = i === 3 ? 0.0112 : 0.0128, l = [0.036, 0.042, 0.039, 0.029][i], a = new THREE.Group(), b = new THREE.Group(), n = new THREE.TorusGeometry(r * 0.98, 0.0016, 5, 14); a.position.set(x, 0.004, -0.044 + Math.abs(i - 1.3) * 0.004); U.pon(a, cap(r, l), cuero); U.pon(a, n, costura, 0, 0, -0.008); b.position.z = -l; U.pon(b, cap(r * 0.95, l * 0.8), cuero); U.pon(b, n, costura, 0, 0, -l * 0.55); a.add(b); m.add(a); dedos.push([a, b]); U.pon(m, U.caja(0.002, 0.003, 0.05, 0.001, 1), costura, x, 0.0325 - Math.abs(i - 1.5) * 0.0035, -0.004); }
+    const p = new THREE.Group(), p2 = new THREE.Group(); p.position.set(-0.041, -0.006, 0.02); U.pon(p, cap(0.0155, 0.034), cuero); p2.position.z = -0.034; U.pon(p2, cap(0.0138, 0.026), cuero); p.add(p2); m.add(p);
+    const pu = U.cil(0.04, 0.095, 0.056, 20); U.pon(m, pu, cuero, 0, 0, 0.1, -Math.PI / 2).scale.set(1, 1, 0.8); for (const [z, r] of [[0.066, 0.0425], [0.146, 0.057]]) U.pon(m, new THREE.TorusGeometry(r, 0.0035, 6, 24), costura, 0, 0, z).scale.y = 0.8; U.pon(m, U.caja(0.07, 0.012, 0.018, 0.005, 2), costura, 0, 0.036, 0.085); U.pon(m, U.cil(0.041, 1.7, 0.062, 16), M(0x5f6b2c, 6), 0, 0, 0.98, -Math.PI / 2);
     if (izquierda) { m.scale.x = -1; }
     const cierra = (k) => { for (const [a, b] of dedos) { a.rotation.x = -0.15 - 1.35 * k; b.rotation.x = -0.2 - 1.5 * k; } p.rotation.set(-0.35 - 0.5 * k, 0.75 - 0.95 * k, 0); p2.rotation.y = -0.15 - 0.7 * k; }; cierra(0); return { g, cierra };
   };
@@ -32,16 +32,35 @@
   const curva = (r, ancho, a0, a1, cx, cy) => { const f = [], d = []; for (let i = 0; i <= 22; i++) { const t = i / 22, a = U.mez(a0, a1, t), w = ancho * Math.pow(1 - t, 0.55); f.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); d.unshift([cx + Math.cos(a) * (r - w), cy + Math.sin(a) * (r - w)]); } return forma(f.concat(d), 0.006); };
 
   /* ------------------------------------------------------------- figuras */
-  const pon = U.pon, crema = M(0xfff1d6, 30), azul = M(0x2f8fe8, 70), oro = M(0xffc62e, 60);
+  const pon = U.pon, eje = Math.PI / 2, anillo = (g, m, r, z, l, n = 0) => { pon(g, U.cil(r, l, r, 28), m, 0, 0, z, eje); for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * 6.283; tuerca(g, Math.cos(a) * r, Math.sin(a) * r, z, a - eje); } };
+  /** Cabeza de tornillo hexagonal, mirando hacia fuera. */
+  const tuerca = (g, x, y, z, giro, r = 0.017) => { const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.z = giro; pon(q, U.cil(r * 1.35, 0.008, r * 1.35, 14), hierro); pon(q, U.cil(r, 0.024, r, 6), acero, 0, 0.012, 0); g.add(q); };
   const FIG = {
-    guadana(g) { pon(g, U.tubo([[0.03, 0.1, 0.55], [0, 0, 0.1], [0, -0.05, -0.35], [0, -0.02, -0.8], [0, 0, -1.22]], 0.024), madera); pon(g, U.cil(0.018, 0.14), rojo, 0, 0.03, -0.38); pon(g, U.cil(0.035, 0.09), rojo, 0, 0, -1.2, Math.PI / 2); const h = new THREE.Group(); h.position.z = -1.2; h.rotation.x = 0.72; pon(h, curva(0.75, 0.17, -0.45, 1.15, -0.72, 0.33), acero, 0, -0.01, 0.33); g.add(h); return [-0.02, 0.07, -0.36]; },
-    rastrillo(g) { pon(g, U.cil(0.021, 2.1), madera, 0, 0, -0.55, Math.PI / 2); pon(g, U.caja(0.78, 0.07, 0.08, 0.03), rojo, 0, 0, -1.6); pon(g, U.tubo([[-0.3, 0, -1.58], [-0.08, 0, -1.3], [0, 0, -1.24], [0.08, 0, -1.3], [0.3, 0, -1.58]], 0.014, 24), rojo); for (let i = 0; i < 9; i++) pon(g, U.tubo([[-0.34 + i * 0.085, 0, -1.6], [-0.34 + i * 0.085, -0.03, -1.68], [-0.34 + i * 0.085, -0.15, -1.71]], 0.012, 8), oro); return [-0.02, 0.05, -0.45]; },
-    aspiradora(g) { pon(g, U.caja(0.24, 0.26, 0.44, 0.1), azul, 0, 0.02, 0.1); pon(g, U.bola(0.15, 24), crema, 0, 0.06, 0.3).scale.set(0.9, 0.9, 1); pon(g, U.cil(0.075, 0.55, 0.085), azul, 0, 0, -0.34, Math.PI / 2); for (let i = 0; i < 4; i++) pon(g, new THREE.TorusGeometry(0.083, 0.016, 8, 24), crema, 0, 0, -0.16 - i * 0.11); const b = new THREE.LatheGeometry([[0.075, 0], [0.09, 0.08], [0.16, 0.2], [0.19, 0.24], [0.175, 0.26], [0.14, 0.2], [0.05, 0.06]].map((q) => new THREE.Vector2(...q)), 28); pon(g, b, oro, 0, 0, -0.58, -Math.PI / 2); pon(g, U.tubo([[0, 0.13, 0.22], [0, 0.26, 0.12], [0, 0.26, -0.02], [0, 0.13, -0.08]], 0.02, 20), rojo); return [-0.02, 0.03, -0.3]; },
-    petardos(g) { pon(g, U.cil(0.11, 0.62), rojo, 0, 0, -0.3, Math.PI / 2); pon(g, new THREE.TorusGeometry(0.115, 0.03, 12, 28), oro, 0, 0, -0.62); pon(g, new THREE.CircleGeometry(0.1, 24), negro, 0, 0, -0.625, 0, Math.PI); pon(g, new THREE.TorusGeometry(0.115, 0.02, 10, 28), oro, 0, 0, -0.1); pon(g, U.bola(0.15, 24), rojo, 0, 0, 0.04); pon(g, U.caja(0.07, 0.2, 0.09, 0.03), madera, 0, -0.14, 0.02, 0.25); pon(g, U.caja(0.09, 0.13, 0.36, 0.05), madera, 0, -0.03, 0.26); for (let i = 0; i < 3; i++) pon(g, U.cil(0.027, 0.13), oro, -0.05 + i * 0.05, 0.15, 0.02, Math.PI / 2); return [-0.02, -0.06, -0.3]; },
+    guadana(g) {
+      pon(g, U.tubo([[0.05, 0.12, 0.6], [0.0, 0.0, 0.1], [0.012, -0.05, -0.35], [-0.008, -0.02, -0.8], [0, 0, -1.22]], 0.031), madera); for (const z of [0.0, -0.45]) { pon(g, U.cil(0.021, 0.17, 0.026, 10), madera2, 0, 0.09, z, 0.15); anillo(g, hierro, 0.043, z, 0.05); } anillo(g, naranja, 0.049, -1.1, 0.1, 4); anillo(g, hierro, 0.043, -1.2, 0.12);
+      const h = new THREE.Group(); h.position.z = -1.2; h.rotation.x = 0.72; pon(h, curva(0.75, 0.17, -0.45, 1.15, -0.72, 0.33), acero, 0, -0.01, 0.33); pon(h, curva(0.752, 0.075, -0.45, 1.05, -0.72, 0.33), hierro, 0, -0.006, 0.33).scale.y = 2.6; g.add(h);
+    },
+    rastrillo(g) {
+      pon(g, U.cil(0.026, 2.05, 0.03, 12), madera, 0, 0, -0.5, eje); anillo(g, hierro, 0.036, -1.38, 0.24, 3); anillo(g, naranja, 0.041, -1.24, 0.05); pon(g, U.caja(0.82, 0.055, 0.06, 0.015, 2), hierro, 0, 0, -1.6); pon(g, U.tubo([[-0.33, 0, -1.58], [-0.1, 0, -1.42], [0, 0, -1.36], [0.1, 0, -1.42], [0.33, 0, -1.58]], 0.018, 24), hierro); for (const x of [-0.3, 0.3]) tuerca(g, x, 0.028, -1.6, 0);
+      for (let i = 0; i < 9; i++) pon(g, U.tubo([[-0.36 + i * 0.09, 0, -1.6], [-0.36 + i * 0.09, 0.0, -1.7], [-0.36 + i * 0.09, -0.06, -1.77], [-0.36 + i * 0.09, -0.19, -1.79]], 0.0135, 10), acero);
+    },
+    aspiradora(g) { // motor naranja con su ventilador verde al costado, manguera de hierro y boca ancha
+      pon(g, U.caja(0.25, 0.25, 0.5, 0.05, 3), naranja, 0, 0, 0.14); pon(g, U.caja(0.27, 0.07, 0.4, 0.02, 2), lima, 0, 0.1, 0.12); pon(g, U.caja(0.19, 0.05, 0.36, 0.02, 2), hierro, 0, -0.13, 0.12);
+      for (const l of [-1, 1]) { const v = new THREE.Group(); v.position.set(l * 0.135, 0, 0.1); v.rotation.z = -l * eje; pon(v, U.cil(0.125, 0.06, 0.135, 28), lima); pon(v, new THREE.TorusGeometry(0.1, 0.016, 8, 28), hierro, 0, 0.034, 0, eje); pon(v, U.cil(0.09, 0.01, 0.09, 24), negro, 0, 0.032, 0); for (let i = 0; i < 6; i++) { const a = i * 1.047, q = pon(v, U.caja(0.075, 0.008, 0.026, 0.003, 1), acero, Math.cos(a) * 0.045, 0.042, Math.sin(a) * 0.045); q.rotation.set(0.5, -a, 0, 'YXZ'); } pon(v, U.cil(0.02, 0.03, 0.02, 6), hierro, 0, 0.045, 0); g.add(v); for (const [y, z] of [[0.1, 0.27], [0.1, -0.05], [-0.09, 0.3]]) tuerca(g, l * 0.137, y, z, -l * eje, 0.014); }
+      anillo(g, hierro, 0.105, -0.14, 0.08, 6); anillo(g, naranja, 0.08, -0.36, 0.42); for (let i = 0; i < 5; i++) pon(g, new THREE.TorusGeometry(0.082, 0.014, 8, 24), hierro, 0, 0, -0.23 - i * 0.065); anillo(g, lima, 0.1, -0.55, 0.06, 6);
+      const b = new THREE.LatheGeometry([[0.085, 0], [0.1, 0.08], [0.15, 0.17], [0.165, 0.24], [0.15, 0.25], [0.12, 0.17], [0.04, 0.05]].map((q) => new THREE.Vector2(...q)), 24); pon(g, b, hierro, 0, 0, -0.57, -eje).scale.set(1.25, 1, 0.8);
+      for (const z of [0.3, -0.02]) { pon(g, U.caja(0.05, 0.13, 0.06, 0.015, 2), hierro, 0, 0.18, z); tuerca(g, 0, 0.27, z, 0, 0.015); } pon(g, U.caja(0.055, 0.052, 0.46, 0.018, 2), madera, 0, 0.245, 0.14); pon(g, U.caja(0.07, 0.03, 0.05, 0.01, 2), M(0xc8202a, 60, { emissive: 0x500505 }), 0, 0.14, 0.34);
+    },
+    petardos(g) { // tres tramos de tubo, abrazaderas con tornillos, mira y asa de madera
+      anillo(g, naranja, 0.085, 0.36, 0.4); anillo(g, hierro, 0.105, 0.2, 0.09, 6); anillo(g, lima, 0.135, -0.02, 0.38); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + 0.3; pon(g, U.caja(0.05, 0.02, 0.26, 0.012, 2), hierro, Math.cos(a) * 0.134, Math.sin(a) * 0.134, -0.02, 0, 0, a - eje); } anillo(g, hierro, 0.142, -0.21, 0.07, 8); anillo(g, naranja, 0.092, -0.38, 0.3); anillo(g, hierro, 0.112, -0.5, 0.08, 6); const b = new THREE.LatheGeometry([[0.09, 0], [0.11, 0.05], [0.13, 0.13], [0.115, 0.135], [0.085, 0.05]].map((q) => new THREE.Vector2(...q)), 28); pon(g, b, naranja, 0, 0, -0.53, -eje); pon(g, new THREE.CircleGeometry(0.095, 24), negro, 0, 0, -0.56, 0, Math.PI);
+      for (const z of [0.2, -0.21]) { pon(g, U.caja(0.05, 0.12, 0.06, 0.012, 2), hierro, 0, 0.17, z); tuerca(g, 0, 0.255, z, 0, 0.018); } pon(g, U.caja(0.055, 0.055, 0.6, 0.018, 2), madera2, 0, 0.23, -0.02); pon(g, new THREE.TorusGeometry(0.038, 0.012, 8, 20), hierro, 0, 0.3, -0.27); pon(g, U.caja(0.06, 0.2, 0.08, 0.02, 2), madera, 0, -0.2, 0.2, 0.3);
+    },
     cortacesped(g) { // el morro hacia -z y el manillar hacia +z, a ras del suelo
-      pon(g, U.caja(0.95, 0.26, 0.9, 0.12, 4), rojo, 0, 0.24, 0); pon(g, U.cil(0.27, 0.2, 0.31), crema, 0, 0.45, -0.02); pon(g, U.cil(0.13, 0.12, 0.16), negro, 0, 0.6, -0.02); pon(g, U.caja(0.7, 0.1, 0.12, 0.04), oro, 0, 0.18, -0.44); for (const x of [-0.17, 0.17]) { pon(g, U.bola(0.07, 16), crema, x, 0.3, -0.43); pon(g, U.bola(0.034, 12), negro, x, 0.3, -0.487); }
-      const w = []; for (const [x, z, r] of [[-0.5, -0.3, 0.15], [0.5, -0.3, 0.15], [-0.52, 0.3, 0.2], [0.52, 0.3, 0.2]]) { const q = new THREE.Group(); q.position.set(x, r, z); pon(q, new THREE.TorusGeometry(r * 0.7, r * 0.34, 12, 24), negro, 0, 0, 0, 0, Math.PI / 2); pon(q, U.cil(r * 0.5, 0.09), oro, 0, 0, 0, 0, 0, Math.PI / 2); g.add(q); w.push([q, r]); } g.userData.ruedas = w;
-      pon(g, U.caja(0.6, 0.42, 0.46, 0.14), azul, 0, 0.46, 0.6); pon(g, U.tubo([[-0.34, 0.3, 0.3], [-0.34, 0.55, 0.75], [-0.33, 0.98, 1.2], [0, 1.0, 1.24], [0.33, 0.98, 1.2], [0.34, 0.55, 0.75], [0.34, 0.3, 0.3]], 0.024, 50), M(0xb9c0c8, 100)); return null; },
+      pon(g, U.caja(0.95, 0.22, 0.86, 0.05, 3), naranja, 0, 0.25, 0); pon(g, U.caja(1.0, 0.07, 0.92, 0.03, 2), hierro, 0, 0.15, 0); pon(g, U.caja(0.5, 0.22, 0.44, 0.04, 2), lima, 0, 0.46, 0); pon(g, U.cil(0.17, 0.08, 0.19, 24), hierro, 0, 0.61, 0); for (let i = 0; i < 8; i++) { const a = i * 0.785; pon(g, U.caja(0.12, 0.015, 0.02, 0.004, 1), acero, Math.cos(a) * 0.09, 0.655, Math.sin(a) * 0.09, 0, -a, 0); } for (let i = 0; i < 5; i++) pon(g, U.caja(0.42, 0.018, 0.03, 0.005, 1), hierro, 0, 0.39 + i * 0.035, -0.225); for (const x of [-0.4, 0.4]) for (const z of [-0.36, 0.36]) tuerca(g, x, 0.36, z, 0, 0.022); pon(g, U.cil(0.035, 0.26, 0.035, 10), hierro, 0.3, 0.5, -0.1);
+      const w = []; for (const [x, z, r] of [[-0.52, -0.3, 0.15], [0.52, -0.3, 0.15], [-0.54, 0.3, 0.2], [0.54, 0.3, 0.2]]) { const q = new THREE.Group(); q.position.set(x, r, z); pon(q, U.cil(r, 0.1, r, 20), negro, 0, 0, 0, 0, 0, eje); for (let i = 0; i < 10; i++) { const a = i * 0.628; pon(q, U.caja(0.11, 0.03, 0.04, 0.006, 1), negro, 0, Math.cos(a) * r, Math.sin(a) * r, a, 0, 0); } pon(q, U.cil(r * 0.6, 0.115, r * 0.6, 16), acero, 0, 0, 0, 0, 0, eje); pon(q, U.cil(r * 0.22, 0.14, r * 0.22, 6), naranja, 0, 0, 0, 0, 0, eje); g.add(q); w.push([q, r]); } g.userData.ruedas = w;
+      for (let k = 0; k < 4; k++) { const y = 0.34 + k * 0.1; for (const z of [0.46, 0.92]) pon(g, U.caja(0.66, 0.09, 0.03, 0.008, 1), madera, 0, y, z); for (const x of [-0.33, 0.33]) pon(g, U.caja(0.03, 0.09, 0.46, 0.008, 1), madera, x, y, 0.69); } pon(g, U.caja(0.6, 0.03, 0.42, 0.01, 1), M(0x5f9a1c, 5), 0, 0.66, 0.69); for (const x of [-0.33, 0.33]) for (const z of [0.46, 0.92]) pon(g, U.caja(0.05, 0.44, 0.05, 0.01, 1), hierro, x, 0.5, z);
+      for (const x of [-0.42, 0.42]) pon(g, U.tubo([[x, 0.3, 0.3], [x, 0.6, 0.8], [x * 0.95, 0.96, 1.22]], 0.024, 30), hierro); pon(g, U.cil(0.026, 0.86, 0.026, 12), madera, 0, 0.98, 1.24, 0, 0, eje);
+    },
   };
   /** La figura sola, de pie, para enseñarla en el granero. */
   T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0.35, 1.15, 1.5], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
@@ -53,19 +72,15 @@
 
   T.monta = function (cam, esc) {
     camara = cam; escena = esc; const caja = (padre) => { const g = new THREE.Group(); g.visible = false; padre.add(g); return g; };
-    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.9); g.add(n.g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
-    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }, otra = FIG[id](f.g), n = N.guante(false), i = N.guante(true); n.g.scale.setScalar(1.35); n.cierra(0.85); if (T.de(id).apunta) f.g.scale.setScalar(0.85); else f.g.add(n.g); // la derecha va en la culata, fuera de cuadro
-      i.g.scale.setScalar(1.35); i.cierra(0.9); i.g.position.set(...otra); f.g.add(i.g); f.otra = i.g; for (const h of [...f.g.children]) if (h !== n.g && h !== i.g && h.children.length) U.funde(h); }
-    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); for (const izq of [false, true]) { const n = N.guante(izq); n.g.scale.setScalar(1.3); n.cierra(0.9); n.g.position.set(izq ? -0.2 : 0.2, 1.05, 1.26); n.g.rotation.x = 0.35; c.g.add(n.g); }
+    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
+    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(f.g); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
+    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(c.g, []);
     for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(U.bola(1, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); m.visible = false; esc.add(m); humos.push({ m, t: 9, d: 1 }); }
-    for (let i = 0; i < 6; i++) { const g = caja(esc); pon(g, U.cil(0.075, 0.26), rojo, 0, 0, 0); pon(g, U.cil(0.078, 0.05), oro, 0, 0.06, 0); pon(g, U.bola(0.045, 10), new THREE.MeshBasicMaterial({ color: 0xffe066 }), 0, 0.18, 0); proyectiles.push(g); }
+    for (let i = 0; i < 6; i++) { const g = caja(esc); pon(g, U.cil(0.075, 0.26), naranja, 0, 0, 0); pon(g, U.cil(0.078, 0.05), hierro, 0, 0.06, 0); pon(g, U.bola(0.045, 10), new THREE.MeshBasicMaterial({ color: 0xffe066 }), 0, 0.18, 0); proyectiles.push(g); }
   };
   /** Nubes de tebeo que crecen y se van. */
   T.estalla = function (x, y, z, r) { for (let i = 0; i < 7; i++) { const h = humos[hi]; hi = (hi + 1) % humos.length; const a = i * 0.9, d = i ? r * 0.42 : 0; Object.assign(h, { t: 0, d: 0.42 + (i % 3) * 0.08, r: r * (i ? 0.36 : 0.55), x: x + Math.cos(a) * d, y: y + (i ? 0.2 + (i % 2) * 0.35 : 0.35), z: z + Math.sin(a) * d }); h.m.material.color.setHex(i ? (i % 2 ? 0xffd23e : 0xff8a2b) : 0xfffbe0); } };
 
-  /** La otra mano se queda en su agarre, con el brazo saliendo del hombro izquierdo. */
-  const inv = new THREE.Quaternion(), agarre = new THREE.Vector3();
-  function otraMano(g, m) { agarre.copy(m.position).applyQuaternion(g.quaternion).add(g.position); dir.copy(agarre).sub(HOMBRO[1]).normalize(); m.quaternion.setFromUnitVectors(frente, dir).premultiply(inv.copy(g.quaternion).invert()); }
   const reposo = { mano: [0.34, -0.36, -0.8], guadana: [0.45, -0.62, -1.45], rastrillo: [0.3, -0.62, -1.75] };
 
   T.dibuja = function (J, dt, t) {
@@ -76,12 +91,12 @@
     if (d.carro) { const x = J.x + J.fx() * 1.45, z = J.z + J.fz() * 1.45, y = K.Mapa.alto(x, z), y2 = K.Mapa.alto(J.x, J.z); q.g.position.set(x, y + J.y + (J.usando ? Math.sin(t * 70) * 0.004 : 0), z); q.g.rotation.set(Math.atan2(y - y2, 1.45), J.giro, 0, 'YXZ'); for (const [w, r] of q.g.userData.ruedas) w.rotation.x -= J.vel * dt / r; return; }
     punta.set(J.px, K.Mapa.alto(J.px, J.pz) + (d.alto || 0.1), J.pz).applyMatrix4(camara.matrixWorldInverse);
     if (d.apunta) { // a la cadera y mirando a donde se apunta
-      const si = J.usando, salta = id === 'petardos' && J.golpeando ? (1 - U.suave(0, 0.35, f)) : 0; q.g.position.set(0.3, -0.36 + vaiv + resp - salta * 0.03, -0.62 + salta * 0.16 + (id === 'aspiradora' && si ? Math.sin(t * 60) * 0.004 : 0)); q.g.rotation.set(0.05 + salta * 0.25, 0.13, 0); otraMano(q.g, q.otra); return;
+      const si = J.usando, salta = id === 'petardos' && J.golpeando ? (1 - U.suave(0, 0.35, f)) : 0; q.g.position.set(0.36, -0.4 + vaiv + resp - salta * 0.03, -0.62 + salta * 0.16 + (id === 'aspiradora' && si ? Math.sin(t * 60) * 0.004 : 0)); q.g.rotation.set(0.1 + salta * 0.25, 0.3, 0.05); return;
     }
     const quieta = (lado) => { const r = reposo[id]; return b.set(r[0] * lado + Math.cos(t * 4.5) * 0.01 * anda, r[1] + vaiv * lado + resp, r[2]); };
     if (id === 'mano') {
       manos.forEach((m, i) => { const lado = i ? -1 : 1, suya = J.golpeando && J.turno === i, k = suya ? (f < 0.32 ? U.suave(0, 0.32, f) : 1 - U.suave(0.44, 0.85, f)) : 0; quieta(lado).lerp(punta, k); if (suya && f > 0.4) b.y += Math.sin(U.lim((f - 0.4) / 0.5, 0, 1) * Math.PI) * 0.12; lleva(m.g, b, HOMBRO[i], 0.1, lado * (0.35 - k * 0.2)); m.cierra(suya ? (f < 0.4 ? U.suave(0.24, 0.36, f) : 1 - U.suave(0.6, 0.9, f)) : 0.22 + 0.06 * Math.sin(t * 1.7 + i)); }); return;
     }
-    let k = 0, vuelta = 0; if (J.golpeando) k = U.suave(0, 0.2, f) * (1 - U.suave(0.66, 1, f)); quieta(1).lerp(punta, k); if (id === 'guadana') vuelta = U.mez(-0.5, 0.05, k); lleva(q.g, b, HOMBRO2, d.largo, vuelta); otraMano(q.g, q.otra);
+    let k = 0, vuelta = 0; if (J.golpeando) k = U.suave(0, 0.2, f) * (1 - U.suave(0.66, 1, f)); quieta(1).lerp(punta, k); if (id === 'guadana') vuelta = U.mez(-0.5, 0.05, k); lleva(q.g, b, HOMBRO2, d.largo, vuelta);
   };
 })();
