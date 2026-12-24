@@ -30,7 +30,8 @@
           float d = 9.0; for (int i = 0; i < ${CAMINOS.length}; i++) { vec2 s = uCam[i].xy, v = uCam[i].zw - s, w = p - s; d = min(d, length(w - v * clamp(dot(w, v) / max(dot(v, v), 0.001), 0.0, 1.0)) - uAn[i]); }
           d = min(d, length((p - vec2(0.0, -2.0)) * vec2(0.8, 1.0)) - 7.0); vec3 t = mix(vec3(0.66, 0.44, 0.22), vec3(0.80, 0.58, 0.32), b) * (0.94 + 0.1 * f); d += on; c = mix(c, c * 0.78, smoothstep(0.35, 0.05, d)); c = mix(c, t, smoothstep(0.06, -0.06, d));
           float q = 9.0; for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = abs(p - uCampo[i].xy) - uCampo[i].zw + 0.5; q = min(q, length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.5); }
-          q += on * 0.5; float surco = 0.5 + 0.5 * sin(p.y * ${(Math.PI * 2 / M.PASO).toFixed(4)} + ruido(p * 1.3) * 1.2); vec3 r = mix(vec3(0.17, 0.075, 0.032), vec3(0.36, 0.175, 0.075), surco * 0.75 + 0.25 * f); r *= 0.9 + 0.2 * b;
+          q += on * 0.5; float pelo = ruido(p * vec2(26.0, 17.0)), calva = smoothstep(0.60, 0.78, ruido(p * 2.3 + 5.0)); // recién segado: césped corto y claro, con alguna calva de tierra
+          vec3 r = mix(vec3(0.34, 0.47, 0.10), vec3(0.58, 0.68, 0.20), pelo * 0.6 + 0.4 * b); r = mix(r, vec3(0.42, 0.25, 0.11) * (0.85 + 0.3 * f), calva * 0.75);
           c = mix(c, vec3(0.47, 0.25, 0.10), smoothstep(0.10, 0.0, q)); return mix(c, r, smoothstep(-0.14, -0.24, q));
         }`).replace('#include <color_fragment>', 'diffuseColor.rgb = terreno(vP);');
     };

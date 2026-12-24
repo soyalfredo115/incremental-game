@@ -56,26 +56,20 @@
 
   /* =================================================================== dibujo */
   const ALTO = 0.56; let esc, matP, matS, formas, vuelos, vi = 0; const VUELOS = 700, cono = new THREE.Frustum(), m4 = new THREE.Matrix4();
-  /** Una mata: hojas gordas y dobladas, con la mitad de cada hoja más clara. tramos 0 = un triángulo. */
-  function mata(hojas, tramos, ancho, atada) {
-    const p = [], n = [], d = [], idx = [], rnd = U.azar(9);
+  /** Un puñado de briznas finas. De pie nacen repartidas por su hueco, para que las matas vecinas se junten en
+      un césped continuo. `cortada`: las mismas briznas tumbadas y revueltas, sin raíz ni atadura. tramos 0 = un triángulo. */
+  function mata(hojas, tramos, ancho, cortada) {
+    const p = [], n = [], d = [], idx = [], rnd = U.azar(cortada ? 4 : 9);
     for (let j = 0; j < hojas; j++) {
-      const a = j * 2.39996, k = j / hojas, cae = atada ? 0.02 + 0.12 * k : U.mez(0.05, 0.36, k) * U.mez(0.8, 1.1, rnd()), h = ALTO * (atada ? U.mez(1, 0.82, k) : U.mez(1.08, 0.62, k)), r0 = (atada ? 0.03 : 0.075) * Math.sqrt(k), ox = Math.cos(a), oz = Math.sin(a), w = ancho * U.mez(0.85, 1.15, rnd());
-      const fila = (t) => { const s = r0 + cae * t * t, y = h * (t - 0.16 * t * t * t * (atada ? 0 : 1) * (0.4 + k)), l = w * (tramos ? Math.pow(Math.sin(Math.PI * U.lim(0.2 + t * 0.8, 0, 1)), 0.75) : 1 - t); return [ox * s, y, oz * s, l]; }, pon = (q, lado, t) => { const v = p.length / 3, f = lado ? 0 : 0.028 * (1 - t); p.push(q[0] - oz * q[3] * lado - ox * f, q[1], q[2] + ox * q[3] * lado - oz * f); const nx = ox * 0.75 - oz * lado * 0.6, nz = oz * 0.75 + ox * lado * 0.6, l = Math.hypot(nx, 0.7, nz); n.push(nx / l, 0.7 / l, nz / l); d.push(t, lado); return v; };
-      if (!tramos) { const q = fila(0), a0 = pon(q, -1, 0), b0 = pon(q, 1, 0), c0 = pon(fila(1), 0, 1); idx.push(a0, b0, c0); continue; }
-      let v = null; for (let i = 0; i < tramos; i++) { const t = i / tramos, q = fila(t), w3 = [pon(q, -1, t), pon(q, 0, t), pon(q, 1, t)]; if (v) idx.push(v[0], v[1], w3[1], v[0], w3[1], w3[0], v[1], v[2], w3[2], v[1], w3[2], w3[1]); v = w3; } const u = pon(fila(1), 0, 1); idx.push(v[0], v[1], u, v[1], v[2], u);
-    }
-    if (atada) { // la base blanca y la cinta que la ata: así se distingue la suelta de la plantada
-      const anillo = (y0, r1, y1, r2, tono, lados) => { const v = p.length / 3; for (let i = 0; i <= lados; i++) { const a = i / lados * 6.2832, c = Math.cos(a), s = Math.sin(a); p.push(c * r1, y0, s * r1, c * r2, y1, s * r2); n.push(c * 0.9, 0.3, s * 0.9, c * 0.9, 0.3, s * 0.9); d.push(tono, 0, tono, 0); if (i) idx.push(v + i * 2 - 2, v + i * 2 - 1, v + i * 2 + 1, v + i * 2 - 2, v + i * 2 + 1, v + i * 2); } };
-      const l = tramos > 1 ? 9 : 5; anillo(-0.13, 0.012, -0.05, 0.05, -1, l); anillo(-0.05, 0.05, 0.05, 0.062, -1, l); if (tramos) anillo(0.13, 0.078, 0.2, 0.08, -2, l);
+      const a = j * 2.39996, ox = Math.cos(a), oz = Math.sin(a), k = (j + 0.5) / hojas, r0 = (cortada ? 0.07 : 0.23) * Math.sqrt(k), w = ancho * U.mez(0.8, 1.2, rnd()), h = ALTO * (cortada ? U.mez(0.7, 1, rnd()) : U.mez(0.62, 1.12, rnd())), cae = cortada ? U.mez(-0.13, 0.13, rnd()) : U.mez(0.03, 0.2, rnd()), y0 = cortada ? -h * U.mez(0.4, 0.6, rnd()) : 0, g = rnd() * 6.283, vx = Math.cos(g), vz = Math.sin(g);
+      const pon = (t, lado) => { const s = cortada ? cae * (t - 0.5) * 2 : cae * t * t, l = w * Math.pow(1 - t, 0.6) * lado; p.push(ox * r0 + vx * s - vz * l, y0 + h * (t - (cortada ? 0 : 0.1 * t * t * t)), oz * r0 + vz * s + vx * l); const nx = vx * 0.5 - vz * lado * 0.35, nz = vz * 0.5 + vx * lado * 0.35, q = Math.hypot(nx, 0.85, nz); n.push(nx / q, 0.85 / q, nz / q); d.push(cortada ? 0.45 + 0.55 * t : t, lado); return p.length / 3 - 1; };
+      const m = Math.max(1, tramos); let v = null; for (let i = 0; i < m; i++) { const q = [pon(i / m, -1), pon(i / m, 1)]; if (v) idx.push(v[0], v[1], q[1], v[0], q[1], q[0]); v = q; } idx.push(v[0], v[1], pon(1, 0));
     }
     const at = (v, k) => new THREE.BufferAttribute(new Float32Array(v), k); return { p: at(p, 3), n: at(n, 3), d: at(d, 2), i: new THREE.BufferAttribute(new Uint16Array(idx), 1) };
   }
   const LUZ = `
     uniform vec3 uBase[12], uPunta[12];
     vec3 tono(int c, vec2 d, vec3 n, float azar){
-      if (d.x < -1.5) return vec3(0.93, 0.20, 0.13) * (0.72 + 0.4 * max(dot(n, uSol), 0.0));
-      if (d.x < -0.5) return vec3(0.96, 0.93, 0.78) * (0.7 + 0.4 * max(dot(n, uSol), 0.0));
       vec3 q = mix(uBase[c], uPunta[c], smoothstep(0.0, 0.95, d.x)); q *= 0.90 + 0.2 * azar;
       return q * (0.66 + 0.46 * max(dot(n, uSol), 0.0)) * (d.y < -0.5 ? 0.92 : d.y > 0.5 ? 1.06 : 1.0);
     }
@@ -98,9 +92,9 @@
     }`;
   const VSUELTA = `${CAB} attribute vec4 iC; /* de dónde salta y cuándo */
     void main(){
-      float t = clamp((uT - iC.w) / 0.55, 0.0, 1.0), aire = 4.0 * t * (1.0 - t); vec3 p = position * iB.x * 0.92, n = normal; p.y -= 0.12;
+      float t = clamp((uT - iC.w) / 0.55, 0.0, 1.0), aire = 4.0 * t * (1.0 - t); vec3 p = position * iB.x * 0.92, n = normal; 
       float a = 1.42 + aire * 1.2 + (1.0 - t) * 5.0; p.yz = gira(p.yz, a); n.yz = gira(n.yz, a); p.xz = gira(p.xz, iA.w); n.xz = gira(n.xz, iA.w);
-      vec3 w = mix(iC.xyz, iA.xyz, t) + p; w.y += 0.075 + 0.05 * fract(iB.y * 7.0) + aire * 0.75; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y) * 1.06;
+      vec3 w = mix(iC.xyz, iA.xyz, t) + p; w.y += 0.05 + 0.05 * fract(iB.y * 7.0) + aire * 0.75; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y) * 1.06;
       float m = uMira.w > 0.5 && uMira.z > 0.0 ? 1.0 - smoothstep(uMira.z * 0.92, uMira.z, distance(iA.xz, uMira.xy)) : 0.0; vC *= 1.0 + 0.4 * m; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0);
     }`;
   const VVUELO = `attribute vec2 aDato; attribute vec4 iDe, iA, iB; varying vec3 vC; varying float vD; ${U.GLSL} ${LUZ} /* iDe: desde, cuándo; iA: hasta, cuánto dura; iB: arco, campo, azar, talla final */
@@ -114,7 +108,7 @@
   const viste = (geo, f) => { geo.setAttribute('position', f.p); geo.setAttribute('normal', f.n); geo.setAttribute('aDato', f.d); geo.setIndex(f.i); return geo; };
   Q.monta = function (escena) {
     esc = escena; U.comun.uBase.value = M.campos.map((q) => q.base); U.comun.uPunta.value = M.campos.map((q) => q.punta); matP = material(VPLANTADA); matS = material(VSUELTA);
-    formas = { p: [mata(19, 3, 0.036), mata(11, 2, 0.05), mata(7, 0, 0.115)], s: [mata(9, 4, 0.035, true), mata(6, 2, 0.05, true), mata(4, 0, 0.085, true)] };
+    formas = { p: [mata(44, 3, 0.0125), mata(26, 2, 0.02), mata(12, 0, 0.05)], s: [mata(24, 2, 0.012, true), mata(14, 1, 0.02, true), mata(6, 0, 0.045, true)] };
     const g = viste(new THREE.InstancedBufferGeometry(), formas.s[1]); vuelos = ['iDe', 'iA', 'iB'].map((n) => { const a = inst(new Float32Array(VUELOS * 4), 4); g.setAttribute(n, a); return a; }); for (let i = 0; i < VUELOS; i++) vuelos[0].array[i * 4 + 3] = -99; g.instanceCount = VUELOS; const m = new THREE.Mesh(g, material(VVUELO)); m.frustumCulled = false; esc.add(m);
   };
   /** Una mata que vuela de a → b en `dura` segundos. Solo es dibujo. */

@@ -27,10 +27,10 @@
     { nombre: 'Claro de la entrada', region: 'claro', cx: -34, cz: -38, nx: 60, nz: 50, h: 0.6, dura: 2, vale: 2, premio: ['correr', 0.1], base: c(0.05, 0.45, 0.28), punta: c(0.42, 0.92, 0.55) },
     { nombre: 'Claro del arroyo', region: 'claro', cx: 3, cz: -40, nx: 100, nz: 60, h: 1.2, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.10, 0.50, 0.12), punta: c(0.62, 0.95, 0.35) },
     { nombre: 'Claro grande', region: 'claro', cx: -12, cz: -84, nx: 110, nz: 100, h: 2.2, dura: 4, vale: 4, premio: ['robots', 0.25], base: c(0.04, 0.42, 0.34), punta: c(0.38, 0.88, 0.62) },
-    { nombre: 'Cantera seca', region: 'cantera', cx: -52, cz: -5, nx: 100, nz: 50, h: -0.6, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.48, 0.42, 0.05), punta: c(0.98, 0.86, 0.28) },
-    { nombre: 'Cantera honda', region: 'cantera', cx: -50, cz: 31, nx: 100, nz: 70, h: -1.8, dura: 4, vale: 4, premio: ['fuerza', 2], base: c(0.46, 0.33, 0.04), punta: c(0.99, 0.76, 0.24) },
-    { nombre: 'Cantera del fondo', region: 'cantera', cx: -87, cz: 15, nx: 40, nz: 100, h: 0.6, dura: 5, vale: 5, premio: ['robots', 0.25], base: c(0.50, 0.27, 0.05), punta: c(0.98, 0.66, 0.26) },
-    { nombre: 'Pradera del sur', region: 'pradera', cx: 92, cz: -49, nx: 200, nz: 50, h: 1.4, dura: 6, vale: 7, premio: ['valor', 0.5], base: c(0.30, 0.22, 0.50), punta: c(0.82, 0.66, 0.98) },
+    { nombre: 'Cantera seca', region: 'cantera', cx: -52, cz: -5, nx: 100, nz: 50, h: -0.6, dura: 3, vale: 3, premio: ['valor', 0.2], base: c(0.26, 0.46, 0.05), punta: c(0.84, 0.92, 0.30) },
+    { nombre: 'Cantera honda', region: 'cantera', cx: -50, cz: 31, nx: 100, nz: 70, h: -1.8, dura: 4, vale: 4, premio: ['fuerza', 2], base: c(0.22, 0.38, 0.06), punta: c(0.68, 0.80, 0.26) },
+    { nombre: 'Cantera del fondo', region: 'cantera', cx: -87, cz: 15, nx: 40, nz: 100, h: 0.6, dura: 5, vale: 5, premio: ['robots', 0.25], base: c(0.18, 0.42, 0.10), punta: c(0.80, 0.95, 0.46) },
+    { nombre: 'Pradera del sur', region: 'pradera', cx: 92, cz: -49, nx: 200, nz: 50, h: 1.4, dura: 6, vale: 7, premio: ['valor', 0.5], base: c(0.04, 0.38, 0.36), punta: c(0.46, 0.88, 0.80) },
     { nombre: 'La Gran Pradera', region: 'pradera', cx: 92, cz: -100, nx: 200, nz: 170, h: 3, dura: 8, vale: 9, premio: ['valor', 1], base: c(0.06, 0.45, 0.16), punta: c(0.55, 0.95, 0.38) },
   ];
   /* cada puerta pide la llave que da un campo; x, z: centro; dir: por dónde corre la valla */
