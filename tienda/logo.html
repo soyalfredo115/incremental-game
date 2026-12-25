@@ -1,0 +1,30 @@
+<!DOCTYPE html><style>@font-face{font-family:L;src:url(../fuentes/lilita-one-latin-400-normal.woff2)}body{margin:0;background:transparent}</style><canvas id=c></canvas><script>
+function azar(s){return()=>{s=(s+0x6d2b79f5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+// lineas: textos; F: cuerpo de letra. Devuelve un lienzo recortado
+async function logo(lineas,F){await document.fonts.load('100px L');const m=F*.55,R=azar(11);
+ const medir=document.createElement('canvas').getContext('2d');medir.font=F+'px L';
+ const filas=lineas.map((t,k)=>{const esc=k&&lineas[k].length<lineas[0].length?1.36:1;medir.font=F*esc+'px L';let x=0;const L=[...t].map((ch,i)=>{const w=medir.measureText(ch).width;const o={ch,x:x+w/2,w,f:F*esc,r:(i%2?1:-1)*(.02+R()*.025),dy:(R()-.5)*F*.05};x+=w*.985+F*.022;return o});return{L,w:x,f:F*esc}});
+ const W=Math.max(...filas.map(f=>f.w))+m*2;let y=m;filas.forEach(f=>{y+=f.f*.74;f.y=y;y+=F*.06});const H=y+m;
+ const nuevo=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return[c,c.getContext('2d')]};
+ const letras=(g,fn)=>filas.forEach(f=>{const x0=(W-f.w)/2;f.L.forEach(l=>{g.save();g.translate(x0+l.x,f.y+l.dy);g.rotate(l.r);g.font=l.f+'px L';g.textAlign='center';g.lineJoin='round';fn(g,l,f);g.restore()})});
+ const brizna=(g,x,y,h,incl,an,c0,c1)=>{const q=g.createLinearGradient(x,y,x+incl,y-h);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.beginPath();g.moveTo(x-an,y);g.quadraticCurveTo(x-an*.6+incl*.15,y-h*.6,x+incl,y-h);g.quadraticCurveTo(x+an*.9+incl*.2,y-h*.55,x+an,y);g.fill()};
+ const [c,g]=nuevo();const osc='#0f3a22',tonos=[['#1f7a24','#8fdc2c'],['#2a8f25','#b8ee3e'],['#17652a','#63c42b'],['#3a9a1f','#d9f65a']];
+ // canto y contorno
+ const canto=F*.075;for(let i=canto;i>=0;i-=2){letras(g,(g,l)=>{g.lineWidth=F*.17;g.strokeStyle=i>canto*.1?'#0a2918':osc;g.strokeText(l.ch,0,i)})}
+ // matas sueltas en lo alto de algunas letras
+ filas.forEach((f,k)=>{const x0=(W-f.w)/2;(k?[]:[0,4]).concat(k?[3]:[]).forEach(i=>{const l=f.L[i];if(!l)return;for(let j=0;j<22;j++){const t=tonos[(R()*4)|0],d=(R()-.5);brizna(g,x0+l.x+(l.ch=='L'?-l.w*.17:l.ch=='D'?-l.w*.12:0)+d*F*.24,f.y+l.dy-l.f*(.56+.05*R()),F*(.26+.14*R()),d*F*.26,F*.0125,t[0],t[1])}})});
+ // letras crema
+ const [a,ga]=nuevo();letras(ga,(g,l)=>{const q=g.createLinearGradient(0,-l.f*.72,0,0);q.addColorStop(0,'#fffdf0');q.addColorStop(.55,'#fff0b8');q.addColorStop(1,'#ffd45e');g.fillStyle=q;g.fillText(l.ch,0,0)});
+ // brillo del borde de arriba
+ {const [b,gb]=nuevo();letras(gb,(g,l)=>{g.fillStyle='#fff';g.fillText(l.ch,0,0)});gb.globalCompositeOperation='destination-out';letras(gb,(g,l)=>{g.fillText(l.ch,0,F*.022)});ga.drawImage(b,0,0)}
+ g.drawImage(a,0,0);
+ // césped delante, por fila: nace en la base del contorno
+ filas.forEach((f,k)=>{const x0=(W-f.w)/2-F*.07,x1=(W+f.w)/2+F*.05,base=f.y+F*.1+canto*.6;
+  const [b,gb]=nuevo();for(let capa=0;capa<3;capa++){const n=Math.round((x1-x0)/(F*.021));for(let i=0;i<n;i++){const u=(i+R())/n,x=x0+u*(x1-x0),on=.5+.5*Math.sin(u*9.5+k*2.1+.6),h=F*(.13+.15*on*R()+.07*R())*(1.15-capa*.22);const t=tonos[(R()*4)|0];brizna(gb,x,base+R()*F*.03,h+F*.03,(R()-.5)*F*.13,F*.0125,t[0],t[1])}}
+  // sombra de la hierba sobre las letras
+  g.save();g.shadowColor='rgba(8,40,20,.55)';g.shadowBlur=F*.03;g.shadowOffsetY=-F*.004;g.drawImage(b,0,0);g.restore();
+ });
+ // recorte
+ const d=g.getImageData(0,0,W,H).data;let a0=W,b0=0,c0=H,d0=0;const w=c.width;for(let y=0;y<c.height;y+=2)for(let x=0;x<w;x+=2)if(d[(y*w+x)*4+3]>8){a0=Math.min(a0,x);b0=Math.max(b0,x);c0=Math.min(c0,y);d0=Math.max(d0,y)}
+ const s=document.createElement('canvas');s.width=b0-a0+4;s.height=d0-c0+4;s.getContext('2d').drawImage(c,-a0+2,-c0+2);return s}
+</script>
