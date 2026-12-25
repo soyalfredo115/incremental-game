@@ -1,0 +1,21 @@
+// Sube a Steam lo que haya en dist/paquetes/. Cambia APP por el número de aplicación y DEPOT_… por los de sus
+// depósitos (Steamworks, SteamPipe, Depots). Uso: steamcmd +login USUARIO +run_app_build RUTA/COMPLETA/steam/subir.vdf +quit
+"AppBuild"
+{
+	"AppID" "APP"
+	"Desc" "Lawnderland"
+	"ContentRoot" "../dist/paquetes/"
+	"BuildOutput" "../dist/steam/"
+	"Depots"
+	{
+		"DEPOT_WINDOWS"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "Lawnderland-win32-x64/*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+		}
+	}
+}
