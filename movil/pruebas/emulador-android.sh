@@ -22,7 +22,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 timeout 60 adb shell am start -n "$id/com.cortarcesped.juego.MainActivity"
 echo 'Aplicación abierta'; sleep 20; timeout 60 adb exec-out screencap -p > "$sal/1-menu.png"
-adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof "$id" | tr -d '\r')"
+pid=$(adb shell pidof "$id" | tr -d '\r'); adb forward tcp:9222 "localabstract:webview_devtools_remote_$pid"
 mira() { node "$(dirname "$0")/mira.js" "$1"; }
 # espera a que una condición del juego se cumpla: el emulador dibuja sin tarjeta gráfica y va muy despacio
 hasta() { for ((n = 0; n < 20; n++)); do [ "$(mira "!!($1)" || true)" = true ] && return; kill -0 $emu 2> /dev/null || exit 1; sleep 3; done; echo "No se cumple: $1"; timeout 60 adb exec-out screencap -p > "$sal/9-fallo.png"; exit 1; }
@@ -36,6 +36,7 @@ hasta 'K.jugando'; sleep 5; timeout 60 adb exec-out screencap -p > "$sal/2-jugan
 antes=$(mira 'K.Jugador.x + "," + K.Jugador.z'); adb shell input swipe 400 800 400 500 6000; sleep 2
 echo "Andar: $antes → $(mira 'K.Jugador.x + "," + K.Jugador.z')"; timeout 60 adb exec-out screencap -p > "$sal/3-andando.png"
 adb shell input keyevent KEYCODE_BACK; hasta '!K.jugando'; timeout 60 adb exec-out screencap -p > "$sal/4-atras.png"
-adb shell pidof "$id" > /dev/null || { echo 'La aplicación se cerró sola'; exit 1; }
-if adb logcat -d | grep -E 'FATAL EXCEPTION|Uncaught '; then echo 'Hubo errores'; exit 1; fi
+[ "$(adb shell pidof "$id" | tr -d '\r')" = "$pid" ] || { echo 'La aplicación se cerró sola'; exit 1; }
+# solo lo que escribe la aplicación: los servicios de Android también dejan errores suyos
+if adb logcat -d --pid="$pid" | grep -E 'FATAL EXCEPTION|Uncaught '; then echo 'Hubo errores'; exit 1; fi
 adb shell dumpsys package "$id" | grep -E 'versionCode|targetSdk' | head -2
