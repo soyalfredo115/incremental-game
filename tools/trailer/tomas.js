@@ -44,7 +44,7 @@
   // los robots, a la altura de sus ojos
   const repara = (region, precio = 1e12) => R.lista.forEach((r) => { if (r.region.id === region && r.precio < precio) { r.bien = true; r.bienVe = 1; E.tiene[r.tipo] = true; } });
   const grupo = () => R.lista.filter((r) => r.bien && r.tipo !== 'cargador' && r.region.id === 'huerto'), sigue = { x: 0, z: 0, ya: false };
-  L.robots = { dura: 6, hud: false, robots: 1, prisa: 12, prepara() { abre(); blandas(); nivel({ segRapidez: 8, segMatas: 6, segFuerza: 5, recRapidez: 9, recBala: 1, carRapidez: 5, carBalas: 3 }); repara('huerto'); R.lista.forEach((r, i) => { if (r.bien) { r.x = 46 + (i % 3) * 1.6; r.z = 13 + (i % 3); } }); siega(1, (x) => x > 44.5); pon(80, 26, 0, 0); },
+  L.robots = { dura: 6, hud: false, robots: 1, prisa: 12, prepara() { abre(); blandas(); nivel({ segRapidez: 8, segMatas: 6, segFuerza: 5, recRapidez: 9, recBala: 1, carRapidez: 5, carBalas: 3 }); repara('huerto'); R.lista.forEach((r, i) => { if (r.bien) { r.x = 45.5 + (i % 3) * 2.4; r.z = 10 + (i % 3) * 3.5; } }); siega(1, (x) => x > 44.5); pon(80, 26, 0, 0); },
     // la cámara va con ellos, desde el lado ya segado
     camara() { const g = grupo(), x = g.reduce((a, r) => a + r.x, 0) / g.length, z = g.reduce((a, r) => a + r.z, 0) / g.length, k = sigue.ya ? 0.03 : 1; sigue.x += (x - sigue.x) * k; sigue.z += (z - sigue.z) * k; sigue.ya = true; return { de: [sigue.x + 3.4, 1.25, sigue.z + 2.6], a: [sigue.x - 0.4, 0.55, sigue.z], fov: 58 }; } };
   // un campo entero vaciándose a cámara rápida
@@ -52,20 +52,20 @@
     camara(t) { return { de: [mez(79, 74, t / 8), mez(13, 17, t / 8), 31], a: [75, 0, 1], fov: 58 }; } };
 
   // paisaje: cuánto césped hay
-  L.revela = { dura: 5, hud: false, prepara() { abre(); pon(136, -148, 0, 0); }, camara(t) { const k = suave(0.3, 4.9, t); return { de: [136 + 6 * k, mez(0.75, 24, k * k), -147 + 9 * k], a: [136, mez(0.95, -3, k), mez(-165, -205, k)], fov: 62 }; } };
+  L.revela = { dura: 5, hud: false, prepara() { abre(); pon(108, -148, 0, 0); }, camara(t) { const k = suave(0.3, 4.9, t); return { de: [108 + 6 * k, mez(0.75, 24, k * k), -147 + 9 * k], a: [114, mez(0.95, -3, k), mez(-165, -205, k)], fov: 62 }; } };
   L.vuelo = { dura: 8, hud: false, prepara() { abre(); pon(92, -70, 0, 0); }, camara(t) { const z = -72 - t * 9; return { de: [100 + t * 3.2, 2.1 + 0.25 * Math.sin(t * 1.1), z], a: [118 + t * 3.2, 2.3, z - 40], fov: 66 }; } };
   L.brisa = { dura: 8, hud: false, prepara() { abre(); pon(76, -6, 0, 0); }, camara(t) { return { de: [70 + t * 0.5, 0.62, 12], a: [76 + t * 0.5, 1.35, -14], fov: 52 }; } };
   // la pradera, medio segada: lo hecho y lo que falta
   L.frontera = { dura: 7, hud: false, prepara() { abre(); siega(11, (x, z) => z > -190 + 5 * Math.sin(x * 0.12) && x > 90); pon(136, -148, 0, 0); }, camara(t) { return { de: [112 + t * 3, 15, -152], a: [128 + t * 2, 0, -196], fov: 60 }; } };
 
   /* -------------------------------------------------------------- grabar */
-  for (const n of Object.keys(S)) if (typeof S[n] === 'function' && !['arranca', 'pon', 'ponMusica', 'anda'].includes(n)) S[n] = (...a) => { T.sonidos.push([T.t, n, a]); };
+  for (const n of Object.keys(S)) if (typeof S[n] === 'function' && !/^(arranca|prepara|anda|pon.*)$/.test(n)) S[n] = (...a) => { T.sonidos.push([T.t, n, a]); };
   S.arranca = () => {}; S.anda = () => { const e = [J.def.id, J.usando ? 1 : 0], u = T.ultimo; if (!u || u[0] !== e[0] || u[1] !== e[1]) { T.ultimo = e; T.sonidos.push([T.t, '', e]); } };
   let toma, fijo = 0;
   T.t = 0;
   T.empieza = function (id) {
     toma = L[id]; if (!toma) throw new Error('No hay toma ' + id); document.getElementById('jugar').click(); toma.prepara();
-    for (let i = 0; i < 90; i++) { E.anda(1 / 60); C.anda(1 / 60); } if (toma.prisa) for (let i = 0; i < toma.prisa * 60; i++) { R.anda(1 / 60); U.comun.uT.value = i / 60; }
+    for (let i = 0; i < 90; i++) { E.anda(1 / 60); C.anda(1 / 60); K.UI.anda(1 / 60); } if (toma.prisa) for (let i = 0; i < toma.prisa * 60; i++) { R.anda(1 / 60); U.comun.uT.value = i / 60; }
     K.Guardado.anda = () => {}; if (K.Logros) K.Logros.oye = () => {}; // sin guardar y sin tarjetas de logros
     for (let i = 0; i < 40; i++) { K.escena().visible = i > 38; coloca(0); K.pinta(1 / 60); } K.jugando = true; // siembra el prado y monta los trozos sin gastar en dibujarlos
     T.sonidos.length = 0; T.ultimo = null; return toma.dura;

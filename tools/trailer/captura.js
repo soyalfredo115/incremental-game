@@ -26,7 +26,7 @@ async function graba(nav, pedida) {
   fs.writeFileSync(path.join(op.salida, 'datos.json'), JSON.stringify({ matas: await p.evaluate('K.Mapa.total') }));
   const dura = await p.evaluate((q) => T.empieza(q), id), hud = await p.evaluate((q) => !!T.lista[q].hud, id), nombre = `${id}-${op.formato}-${op.idioma}`, tmp = path.join(op.salida, 'tmp-' + nombre); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   // el mundo sale del lienzo y el marcador de una captura aparte con fondo transparente
-  await p.addStyleTag({ content: '#mundo { visibility: hidden !important; } html, body { background: transparent !important; } #datos, #mira { display: none !important; }' + (hud ? '' : '#hud, #letreros { display: none !important; }') + (vertical ? '#abrir { display: none !important; }' : '') });
+  await p.addStyleTag({ content: '#mundo { visibility: hidden !important; } html, body { background: transparent !important; } #datos, #mira { display: none !important; }' + (hud ? '' : '#hud, #letreros { display: none !important; }') + (vertical ? '#abrir, #campo { display: none !important; }' : '') });
   const total = Math.round((hasta || dura) * fps), primero = Math.round(desde * fps), foto = op.foto === '' ? -1 : Math.min(total - 1, Math.round(+op.foto * fps));
   for (let i = 0; i < total; i++) {
     if (i < (foto >= 0 ? foto : primero)) { await p.evaluate(([dt]) => { const g = K.pinta; K.pinta = () => {}; const u = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = () => ''; T.fotograma(dt, 0.5); T.anima(dt); K.pinta = g; HTMLCanvasElement.prototype.toDataURL = u; }, [1 / fps]); continue; }
@@ -49,7 +49,7 @@ async function suena(nav, sonidos, dura, archivo, desde = 0) {
   const p = await nav.newPage(); await p.addInitScript(AZAR); await p.addInitScript(`{ const Fuera = OfflineAudioContext; window.monta = (s) => { const c = new Fuera(2, Math.ceil(s * 48000), 48000); Object.defineProperty(c, 'state', { get: () => 'running' }); c.sigue = c.resume.bind(c); c.resume = () => Promise.resolve(); window.AudioContext = window.webkitAudioContext = function () { return c; }; return c; }; }`);
   await p.goto(PAGINA + '?prueba=1&calidad=minima'); await p.waitForFunction('window.K && K.listo', null, { timeout: 120000 });
   const b64 = await p.evaluate(async ([l, s]) => {
-    const c = window.monta(s), S = K.Sonido, J = K.Jugador; S.volumen = l ? 0.8 : 0; S.musica = l ? 0 : 0.9; S.arranca(); let k = 0, viva = false; l = l || [];
+    const c = window.monta(s), S = K.Sonido, J = K.Jugador; S.volumen = l ? 0.8 : 0; S.musica = l ? 0 : 0.9; S.arranca(); if (S.prepara) await S.prepara(); if (S.ponAmbiente) S.ponAmbiente(0); let k = 0, viva = false; l = l || [];
     const paso = (t) => { for (; k < l.length && l[k][0] <= t; k++) { const [, n, a] = l[k]; if (n) S[n](...a); else { J.def = K.Herramientas.de(a[0]); J.usando = !!a[1]; viva = true; } } S.anda(1 / 60, viva); };
     paso(0); for (let i = 1; i / 60 < s - 0.01; i++) c.suspend(i / 60).then(() => { paso(i / 60); c.sigue(); }); const b = await c.startRendering(), I = b.getChannelData(0), D = b.getChannelData(1), o = new Int16Array(b.length * 2); for (let i = 0; i < b.length; i++) { o[i * 2] = Math.max(-1, Math.min(1, I[i])) * 32767; o[i * 2 + 1] = Math.max(-1, Math.min(1, D[i])) * 32767; }
     const u = new Uint8Array(o.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(t);

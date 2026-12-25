@@ -1,7 +1,7 @@
 {
   "nombre": "Lawnderland",
   "logo": "/mnt/project-files/steam/logo/logo-2lineas.png",
-  "musica": "/mnt/project-files/trailer/musica/trailer.wav",
+  "musica": "/mnt/project-files/trailer/musica/trailer-48s.wav",
   "videos": {
     "trailer-steam": {
       "formato": "h",
@@ -30,7 +30,7 @@
       ]
     },
     "corto-1-manos": {
-      "formato": "v",
+      "formato": "v", "musicaDesde": 13,
       "planos": [
         { "toma": "manos", "desde": 0.6, "dura": 3 },
         { "toma": "revela", "desde": 0.2, "dura": 4 },
@@ -44,8 +44,8 @@
         { "de": 11.6, "a": 15, "logo": true }
       ]
     },
-    "corto-2-robots": {
-      "formato": "v",
+    "corto-2-bichos": {
+      "formato": "v", "musicaDesde": 24,
       "planos": [
         { "toma": "robots", "desde": 0.5, "dura": 4 },
         { "toma": "vacian", "desde": 0.2, "dura": 7 }
@@ -61,7 +61,7 @@
       "rotulos": []
     },
     "corto-4-mejoras": {
-      "formato": "v",
+      "formato": "v", "musicaDesde": 16,
       "planos": [
         { "toma": "punados", "desde": 1, "dura": 2 },
         { "toma": "guadana", "desde": 1, "dura": 2 },
@@ -76,7 +76,7 @@
       ]
     },
     "corto-5-petardos": {
-      "formato": "v",
+      "formato": "v", "musicaDesde": 24,
       "planos": [{ "toma": "petardos", "desde": 0.3, "dura": 5.5 }],
       "rotulos": [
         { "de": 0, "a": 2.6, "es": "Jardinería.", "en": "Gardening." },
