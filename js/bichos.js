@@ -6,12 +6,13 @@
   const U = K.U, B = K.Bichos = {}, pon = U.pon, eje = Math.PI / 2, chapa = (c, s = 0x554433) => U.mate(c, { shininess: 55, specular: s }), arco = (r, g, a = Math.PI * 2, n = 28) => new THREE.TorusGeometry(r, g, 8, n, a);
   const cien = (g, r, sx, sy, sz, m, x, y, z, n = 24) => { const q = pon(g, U.bola(r, n), m, x, y, z); q.scale.set(sx, sy, sz); return q; };
 
+  const pupila = new THREE.MeshBasicMaterial({ color: 0x120b08 }), brillo = new THREE.MeshBasicMaterial({ color: 0xffffff });
   B.haz = function (tipo) {
     const b = { g: new THREE.Group(), cuerpo: new THREE.Group(), cabeza: new THREE.Group(), patas: [], ojos: [] }, g = b.g, cu = b.cuerpo, ca = b.cabeza; g.add(cu); cu.add(ca);
     const color = chapa({ segador: 0xc8412c, recogedor: 0x1f7f80, cargador: 0x553a7a }[tipo]), laton = chapa(0xcf9c3c, 0x776633), cobre = chapa(0xa85c34, 0x664433), osc = chapa(0x3a3036), acero = chapa(0xb9bdc0, 0x777777); b.colores = [color, laton, cobre, osc];
     const remache = (x, y, z, r = 0.02) => pon(cu, U.bola(r, 8), laton, x, y, z);
     /* ojos redondos de ámbar con su aro */
-    const ojo = (x, y, z, r, padre = ca) => { const a = pon(padre, arco(r * 1.02, r * 0.24, 6.283, 18), laton, x, y, z, 0, x * 1.2, 0), o = pon(padre, U.bola(r, 16), new THREE.MeshBasicMaterial({ color: 0xffc04a }), x, y, z); b.ojos.push(o); return a; };
+    const ojo = (x, y, z, r, padre = ca) => { const a = pon(padre, arco(r * 1.02, r * 0.24, 6.283, 18), laton, x, y, z, 0, x * 1.2, 0), o = pon(padre, U.bola(r, 16), new THREE.MeshBasicMaterial({ color: 0xffc04a }), x, y, z); b.ojos.push(o); const f = Math.hypot(0.55, 0.25, 1), s = Math.sign(x) || 1, u = [s * 0.55 / f, 0.12 / f, -1 / f]; pon(o, U.bola(r * 0.5, 14), pupila, u[0] * r * 0.66, u[1] * r * 0.66, u[2] * r * 0.66); pon(o, U.bola(r * 0.17, 8), brillo, u[0] * r * 1.0 - 0.01, u[1] * r + r * 0.36, u[2] * r * 1.02); return a; };
     /* la llave de dar cuerda: gira en su eje */
     const llave = (x, y, z, rx, rz = 0, k = 1) => { const l = b.llave = new THREE.Group(), s = new THREE.Group(); s.position.set(x, y, z); s.rotation.set(rx, 0, rz); s.scale.setScalar(k); s.add(l); pon(l, U.cil(0.026, 0.26, 0.026, 10), laton, 0, 0.11, 0); pon(l, U.cil(0.045, 0.05, 0.05, 12), cobre, 0, 0.05, 0); for (const q of [-1, 1]) pon(l, arco(0.085, 0.025, 6.283, 20), laton, q * 0.088, 0.29, 0); pon(l, U.caja(0.07, 0.07, 0.05, 0.015, 2), laton, 0, 0.27, 0); cu.add(s); };
     /* seis patas de alambre en ele, con su zapata */

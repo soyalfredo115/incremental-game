@@ -5,7 +5,7 @@
 (function () {
   const L = K.Idioma = { id: 'es', nombres: { es: 'Español', en: 'English' }, textos: {}, faltan: new Set() };
   L.pon = (id) => { if (id === 'auto' || !L.nombres[id]) { const s = String(K.Plat.idioma()).slice(0, 2).toLowerCase(); id = L.nombres[s] ? s : 'en'; } L.id = id; document.documentElement.lang = id; };
-  K.TITULO = 'Lawnderland'; // el nombre del juego: solo está aquí y en el <title> de index.html. Igual en todos los idiomas
+  K.TITULO = 'Lawnderland'; // el nombre del juego: está aquí, en el <title> de index.html y dibujado en imagenes/logo.webp. Igual en todos los idiomas
   K.tr = (t, ...v) => { if (L.id !== 'es') { const q = L.textos[L.id][t]; if (q !== undefined) t = q; else if (t && /\p{L}{2}/u.test(t)) L.faltan.add(t); } return v.length ? t.replace(/\{(\d)\}/g, (m, i) => v[i]) : t; };
   L.textos.en = {
     'Cargando…': 'Loading…', 'Continuar': 'Continue', 'Jugar': 'Play', 'Empezar de nuevo': 'New game', '¿Borrar la partida?': 'Erase your save?', 'Ajustes': 'Settings', 'Salir': 'Quit', 'Logros': 'Achievements', 'Cerrar': 'Close',
@@ -24,7 +24,7 @@
     '+{0} % de monedas': '+{0}% coins', '+{0} % de rapidez': '+{0}% pull speed', '+{0} de fuerza': '+{0} strength', '+{0} % de velocidad': '+{0}% movement', 'Bichos +{0} %': 'Critters +{0}%',
     'Las manos': 'Hands', 'Guadaña': 'Scythe', 'Rastrillo': 'Rake', 'Tragahojas': 'Leaf-gulper', 'Tirachinas': 'Slingshot', 'Cortacésped': 'Mower', 'Escarabajo': 'Beetle', 'Caracol': 'Snail', 'Hormiga': 'Ant',
     'El Granero': 'The Barn', 'El Jardín': 'The Garden', 'El Huerto Viejo': 'The Old Orchard', 'El Claro': 'The Clearing', 'La Cantera': 'The Quarry', 'La Gran Pradera': 'The Great Meadow', 'El Laberinto': 'The Maze',
-    'Bancal bajo': 'Lower Terrace', 'Bancal medio': 'Middle Terrace', 'Bancal alto': 'Upper Terrace', 'Claro de la entrada': 'Entrance Glade', 'Claro del arroyo': 'Brook Glade', 'Claro grande': 'Big Glade', 'Cantera seca': 'Dry Quarry', 'Cantera honda': 'Deep Quarry', 'Cantera del fondo': 'Far Quarry', 'Pradera del sur': 'South Meadow', 'Loma del Viento': 'Windy Hill', 'Pradera Honda': 'Low Meadow', 'Corazón del Laberinto': 'Heart of the Maze', 'Seto del norte': 'North Hedge',
+    'Bancal bajo': 'Lower Terrace', 'Bancal medio': 'Middle Terrace', 'Bancal alto': 'Upper Terrace', 'Claro de la entrada': 'Entrance Glade', 'Claro del arroyo': 'Brook Glade', 'Claro grande': 'Big Glade', 'Cantera seca': 'Dry Quarry', 'Cantera honda': 'Deep Quarry', 'Cantera del fondo': 'Far Quarry', 'Pradera del sur': 'South Meadow', 'Loma del Viento': 'Windy Hill', 'Pradera Honda': 'Low Meadow', 'Corazón del Laberinto': 'Heart of the Maze',
     'Puerta del Granero': 'Barn Gate', 'Puerta del Huerto': 'Orchard Gate', 'Puerta del Claro': 'Clearing Gate', 'Puerta de la Cantera': 'Quarry Gate', 'Puerta de la Pradera': 'Meadow Gate', 'Atajo de la Pradera': 'Meadow Shortcut', 'Puerta del Laberinto': 'Maze Gate',
   };
 })();
