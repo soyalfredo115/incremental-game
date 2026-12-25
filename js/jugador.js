@@ -58,7 +58,7 @@
   /** Echa la mochila al embudo, en un chorro de un segundo más o menos. */
   function echa(dt) {
     const q = J.echa; if (!q) return; if (!J.carga.n || Math.hypot(q.x - J.x, q.z - J.z) > 6.2) { J.echa = null; return; }
-    debeEcha += dt * Math.max(60, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = M.alto(q.x, q.z) + 1.2; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.x + (Math.random() - 0.5) * 0.5, by, q.z + (Math.random() - 0.5) * 0.5, 0.45, 1.5, c, 0.6);
+    debeEcha += dt * Math.max(60, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = q.by; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.bx + (Math.random() - 0.5) * 0.4, by, q.bz + (Math.random() - 0.5) * 0.4, 0.45, 1.5, c, 0.6);
     const g = E.vende(J.carga, n); q.pulso = 1; J.oye.echa(n, g, q); if (!J.carga.n) { J.echa = null; J.echaba = 0; }
   }
   /** Bala de recogedor al alcance: se puede echar a la mochila. */

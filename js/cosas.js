@@ -1,30 +1,33 @@
-/* COSAS — lo que se usa con E: embudos de venta, puertas, llaves, utensilios del granero, fuentes, cofres
+/* COSAS — lo que se usa con E: molinos que compran la hierba (en el código, `embudos`), puertas, llaves, utensilios del granero, fuentes, cofres
    y la palanca de temporada. Cada cosa: { x, z, r (alcance), y (altura del cartel), lejos (hasta dónde se lee),
    cartel() → [título, detalle, clase] o null, accion() → texto o null, usa() → si se ha podido, anda(dt) }. */
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Eco, C = K.Cosas = { lista: [], embudos: [], balas: [] }; const grupos = []; let esc, pilaBalas, pilaCinta;
   C.oye = { abre() {}, llave() {}, cofre() {}, fuente() {}, util() {}, temporada() {} };
-  const TUBO = 0x35c6dc, ORO = 0xe0a02c, HIERRO = 0x3a3d47, num = U.monedas, pon = U.pon;
+  const ORO = 0xe0a02c, HIERRO = 0x3a3d47, num = U.monedas, pon = U.pon;
   const nueva = (o) => { C.lista.push(o); return o; }, grupo = (x, z, giro = 0) => { const g = new THREE.Group(); g.position.set(x, M.alto(x, z), z); g.rotation.y = giro; g.lejos = 58; esc.add(g); grupos.push(g); return g; };
 
-  /* ------------------------------------------------------- embudos de venta */
-  C.EMBUDOS = [{ id: 'jardin', x: 9.2, z: 30, precio: 0 }, { id: 'patio', x: 11, z: 9, precio: 160 }, { id: 'huerto', x: 56.5, z: 2.5, precio: 240 }, { id: 'claro', x: -16, z: -58, precio: 6000 }, { id: 'cantera', x: -74.6, z: 9, precio: 16000 }, { id: 'pradera', x: 44, z: -59, precio: 120000 }, { id: 'pradera', x: 136, z: -145, precio: 500000 }];
+  /* ------------------------------------------------------- molinos de venta */
+  C.MOLINO = [-15, -1.2, 0.95, 2.9]; // x, z, hacia dónde mira y tamaño
+  C.EMBUDOS = [{ id: 'jardin', x: 9.2, z: 30, giro: -1.57, precio: 0 }, { id: 'patio', x: 11, z: 9, giro: -2.1, precio: 160 }, { id: 'huerto', x: 56.5, z: 2.5, giro: -2.4, precio: 240 }, { id: 'claro', x: -16, z: -58, giro: 0, precio: 6000 }, { id: 'cantera', x: -74.6, z: 9, giro: 1.57, precio: 16000 }, { id: 'pradera', x: 44, z: -59, giro: 3.14, precio: 120000 }, { id: 'pradera', x: 136, z: -145, giro: 0, precio: 500000 }];
   C.EMBUDOS.forEach((q) => { q.abierto = !q.precio; q.pulso = 0; });
   /** El de esa región: abierto si lo hay, y de esos el más cercano. */
   C.embudoDe = (region, x = 0, z = 0) => C.EMBUDOS.filter((q) => q.id === region.id).sort((a, b) => b.abierto - a.abierto || Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))[0];
   function hazEmbudo(q) {
-    const g = q.g = grupo(q.x, q.z); g.lejos = 95; const a = U.mate(TUBO, { shininess: 45, specular: 0x333333 }), n = U.mate(0x0b3c4c), piedra = [0x9c968e, 0x87827e, 0xb0a89c].map((c) => U.mate(c)), cuerpo = q.boca = new THREE.Group(); g.add(cuerpo);
-    // corro de losas y, encima, un tubo corto de borde gordo
-    pon(g, U.cil(1.02, 0.2, 1.06, 32), piedra[1], 0, 0.08, 0); for (let i = 0; i < 13; i++) { const an = i / 13 * 6.283; pon(g, U.caja(0.53, 0.24, 0.42, 0.05, 2), piedra[i * 7 % 3], Math.cos(an) * 1.12, 0.09, Math.sin(an) * 1.12, 0, Math.PI / 2 - an, 0); pon(g, U.cil(0.035, 0.04, 0.04, 8), U.mate(HIERRO), Math.cos(an) * 1.12, 0.22, Math.sin(an) * 1.12); }
-    const v = (l) => new THREE.LatheGeometry(l.map((p) => new THREE.Vector2(...p)), 40); pon(cuerpo, v([[0.66, 0.15], [0.72, 0.15], [0.72, 0.8], [0.7, 0.86]]), a); pon(cuerpo, v([[0.7, 0.8], [0.86, 0.8], [0.91, 0.85], [0.91, 1.13], [0.86, 1.19], [0.72, 1.19], [0.68, 1.14], [0.68, 0.7]]), a); pon(cuerpo, new THREE.CircleGeometry(0.7, 32), n, 0, 0.86, 0, -Math.PI / 2);
-    const ta = q.tapa = pon(g, U.cil(0.98, 0.09, 0.98, 24), U.madera(0xb06a34), 0, 1.24, 0); for (let i = -2; i <= 2; i++) pon(ta, U.caja(0.36, 0.08, 1.86 * Math.sqrt(1 - i * i * 0.13), 0.02, 1), U.madera(i % 2 ? 0x9a5c2e : 0xc07c42), i * 0.375, 0.06, 0); pon(ta, U.caja(1.8, 0.07, 0.2, 0.02, 1), U.madera(0x7c4a28), 0, 0.13, 0); ta.visible = !q.abierto;
-    const mo = U.mate(0xffc02e, { emissive: 0x5a3200, shininess: 60 }); q.monedas = [0, 1, 2, 3, 4, 5].map(() => { const m = pon(g, U.cil(0.13, 0.035, 0.13, 20), mo); m.visible = false; return m; }); q.brinca = 9; U.sombrea(g); U.funde(g, [ta, ...q.monedas]); M.redondos.push({ x: q.x, z: q.z, r: 1.3 });
-    q.cosa = nueva({ x: q.x, z: q.z, r: 5, y: 2.1, lejos: 40, embudo: q,
+    const g = q.g = grupo(q.x, q.z, q.giro), f = K.Molinos.haz(), [tz, ty] = K.Molinos.TOLVA; g.lejos = 95; g.add(f.g); q.bx = q.x + Math.sin(q.giro) * tz; q.bz = q.z + Math.cos(q.giro) * tz; q.by = M.alto(q.x, q.z) + ty; q.rueda = 0.12; q.brinca = 9;
+    const mo = U.mate(0xffc02e, { emissive: 0x5a3200, shininess: 60 }), geo = U.cil(0.13, 0.035, 0.13, 20); q.monedas = [0, 1, 2, 3, 4, 5].map(() => { const m = pon(g, geo, mo); m.visible = false; return m; }); f.tapa.visible = !q.abierto; M.redondos.push({ x: q.x, z: q.z, r: 1.3 });
+    q.cosa = nueva({ x: q.x, z: q.z, r: 5, y: 2.6, lejos: 40, embudo: q,
       cartel: () => (q.abierto ? null : [num(q.precio), '', E.monedas >= q.precio ? 'puede' : 'no']),
       accion: () => (q.abierto ? (K.Jugador.carga.n ? K.tr('Vender') : null) : K.tr('Arreglar')),
-      usa: () => { if (q.abierto) { K.Jugador.echa = q; return true; } if (!E.paga(q.precio)) return false; q.abierto = true; ta.visible = false; C.oye.abre('embudo', q); return true; },
-      anda: (dt) => { q.pulso = Math.max(0, q.pulso - dt * 4); if (q.pulso > 0.7 && q.brinca > 0.75) q.brinca = 0; q.brinca += dt; q.monedas.forEach((m, i) => { const t = q.brinca - i * 0.05, si = t > 0 && t < 0.7, an = i * 2.4; m.visible = si; if (si) { m.position.set(Math.cos(an) * t * 0.7, 1.1 + t * 3.6 - t * t * 5.2, Math.sin(an) * t * 0.7); m.rotation.set(1.57, 0, t * 9 + i); } }); const k = q.pulso; cuerpo.scale.set(1 + k * 0.09, 1 - k * 0.1, 1 + k * 0.09); } });
+      usa: () => { if (q.abierto) { K.Jugador.echa = q; return true; } if (!E.paga(q.precio)) return false; q.abierto = true; q.rueda = 6; C.oye.abre('embudo', q); return true; },
+      // las aspas: una brisa cuando no pasa nada, y cada venta les da un empujón
+      anda: (dt) => { if (q.pulso > 0.95) q.rueda = Math.min(9, q.rueda + dt * 26); q.pulso = Math.max(0, q.pulso - dt * 4); q.rueda = U.sigue(q.rueda, q.abierto ? 0.45 : 0, 0.8, dt); f.aspas.rotation.z -= q.rueda * dt; f.telas.visible = q.abierto; f.tapa.visible = !q.abierto; f.g.rotation.z = q.abierto ? 0 : 0.045; if (q.pulso > 0.7 && q.brinca > 0.75) q.brinca = 0; q.brinca += dt; q.monedas.forEach((m, i) => { const t = q.brinca - i * 0.05, si = t > 0 && t < 0.7, an = i * 2.4; m.visible = si; if (si) { m.position.set(Math.cos(an) * t * 0.7, ty + t * 3.6 - t * t * 5.2, tz + Math.sin(an) * t * 0.7); m.rotation.set(1.57, 0, t * 9 + i); } }); } });
+  }
+  /** El molino grande del patio: no se usa, pero gira más deprisa cuanto más mapa está segado. */
+  function hazMolinoGrande() {
+    const [x, z, giro, k] = C.MOLINO, f = K.Molinos.haz(true); f.g.position.set(x, M.alto(x, z) - 0.1, z); f.g.rotation.y = giro; f.g.scale.setScalar(k); esc.add(f.g); M.redondos.push({ x, z, r: k + 0.15 }); let v = 0.25;
+    nueva({ x, z, r: 0, y: 0, lejos: 0, cartel: () => null, anda: (dt) => { v = U.sigue(v, 0.22 + 0.7 * C.EMBUDOS.reduce((s, q) => s + q.pulso, 0), 0.5, dt); f.aspas.rotation.z -= v * dt; } });
   }
 
   /* ----------------------------------------------------------------- puertas */
@@ -83,8 +86,8 @@
   C.mallaBala = () => { const g = new THREE.Group(); pon(g, U.cil(0.42, 0.86, 0.42, 24), C.mBala, 0, 0.42, 0, 0, 0, Math.PI / 2); for (const x of [-0.22, 0.22]) pon(g, U.cil(0.432, 0.08, 0.432, 24), C.mCinta, x, 0.42, 0, 0, 0, Math.PI / 2); return U.funde(U.sombrea(g)); };
 
   C.monta = function (escena) {
-    esc = escena; C.EMBUDOS.forEach(hazEmbudo); M.puertas.forEach(hazPuerta); M.campos.forEach(hazCampo); hazUtiles(); C.FUENTES.forEach(hazFuente); C.COFRES.forEach(hazCofre);
-    C.mBala = U.mate(0x86a838); C.mCinta = U.mate(0xd9541e); const a = U.cil(0.42, 0.86, 0.42, 20), b = U.cil(0.432, 0.09, 0.432, 20), c = b.clone(); for (const g of [a, b, c]) g.rotateZ(Math.PI / 2); b.translate(-0.22, 0, 0); c.translate(0.22, 0, 0);
+    esc = escena; C.EMBUDOS.forEach(hazEmbudo); hazMolinoGrande(); M.puertas.forEach(hazPuerta); M.campos.forEach(hazCampo); hazUtiles(); C.FUENTES.forEach(hazFuente); C.COFRES.forEach(hazCofre);
+    C.mBala = U.mate(0x86a838); C.mCinta = U.mate(0xeadfc6); const a = U.cil(0.42, 0.86, 0.42, 20), b = U.cil(0.432, 0.09, 0.432, 20), c = b.clone(); for (const g of [a, b, c]) g.rotateZ(Math.PI / 2); b.translate(-0.22, 0, 0); c.translate(0.22, 0, 0);
     pilaBalas = new THREE.InstancedMesh(a, C.mBala, C.TOPE); pilaCinta = new THREE.InstancedMesh(THREE.mergeGeometries([b, c]), C.mCinta, C.TOPE); for (const m of [pilaBalas, pilaCinta]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; esc.add(m); }
   };
   C.anda = (dt) => { for (const c of C.lista) if (c.anda) c.anda(dt); };
