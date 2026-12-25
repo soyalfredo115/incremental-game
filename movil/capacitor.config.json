@@ -1,0 +1,9 @@
+{
+  "appId": "com.cortarcesped.juego",
+  "appName": "Lawnderland",
+  "webDir": "www",
+  "backgroundColor": "#bfe6f7",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never", "scrollEnabled": false },
+  "zoomEnabled": false
+}
