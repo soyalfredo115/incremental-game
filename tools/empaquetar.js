@@ -14,7 +14,8 @@ const conf = JSON.parse(fs.readFileSync(path.join(DE, 'juego.json'), 'utf8')), a
 
 fs.rmSync(app, { recursive: true, force: true }); fs.mkdirSync(path.join(app, 'juego'), { recursive: true });
 for (const f of ['main.js', 'preload.js', 'guardado.js', 'steam.js', 'juego.json', 'icono.png']) copia(path.join(DE, f), path.join(app, f));
-for (const f of ['index.html', 'css', 'js', 'fuentes', 'sonidos', 'img']) if (fs.existsSync(path.join(RAIZ, f))) copia(path.join(RAIZ, f), path.join(app, 'juego', f));
+for (const f of ['index.html', 'css', 'js', 'fuentes', 'sonidos', 'imagenes']) if (fs.existsSync(path.join(RAIZ, f))) copia(path.join(RAIZ, f), path.join(app, 'juego', f));
+for (const [, f] of fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8').matchAll(/(?:src|href)="([^"#:?]+)/g)) if (!fs.existsSync(path.join(app, 'juego', f))) falla(`index.html usa ${f} y no está en el programa: añade su carpeta a la lista de arriba`);
 fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ name: 'cortar-cesped', productName: conf.nombre, version: version === 'dev' ? '0.0.0' : version, main: 'main.js', private: true }, null, 2));
 
 const sdk = path.join(DE, 'steamworks_sdk'), conSteam = conf.steamAppId > 0 && fs.existsSync(sdk), recursos = path.join(DIST, 'recursos', 'steam'); fs.rmSync(path.join(DIST, 'recursos'), { recursive: true, force: true });

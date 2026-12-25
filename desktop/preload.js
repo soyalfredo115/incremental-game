@@ -2,6 +2,8 @@
 'use strict';
 const { contextBridge, ipcRenderer: ipc } = require('electron');
 const ini = ipc.sendSync('datos'), datos = ini.datos;
+// el programa va a cerrarse: el juego guarda en `pagehide`, y se avisa cuando ha acabado
+ipc.on('cierra', () => { window.dispatchEvent(new Event('pagehide')); ipc.send('guardado'); });
 contextBridge.exposeInMainWorld('PLATAFORMA', {
   nombre: 'steam',
   lee: (c) => (c in datos ? datos[c] : null),
