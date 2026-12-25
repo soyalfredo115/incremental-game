@@ -1,0 +1,20 @@
+{
+  "name": "cortar-cesped-movil",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Envoltorio de Android y iPhone del juego (Capacitor)",
+  "scripts": {
+    "prepara": "node prepara.js",
+    "sincroniza": "node prepara.js && cap sync"
+  },
+  "engines": { "node": ">=24" },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/app": "9.0.3",
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.1"
+  },
+  "devDependencies": { "@capacitor/cli": "9.2.1" }
+}

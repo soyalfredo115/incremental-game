@@ -18,7 +18,7 @@
   }
 
   /* ------------------------------------------------------------------ topo */
-  const T = S.topo = { vivo: false, x: 0, z: 0, y: 0, a: 0, t: 0, asoma: 0, gira: 0, vida: 0, sale: 0, cogido: 0, espera: 75, campo: null };
+  const T = S.topo = { vivo: false, x: 0, z: 0, y: 0, a: 0, t: 0, asoma: 0, gira: 0, vida: 0, sale: 0, cogido: 0, espera: 40, campo: null };
   S.sueltaTopo = function () { // cerca del jugador, en un trozo con hierba por delante
     const reg = M.regionEn(J.x, J.z); if (!reg) return false; for (let k = 0; k < 14; k++) { const a = J.giro + (Math.random() - 0.5) * 2.4, d = U.mez(5, 11, Math.random()), x = J.x - Math.sin(a) * d, z = J.z - Math.cos(a) * d, q = M.campoEn(x, z, -1); if (!q || q.hay || q.r !== reg) continue; let n = 0; Q.cerca(x, z, 1, Q.PLANTADA, () => n++); if (n < 25) continue; Object.assign(T, { vivo: true, x, z, y: M.alto(x, z), a: Math.random() * TAU, t: 0, vida: 15, asoma: 0, sale: 1.6, cogido: 0, campo: q }); S.oye.topo('corre', T); return true; } return false;
   };
@@ -33,7 +33,7 @@
     for (const d of S.dientes) if (d.crece >= 1 && !d.mecha && Math.abs(d.x - x) < 6 && Math.hypot(d.x - x, d.z - z) < r + 0.35) d.mecha = 0.02;
     if (T.vivo && T.cogido <= 0 && Math.hypot(T.x - x, T.z - z) < r + (T.arriba ? 0.75 : 0.45)) { T.cogido = 1.5; T.y0 = T.y; E.cuenta.topos++; const g = Math.round(Math.max(40, J.cabe() * 1.2) * T.campo.vale * E.porMata() * E.don('olfato')); E.monedas += g; E.ganadas += g; T.dio = g; S.oye.topo('pillado', T); }
   };
-  J.toca = S.toca;
+  J.toca = (x, z, r) => { S.toca(x, z, r); K.Gigantes.toca(x, z, r); K.Clima.toca(x, z, r); };
   S.anda = function (dt) { sinCadena -= dt; if (sinCadena <= 0) cadena = 0; for (const d of S.dientes) { if (d.mecha > 0 && (d.mecha -= dt) <= 0) revienta(d); if (d.crece < 1) { d.espera -= dt; if (d.espera <= 0) { if (d.crece === 0 && (Math.hypot(d.x - J.x, d.z - J.z) < 5 || quedan(d) < 60)) { d.espera = 20; continue; } d.crece = Math.min(1, d.crece + dt / 6); } } } andaTopo(dt); };
 
   /* =================================================================== dibujo */
@@ -41,7 +41,7 @@
   /** Un vilano: el palito y su sombrilla de pelos, desde el centro hacia +y. */
   const vilano = (l, w, n, f = 0.012) => { const p = []; p.push(-0.004, 0, 0, 0.004, 0, 0, 0, l, 0); for (let i = 0; i < n; i++) { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a); p.push(-s * f, l * 0.97, c * f, s * f, l * 0.97, -c * f, c * w, l * 1.12, s * w); } return p; };
   function hazBolas() {
-    const base = vilano(0.36, 0.15, 9, 0.0065), pos = [], luz = [], v = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), n = 120; for (let i = 0; i < n; i++) { const u = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, k = Math.sqrt(1 - u * u); d.set(Math.cos(a) * k, u, Math.sin(a) * k); q.setFromUnitVectors(up, d); for (let j = 0; j < base.length; j += 3) { v.set(base[j], base[j + 1], base[j + 2]).applyQuaternion(q); pos.push(v.x, v.y, v.z); luz.push((0.5 + 0.5 * d.y) * 0.6 + 0.4 * (Math.hypot(base[j], base[j + 1], base[j + 2]) / 0.4)); } }
+    const base = U.movil ? vilano(0.36, 0.18, 6, 0.0095) : vilano(0.36, 0.15, 9, 0.0065), pos = [], luz = [], v = new THREE.Vector3(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), n = U.movil ? 70 : 120; for (let i = 0; i < n; i++) { const u = 1 - 2 * (i + 0.5) / n, a = i * 2.39996, k = Math.sqrt(1 - u * u); d.set(Math.cos(a) * k, u, Math.sin(a) * k); q.setFromUnitVectors(up, d); for (let j = 0; j < base.length; j += 3) { v.set(base[j], base[j + 1], base[j + 2]).applyQuaternion(q); pos.push(v.x, v.y, v.z); luz.push((0.5 + 0.5 * d.y) * 0.6 + 0.4 * (Math.hypot(base[j], base[j + 1], base[j + 2]) / 0.4)); } }
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('aL', new THREE.BufferAttribute(new Float32Array(luz), 1)); return g;
   }
   const PUNTA = `vec3 punta(vec4 a, float h){ float t = uT * 1.3 + a.x * 0.7 + a.z * 0.5; vec2 v = vec2(0.8, 0.35) * (racha(a.xz) * 0.30 + 0.09 * sin(t)) + 0.05 * vec2(cos(t * 1.7), sin(t * 1.4)); return vec3(v.x, -0.35 * dot(v, v), v.y) * h; }`;

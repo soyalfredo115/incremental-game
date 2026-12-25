@@ -60,7 +60,7 @@
   E.planta = (id) => { const p = E.precioRaiz(id); if (E.semillas < p) return false; E.semillas -= p; E.raiz[id]++; E.oye.compra(id); return true; };
   E.semillasSiguiente = () => 14 + 4 * E.vuelta() + Math.floor(E.cuenta.figuras.length / 3);
   /** Cada estación todo cuesta más. */
-  E.carestia = () => Math.pow(2.5, E.vuelta());
+  E.carestia = () => Math.pow(4, E.vuelta());
   E.coste = (q) => { const p = q.precio * E.carestia(); return E.vuelta() ? Math.round(p / 10) * 10 : p; };
   E.precio = (id) => { const m = por[id], n = E.nivel[id]; if (n >= E.tope(m)) return Infinity; const p = m.base * Math.pow(m.sube, n) * E.carestia(), r = p < 200 ? 5 : p < 2000 ? 10 : p < 20000 ? 100 : 1000; return Math.round(p / r) * r; };
   E.visible = (m) => !m.pide || !!E.tiene[m.pide];
@@ -85,7 +85,7 @@
       los bichos; quedan las semillas, las herramientas, los premios de los campos y los hallazgos. */
   E.acabado = () => M.campos.every((q) => q.hecho);
   E.nuevaTemporada = () => { if (!E.acabado()) return false; E.cuenta.antes = [E.cuenta.cortadas, E.cuenta.segundos]; for (const c of K.Cosas.COFRES) c.abierto = false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.monedas = 0; for (const m of E.lista) if (m.id !== 'mantener') E.nivel[m.id] = 0;
-    for (const q of M.campos) q.llave = 0; for (const p of M.puertas) p.abierta = p.llave === null || p.llave === 0; for (const q of K.Cosas.EMBUDOS) q.abierto = !q.precio; for (const r of K.Robots.lista) Object.assign(r, { bien: false, x: r.x0, z: r.z0, meta: null });  E.pide(); return true; };
+    for (const q of M.campos) q.llave = 0; for (const p of M.puertas) p.abierta = p.llave === null || p.llave === 0; for (const q of K.Cosas.EMBUDOS) q.abierto = !q.precio; for (const r of K.Robots.lista) Object.assign(r, { bien: false, x: r.x0, z: r.z0, meta: null }); K.Gigantes.replanta(); K.Clima.quita(); E.pide(); return true; };
   /** Con cada estación la hierba agarra más. */
   E.pide = () => { for (const q of M.campos) { q.dura0 = q.dura0 || q.dura; q.dura = Math.min(250, Math.ceil(q.dura0 * (1 + 0.9 * E.vuelta()))); } };
   E.anda = (dt) => { E.cuenta.segundos += dt; if (E.fuente > 0) E.fuente = Math.max(0, E.fuente - dt); };

@@ -80,12 +80,13 @@
     const at = (v, k) => new THREE.BufferAttribute(new Float32Array(v), k); return { p: at(p, 3), n: at(n, 3), d: at(d, 3), i: new THREE.BufferAttribute(new Uint16Array(idx), 1) };
   }
   Q.mata = mata;
+  const LUCE = M.campos.filter((q) => q.luce).map((q) => q.i); // estos campos brillan solos
   const LUZ = `
     uniform vec3 uBase[${M.campos.length}], uPunta[${M.campos.length}];
     /* color de la brizna con su luz: oscura en el pie, clara en la punta, alguna seca, y se enciende a contraluz */
     vec3 tono(int c, vec3 d, vec3 n, float azar, vec3 raiz, vec3 v){
       vec3 q = mix(uBase[c], uPunta[c], smoothstep(0.05, 1.0, d.x)); q = mix(q, vec3(0.62, 0.62, 0.10), step(0.88, d.z) * (0.25 + 0.5 * d.x)); q *= (0.80 + 0.4 * fract(d.z * 7.0)) * (0.85 + 0.3 * azar) * (d.y < 0.0 ? 0.88 : 1.0);
-      float s = solDa(raiz + vec3(0.0, 0.35, 0.0)); vec3 l = ilumina(q, normalize(n + vec3(0.0, 0.7, 0.0)), s) * mix(0.32, 1.12, d.x); return l + q * uLuzSol * s * d.x * pow(max(dot(normalize(v), uSol), 0.0), 5.0) * 0.9;
+      float s = solDa(raiz + vec3(0.0, 0.35, 0.0)); vec3 l = ilumina(q, normalize(n + vec3(0.0, 0.7, 0.0)), s) * mix(0.32, 1.12, d.x)${LUCE.map((i) => ` + (c == ${i} ? q * d.x * d.x * (1.05 + 0.6 * sin(uT * 0.9 + raiz.x * 0.35 + raiz.z * 0.22)) : vec3(0.0))`).join('')}; return l + q * uLuzSol * s * d.x * pow(max(dot(normalize(v), uSol), 0.0), 5.0) * 0.9;
     }
     vec2 gira(vec2 p, float a){ float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }`;
   const FRAG = `varying vec3 vC; varying float vD; ${U.GLSL} void main(){ gl_FragColor = vec4(lejania(vC, vD), 1.0);

@@ -24,6 +24,7 @@
     (g, k) => { bola(g, k, 0.12, 0, 0.12, -0.02, 0.85, 0.8, 1.4); pon(g, U.tubo([[0, 0.12, -0.16], [0, 0.17, -0.22], [0, 0.25, -0.22]], 0.02, 12), k); for (const s of [-1, 1]) { bola(g, k, 0.045, s * 0.045, 0.26, -0.235, 1.1, 0.4, 0.7); bola(g, k, 0.04, s * 0.11, 0.06, 0.03, 1, 0.3, 1.5); } ojos(g, 0.075, 0.14, 0.095, 0.013); bola(g, m(0xbfe6f0), 0.018, 0, 0.27, 0.0); bola(g, m(0xbfe6f0), 0.014, 0.03, 0.3, 0); }, // ballena
     (g, k) => { for (let i = 0; i < 4; i++) { const a = i * eje + 0.785; for (const s of [-1, 1]) bola(g, k, 0.05, Math.cos(a + s * 0.36) * 0.085, 0.2 + Math.sin(a + s * 0.36) * 0.085, 0, 1, 1, 0.4); } pon(g, U.tubo([[0, 0.2, 0], [0.012, 0.1, 0], [-0.01, 0, 0]], 0.012, 12), m(0x3f7a3a)); }, // trébol
     (g, k) => { bola(g, k, 0.085, 0, 0.09, 0, 1, 1.05, 1); bola(g, k, 0.065, 0, 0.2, 0.035); for (const s of [-1, 1]) { bola(g, k, 0.024, s * 0.032, 0.3, 0.02, 0.8, 2.6, 0.5).rotation.z = -s * 0.15; bola(g, m(0xe39a86), 0.014, s * 0.032, 0.3, 0.03, 0.8, 3, 0.5).rotation.z = -s * 0.15; bola(g, k, 0.03, s * 0.05, 0.015, 0.06, 1, 0.6, 1.7); } ojos(g, 0.032, 0.21, 0.092, 0.011); bola(g, m(0xe39a86), 0.01, 0, 0.19, 0.1); bola(g, m(0xf3ead2), 0.03, 0, 0.06, -0.085); }, // liebre
+    (g, k) => { bola(g, k, 0.07, 0, 0.15, 0, 0.9, 1.25, 0.85); bola(g, k, 0.058, 0, 0.26, 0.01); for (const s of [-1, 1]) { cono(g, k, 0.026, 0.09, s * 0.036, 0.325, 0, 0, -s * 0.2); const a = new THREE.Shape(); a.moveTo(0, 0.09); a.quadraticCurveTo(0.09, 0.13, 0.2, 0.08); a.quadraticCurveTo(0.17, 0.02, 0.18, -0.06); a.quadraticCurveTo(0.12, -0.02, 0.11, -0.09); a.quadraticCurveTo(0.06, -0.04, 0, -0.06); const w = pon(g, new THREE.ExtrudeGeometry(a, { depth: 0.008, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.004, bevelSegments: 1 }), m(0x5b4477), s * 0.045, 0.17, 0, 0, s < 0 ? Math.PI : 0, 0); w.rotation.y += s * 0.25; } ojos(g, 0.024, 0.265, 0.056, 0.011); pon(g, U.cil(0.06, 0.03, 0.07), m(0x8f8aa8), 0, 0.012, 0); }, // murciélago
   ];
 
   /* sitios fijos: al azar por el campo, lejos del borde y unas de otras */
@@ -32,7 +33,7 @@
   H.tiene = (i) => E.cuenta.figuras.includes(i);
   H.figura = (i) => { const g = new THREE.Group(); FIG[Math.floor(i / 3)](g, METAL[i % 3]); return U.funde(U.sombrea(g)); };
 
-  const balda = (i) => { const c = Math.floor(i / 3), lado = c < 8 ? -1 : 1, fila = c % 8 >> 2, col2 = c % 4, y = 1.05 + fila * 1.05; return [lado * 7.45, y, -15.9 + col2 * 2.02 + (i % 3) * 0.55, lado]; };
+  const balda = (i) => { const c = Math.floor(i / 3), lado = c < 8 ? -1 : 1, fila = c > 15 ? -0.72 : c % 8 >> 2, col2 = c % 4, y = 1.05 + fila * 1.05; return [lado * 7.45, y, -15.9 + col2 * 2.02 + (i % 3) * 0.55, lado]; };
   let destello, grupo, haz;
   H.monta = function (escena) {
     esc = escena; grupo = new THREE.Group(); esc.add(grupo); const g = new THREE.Group(), ma = U.madera(0xa9693a), mb = U.madera(0x704325); // baldas en las dos paredes del granero

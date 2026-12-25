@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('PLATAFORMA', {
   borra: (c) => { delete datos[c]; ipc.sendSync('escribe-ya', c, null); },
   logro: (id) => ipc.send('logro', id),
   idioma: () => ini.idioma,
+  demo: ini.demo,
+  tienda: ini.tienda ? () => ipc.send('tienda') : null,
   sale: () => ipc.send('salir'),
   pantalla: (si) => ipc.send('pantalla', si),
   alPantalla: (f) => { ipc.on('pantalla', (e, si) => f(si)); },

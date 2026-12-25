@@ -19,8 +19,11 @@
   function aplica() {
     q.uEst.value.copy(es.tinte); q.uEst2.value.copy(es.tinte2); q.uEstK.value = es.k; q.uCenit.value.copy(es.cenit); q.uRaso.value.copy(es.raso); q.uNubes.value = es.nubes; q.uNiebla.value.copy(niebla0).lerp(es.raso, es.k * 0.45);
     const { sol, cielito } = K.Escenario.luces(); sol.color.copy(es.sol); sol.intensity = es.fuerza; cielito.color.copy(es.cielo); cielito.groundColor.copy(es.suelo); cielito.intensity = es.luz; q.uLuzSol.value.copy(es.sol).multiplyScalar(es.fuerza / Math.PI); q.uLuzCielo.value.copy(es.cielo).multiplyScalar(es.luz / Math.PI); q.uLuzSuelo.value.copy(es.suelo).multiplyScalar(es.luz / Math.PI);
-    M.campos.forEach((f, i) => { const k = es.mata[2] * (f.i === 14 ? 0 : 1); tine(q.uBase.value[i], matas[i][0], es.mata[0], k); tine(q.uPunta.value[i], matas[i][1], es.mata[1], k); }); // el corazón del laberinto es siempre de oro
+    if (oscuro) { const a = 1 - oscuro * 0.97, m = new THREE.Color(0.24, 0.36, 0.74), n = new THREE.Color(0.05, 0.24, 0.30); sol.intensity *= a; q.uLuzSol.value.multiplyScalar(a); q.uLuzCielo.value.lerp(m.clone().multiplyScalar(0.42), oscuro); q.uLuzSuelo.value.lerp(n, oscuro); cielito.color.lerp(m, oscuro); cielito.groundColor.lerp(n, oscuro); cielito.intensity = U.mez(es.luz, 1.45, oscuro); q.uNiebla.value.lerp(new THREE.Color(0.012, 0.03, 0.085), oscuro); }
+    M.campos.forEach((f, i) => { const k = es.mata[2] * (f.fijo || f.luce ? 0 : 1); tine(q.uBase.value[i], matas[i][0], es.mata[0], k); tine(q.uPunta.value[i], matas[i][1], es.mata[1], k); }); // el corazón del laberinto es siempre de oro
   }
+  /** Dentro de la cueva casi no entra luz: k de 0 a 1. */
+  let oscuro = 0; T.dentro = () => oscuro; T.oscurece = (k) => { if (Math.abs(k - oscuro) < 0.004) return; oscuro = k; if (T.caen) T.caen.visible = k < 0.3; aplica(); };
   T.monta = function (esc) {
     matas = M.campos.map((f) => [f.base.clone(), f.punta.clone()]); q.uBase.value = matas.map((m) => m[0].clone()); q.uPunta.value = matas.map((m) => m[1].clone()); es = copia(L[0]); T.pon(true);
     const N = 520, g = new THREE.InstancedBufferGeometry(), r = U.azar(77), a = new Float32Array(N * 4); for (let i = 0; i < a.length; i++) a[i] = r(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 0, 0.55, 0.25, 0, -0.55, 0.25, 1, 0, 0, 0, -0.55, 0.25, 0, 0.55, 0.25]), 3)); g.setAttribute('iA', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = N;

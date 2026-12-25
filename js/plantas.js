@@ -50,14 +50,14 @@
   P.setos = function (esc) {
     const l = []; for (const s of M.setos) { const h = s.x0 === s.x1, n = Math.round((h ? s.z1 - s.z0 : s.x1 - s.x0) / 2); for (let i = 0; i < n; i++) l.push(h ? [s.x0, s.z0 + 1 + i * 2, 1] : [s.x0 + 1 + i * 2, s.z0, 0]); }
     const pon = ([x, z, h], o, c, rnd) => { o.position.set(x, M.alto(x, z) - 0.08, z); o.rotation.set(0, (h ? Math.PI / 2 : 0) + (rnd() < 0.5 ? Math.PI : 0), 0); o.scale.set(1, U.mez(0.96, 1.05, rnd()), 1); const v = U.mez(0.88, 1.08, rnd()); c.setRGB(v, v, v); }, b = U.caja(2.1, 2.2, 0.82, 0.12, 2); b.translate(0, 1.1, 0);
-    K.Escenario.esparce(esc, U.veta(b), U.mate(0x37801c), l, pon, true, 0, 26); K.Escenario.esparce(esc, seto(), hoja, l, pon, false, 0, 26);
+    K.Escenario.esparce(esc, U.veta(b), U.mate(0x37801c), l, pon, true, 0, 26); K.Escenario.esparce(esc, seto(), hoja, l, pon, false, K.U.movil ? 45 : 0, 26);
   };
 
   P.monta = function (esc) {
     hoja = follaje(hojas(5, 210, 12.5, 4.6)); const E = K.Escenario, rnd = U.azar(31), hojaG = follaje(hojas(8, 90, 19, 7.5)), corteza = U.mate(0xffffff, { vertexColors: true, veta: true }), lisa = U.mate(0xffffff, { vertexColors: true });
     const pon = (geo, mat, sitios, esc0, esc1, sombra, lejos, matiz = 0.1, lado, sencilla) => E.esparce(esc, geo, mat, sitios, ([x, z, k = 1, giro = rnd() * 6.283, s = U.mez(esc0, esc1, rnd())], o, c) => { o.position.set(x, M.alto(x, z) - 0.05, z); o.rotation.set(0, giro, 0); o.scale.setScalar(s * k); const v = 1 + (rnd() - 0.5) * matiz * 2; c.setRGB(v * (1 + (rnd() - 0.5) * matiz), v, v * (1 - rnd() * matiz)); }, sombra, lejos, lado, sencilla);
     const cerca = (l, x, z, m) => l.some((s) => Math.hypot(s[0] - x, s[1] - z) < m), arboles = [];
-    for (let i = 0; i < 14000 && arboles.length < 420; i++) { const x = U.mez(-165, 292, rnd()), z = U.mez(-308, 118, rnd()), d = M.lejosDeTodo(x, z); if (d < 3.4 || d > 75 || rnd() < d / 85 || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || cerca(arboles, x, z, 6)) continue; arboles.push([x, z]); }
+    for (let i = 0; i < 14000 && arboles.length < 420; i++) { const x = U.mez(-165, 292, rnd()), z = U.mez(-308, 170, rnd()), d = M.lejosDeTodo(x, z); if (d < 3.4 || d > 75 || M.enCueva(x, z, 7) || rnd() < d / 85 || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || cerca(arboles, x, z, 6)) continue; arboles.push([x, z]); }
     const dentro = []; for (let i = 0; i < 4000 && dentro.length < 24; i++) { const r = M.regiones[2 + (rnd() * 4 | 0)], x = U.mez(r.x0 + 3, r.x1 - 3, rnd()), z = U.mez(r.z0 + 3, r.z1 - 3, rnd()); if (E.estorba(x, z, 2.6) || cerca(dentro, x, z, 8)) continue; dentro.push([x, z]); } for (const s of [[-20.5, 15], [20.5, 15.5], [-20, -14.5], [20.5, -15], [-9.6, 23], [-9.8, 41]]) dentro.push(s); for (const [x, z] of dentro) M.redondos.push({ x, z, r: 0.8 });
     // el tronco y la copa van en el mismo sitio, con el mismo giro y tamaño
     const todos = arboles.concat(dentro).map(([x, z]) => [x, z, 1, rnd() * 6.283, U.mez(1.15, 1.85, rnd())]); for (let k = 0; k < 3; k++) { const l = todos.filter((s, i) => i % 3 === k); for (const si of [true, false]) { const [tronco, hojas3] = arbol(k, !si), [t2, h2] = si ? arbol(k, true) : [], m = l.filter((s) => (M.lejosDeTodo(s[0], s[1]) < 9) === si); pon(tronco, corteza, m, 1, 1, si, 0, 0.05, si ? 48 : 110, t2); pon(hojas3, hoja, m, 1, 1, si, 0, 0.12, si ? 48 : 110, h2); } }
@@ -70,6 +70,6 @@
     // flores en corros y hierba alta suelta
     const flor = (col) => { const t = [], ta = new THREE.CylinderGeometry(0.008, 0.01, 0.24, 4); ta.translate(0, 0.12, 0); t.push(U.tinte(ta, U.color(0.25, 0.52, 0.10))); for (let i = 0; i < 6; i++) { const g = new THREE.SphereGeometry(0.036, 5, 3); g.scale(1.25, 0.35, 0.72); g.translate(0.046, 0, 0); g.rotateZ(0.35); g.rotateY(i * 1.047); g.translate(0, 0.24, 0); t.push(U.tinte(g, col)); } const c = new THREE.SphereGeometry(0.022, 6, 4); c.translate(0, 0.252, 0); t.push(U.tinte(c, U.color(0.95, 0.68, 0.10))); return THREE.mergeGeometries(t); };
     const corros = [[], [], []]; for (let i = 0; i < 900; i++) { const r = M.regiones[rnd() * 6 | 0], x = U.mez(r.x0, r.x1, rnd()), z = U.mez(r.z0, r.z1, rnd()), t = rnd() * 3 | 0; if (rnd() > 0.24) continue; for (let j = 0; j < 9; j++) { const px = x + (rnd() + rnd() - 1) * 1.1, pz = z + (rnd() + rnd() - 1) * 1.1; if (!M.campoEn(px, pz, 0.8) && !E.cercaCamino(px, pz, 0.35) && !(Math.abs(px) < 9.5 && pz > -18 && pz < 5)) corros[t].push([px, pz]); } }
-    [U.color(0.98, 0.96, 0.90), U.color(0.96, 0.42, 0.26), U.color(0.88, 0.62, 0.92)].forEach((c, i) => pon(flor(c), lisa, corros[i], 0.75, 1.25, false, 55, 0.05));
+    [U.color(0.98, 0.96, 0.90), U.color(0.96, 0.42, 0.26), U.color(0.88, 0.62, 0.92)].forEach((c, i) => pon(flor(c), lisa, corros[i], 0.75, 1.25, false, K.U.movil ? 25 : 55, 0.05));
   };
 })();
