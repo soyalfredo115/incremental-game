@@ -4,7 +4,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Eco, C = K.Cosas = { lista: [], embudos: [], balas: [] }; const grupos = []; let esc, pilaBalas, pilaCinta;
-  C.oye = { abre() {}, llave() {}, cofre() {}, fuente() {}, util() {}, temporada() {} };
+  C.oye = { abre() {}, llave() {}, cofre() {}, fuente() {}, util() {}, temporada() {}, palanca() {} };
   const ORO = 0xe0a02c, HIERRO = 0x3a3d47, num = U.monedas, pon = U.pon;
   const nueva = (o) => { C.lista.push(o); return o; }, grupo = (x, z, giro = 0) => { const g = new THREE.Group(); g.position.set(x, M.alto(x, z), z); g.rotation.y = giro; g.lejos = 58; esc.add(g); grupos.push(g); return g; };
 
@@ -61,7 +61,7 @@
       nueva({ x, z, r: 3, y: 2.55, lejos: 11, cartel: () => (E.tiene[h.id] ? null : [K.tr(h.nombre), num(h.precio), E.monedas >= h.precio ? 'puede' : 'no']), accion: () => (E.tiene[h.id] ? null : K.tr('Comprar')), usa: () => { if (E.tiene[h.id] || !E.paga(h.precio)) return false; E.tiene[h.id] = true; K.Jugador.empuna(h.id); C.oye.util(h); return true; }, anda: () => { f.visible = !E.tiene[h.id]; f.rotation.y = U.comun.uT.value * 0.6; } });
     });
     const g = grupo(9.6, -5), pal = new THREE.Group(); pon(g, U.caja(0.7, 0.9, 0.5, 0.08), U.mate(0x3a3d47), 0, 0.45, 0); pal.position.y = 0.9; pon(pal, U.cil(0.05, 0.8), U.mate(0xb9c0c8), 0, 0.4, 0); pon(pal, U.bola(0.13, 16), U.mate(0xd9541e), 0, 0.84, 0); g.add(pal); U.sombrea(g); U.funde(g); M.redondos.push({ x: 9.6, z: -5, r: 0.55 });
-    nueva({ x: 9.6, z: -5, r: 2.6, y: 2.4, lejos: 12, cartel: () => (E.acabado() ? ['Nueva temporada', `×${E.temporada * 2}`, 'puede'] : null), accion: () => (E.acabado() ? 'Empezar' : null), usa: () => { if (!E.nuevaTemporada()) return false; C.oye.temporada(); return true; }, anda: () => { pal.rotation.z = E.acabado() ? Math.sin(U.comun.uT.value * 3) * 0.25 + 0.5 : 0.5; } });
+    nueva({ x: 9.6, z: -5, r: 2.6, y: 2.4, lejos: 12, cartel: () => (E.acabado() ? [K.tr(K.Estaciones.nombre(E.vuelta() + 1)), `×${E.temporada * 2}`, 'puede'] : null), accion: () => (E.acabado() ? K.tr('Empezar') : null), usa: () => { if (!E.acabado()) return false; C.oye.palanca(); return true; }, anda: () => { pal.rotation.z = E.acabado() ? Math.sin(U.comun.uT.value * 3) * 0.25 + 0.5 : 0.5; } });
   }
 
   /* ------------------------------------------------------------ fuentes y cofres */

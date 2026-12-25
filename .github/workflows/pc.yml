@@ -14,13 +14,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partes: ['mano utiles robots', 'guardado lleno', 'dibujo bucle mando']
+        prueba: ['juego.js mano utiles robots', 'juego.js guardado lleno', 'juego.js dibujo bucle mando', 'sonido.js']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: node tests/juego.js ${{ matrix.partes }}
+      - run: node tests/${{ matrix.prueba }}
   programa:
     strategy:
       fail-fast: false
