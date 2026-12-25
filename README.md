@@ -49,7 +49,11 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `prado.js`: la hierba corta que cubre el suelo cerca del jugador (no se corta).
 - Aspecto: pintado a mano y muy vivo (verdes lima, cielo turquesa, madera con veta, metal naranja y verde con tornillos).
   Los materiales con manchas y veta salen de `U.mate`, `U.madera` y `U.metal` en `util.js`.
-- `ambiente.js`: polen, mariposas y briznas que saltan. `sonido.js`: efectos y música.
+- `ambiente.js`: polen, mariposas y briznas que saltan.
+- Sonido, todo calculado por código (sin grabaciones ni música de otros, así que no hay licencias que pagar):
+  `sonido_banco.js` fabrica cada muestra, `sonido_musica.js` tiene escritas las canciones (una por zona y la del menú) y
+  `sonido.js` mezcla: el juego llama a `S.mata(n)`, `S.fiesta('llave')`…, y los pasos, motores, bichos y aves los mira
+  él solo. Para una canción de una zona nueva basta con darle el mismo nombre que la región. `S.estado()` dice qué suena.
 - Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
 - `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta|ultra` y ajuste automático.
 - `plataforma.js`: guardar, logros, vibrar, pantalla y salir, según dónde se juegue. `logros.js`: la lista.
@@ -66,5 +70,6 @@ Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa nivele
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [lleno] [tactil]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
+`node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.
