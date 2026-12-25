@@ -17,7 +17,7 @@
     arranca: (n, x, z, suelta) => { S.mata(n); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n), x, z, suelta ? 'suelta' : ''); K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); }, resiste: (x, z) => { S.resiste(); K.Ambiente.trozos(x, z, 2, J.golpeC(x, z)); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.sacude(); },
     echa: (n, g) => { UI.gana(g); S.moneda(); }, oro: (g, x, y, z) => { S.fiesta('oro'); UI.gana(g); numero('+' + U.monedas(g), x, z, 'oro', 1.3); }, estalla: (n, x, z) => { S.bum(x, z); tiembla = 0.35; }, util: () => {},
   });
-  Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta('campo'); UI.di(K.tr(q.nombre) + ' ✓' + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` : ''), 4.5); } });
+  Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta('campo'); UI.di(K.tr(q.nombre) + ' ✓' + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` : ''), 4.5); if (K.Demo.acabada()) setTimeout(K.Demo.final, 2500); } });
   Object.assign(C.oye, { abre: (que, o) => { S.fiesta(que); K.Guardado.guarda(); }, llave: () => { S.fiesta('llave'); }, cofre: (c) => { S.fiesta('cofre'); UI.gana(c.dio); numero('+' + U.monedas(c.dio), c.x, c.z, 'oro', 1.2); }, fuente: () => { S.fiesta('fuente'); }, util: (h) => { S.fiesta('util'); UI.di(K.tr(h.nombre)); K.Guardado.guarda(); }, palanca: () => UI.final(), temporada: () => { S.fiesta('temporada'); UI.di(`${K.tr(K.Estaciones.nombre())} · ×${E.temporada}`, 5); K.Guardado.guarda(); } });
   Object.assign(R.oye, { repara: (r) => { S.fiesta('repara'); K.Guardado.guarda(); }, vende: (g, q) => { UI.gana(g); if (Math.hypot(q.x - J.x, q.z - J.z) < 30) { S.moneda(q); numero('+' + U.monedas(g), q.x, q.z, 'oro', 2); } } });
 
@@ -27,7 +27,7 @@
   UI.retrato = (i) => (G.retrato = G.retrato || K.Hallazgos.retratos(G))(i);
   function camara(dt) {
     if (!K.jugando) { const a = t * 0.02 + 0.55; if (!montado || UI.empezado) return; const [x, z] = C.MOLINO, y = M.alto(x, z); cam.position.set(x + 13 + Math.sin(a) * 0.6, y + 1.5, z + 14.5); cam.lookAt(x + 3.6 + Math.sin(a) * 0.2, y + 6.6, z); return; }
-    UI.empezado = true; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const k = tiembla * 0.12; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); cam.rotation.set(J.cabeceo, J.giro, 0, 'YXZ');
+    UI.empezado = true; if (K.Demo.camara(cam, dt)) return; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const k = tiembla * 0.12; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); cam.rotation.set(J.cabeceo, J.giro, 0, 'YXZ');
   }
   function usa() { const c = C.cercana(J.x, J.z); if (c) { if (!c.usa()) S.niega(); return; } const b = J.bala(); if (b) { J.cogeBala(b); S.coge(); } }
   function paso(dt) {
@@ -40,12 +40,12 @@
   }
   function pinta(dt) {
     K.Estaciones.anda(dt);
-    J.fuera = !K.jugando; camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); C.dibuja(cam); R.dibuja(cam, dt); K.Escenario.dibuja(cam); K.Hallazgos.dibuja(cam); K.Sorpresas.dibuja(); K.Prado.dibuja(cam, V.cal); Q.dibuja(cam, V.cal); if (K.jugando) UI.carteles(cam); G.render(esc, cam);
+    J.fuera = !K.jugando || K.Demo.viendo(); camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); C.dibuja(cam); R.dibuja(cam, dt); K.Escenario.dibuja(cam); K.Hallazgos.dibuja(cam); K.Sorpresas.dibuja(); K.Prado.dibuja(cam, V.cal); Q.dibuja(cam, V.cal); if (K.jugando) UI.carteles(cam); G.render(esc, cam);
   }
   let toca = 0;
   function bucle(ms) { requestAnimationFrame(bucle); if (V.tope) { const c = 1000 / V.tope; if (ms < toca - 1.5) return; toca = ms - toca > c ? ms + c : toca + c; } const real = ms - antes, dt = U.lim(real / 1000, 0, 0.05); antes = ms; if (document.hidden || dt <= 0) return; paso(dt); pinta(dt); V.anota(real, tam); }
   document.addEventListener('visibilitychange', () => { if (document.hidden && !prueba) UI.pausa(); });
   addEventListener('pagehide', () => { if (!prueba && UI.empezado && !UI.borrando) K.Guardado.guarda(true); });
   if (prueba) Q.plazo = 1e9; K.paso = paso; K.pinta = (dt = 1 / 60) => { pinta(dt); return G.info.render; }; K.ajusta = (c) => { V.elige(c); tam(); }; K.camara = () => cam; K.escena = () => esc;
-  setTimeout(() => { const sigue = K.Guardado.carga(); if (!monta()) return; C.anda(0); pinta(0.016); K.listo = true; UI.listo(sigue); if (!prueba) requestAnimationFrame((ms) => { antes = ms; bucle(ms); }); }, 30);
+  setTimeout(() => { const sigue = K.Guardado.carga(); if (!monta()) return; C.anda(0); pinta(0.016); K.listo = true; UI.listo(sigue); if (!K.Demo.si) K.Logros.repite(); if (!prueba) requestAnimationFrame((ms) => { antes = ms; bucle(ms); }); }, 30);
 })();

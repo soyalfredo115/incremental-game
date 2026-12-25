@@ -44,5 +44,5 @@
   /** Vuelve a avisar a la tienda de los que ya se tienen, por si se ganaron sin conexión. */
   G.repite = () => { for (const l of G.lista) if (ya[l.id]) K.Plat.logro(l.id); };
   G.mira = function () { let hay = false; for (const l of G.lista) if (!ya[l.id] && l.si()) { ya[l.id] = 1; hay = true; K.Plat.logro(l.id); G.oye(l); } if (hay) K.Plat.escribe(CLAVE, JSON.stringify(ya)); };
-  G.anda = (dt) => { if ((reloj += dt) > 1) { reloj = 0; G.mira(); } };
+  G.anda = (dt) => { if (!K.Demo.si && (reloj += dt) > 1) { reloj = 0; G.mira(); } };
 })();
