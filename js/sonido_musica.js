@@ -30,6 +30,9 @@
     laberinto: { tono: 62, modo: ARMONICO, bpm: 112, pulso: 4, vaiven: 0.1, toque: 'puntillas', leva: ['marimba', 'flauta'], doble: 'guitarra', ritmo: 'puntillas',
       a: { ac: '1 1 4 5 1 6 5 1', m: "1:.5 -:.5 3:.5 -:.5 5:.5 4:.5 3:.5 2:.5 | 1:.5 -:.5 5,:.5 -:.5 1 - | 4:.5 -:.5 6:.5 -:.5 1':.5 7:.5 6:.5 5:.5 | 5:.5 -:.5 7:.5 -:.5 5 - | 3:.5 2:.5 1:.5 -:.5 3:.5 4:.5 5:.5 -:.5 | 6:.5 5:.5 6:.5 -:.5 1':.5 -:.5 6 | 5:.5 4:.5 3:.5 2:.5 7, 2 | 1 5,:.5 1:1.5 -" },
       b: { ac: '4 1 5 1 4 1 5 5', m: "6:2 4 6 | 5:2 3 1 | 2 4 7, 2 | 1:3 - | 1':2 6 4 | 5 3 1 3 | 2:1.5 3:.5 4 5 | 7:2 5 -" } },
+    cueva: { tono: 62, modo: DORICO, bpm: 63, pulso: 4, vaiven: 0, toque: 'arpa', leva: ['kalimba', 'flauta', 'campanas'], doble: 'cuerdas', ritmo: 'nada', fondo: true,
+      a: { ac: '1 4 1 7 3 4 7 1', m: "1 3 5:2 | 6:1.5 5:.5 4:2 | 5 3 1:2 | 2:3 - | 3 5 7:2 | 1':1.5 7:.5 6:2 | 4 2 7,:2 | 1:3 -" },
+      b: { ac: '3 3 7 7 4 4 1 1', m: "7:2 5:2 | 7 1' 7 5 | 4:2 2:2 | 4:3 - | 6:2 4:2 | 6 1' 6 4 | 5:2 3:2 | 1:3 -" } },
   };
   /* el menú toca la canción del granero, sola y despacio: es la que se recuerda */
   Z.canciones.menu = Object.assign({}, Z.canciones.patio, { bpm: 84, toque: 'arpegio', leva: ['guitarra', 'silbido', 'kalimba'], ritmo: 'nada', fondo: true });
