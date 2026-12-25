@@ -9,6 +9,11 @@ module.exports = function (carpeta) {
   const sano = (f) => { try { const t = fs.readFileSync(f, 'utf8'); JSON.parse(t); return t; } catch (e) { return null; } };
   fs.mkdirSync(carpeta, { recursive: true });
   G.lee = function () { const d = {}; G.acaba(); for (const n of fs.readdirSync(carpeta)) if (n.endsWith('.json')) { const f = path.join(carpeta, n), t = sano(f) || sano(f.replace(/json$/, 'bak')); if (t !== null) d[n.slice(0, -5)] = t; } return d; };
+  /** La primera vez trae la partida de la demo, si aquí no hay ninguna. Una sola vez: si luego se borra, no vuelve. */
+  G.hereda = function (demo) {
+    const marca = path.join(carpeta, 'demo.traida'), mia = fs.readdirSync(carpeta).some((n) => /^cesped_partida2\.(json|bak)$/.test(n)); if (fs.existsSync(marca)) return false;
+    try { if (mia) { fs.writeFileSync(marca, ''); return false; } const l = fs.readdirSync(demo).filter((n) => /^[\w-]{1,60}\.json$/.test(n)), d = l.map((n) => [n, sano(path.join(demo, n)) || sano(path.join(demo, n.replace(/json$/, 'bak')))]).filter((q) => q[1] !== null); if (!d.some((q) => q[0] === 'cesped_partida2.json')) return false; for (const [n, t] of d) fs.writeFileSync(path.join(carpeta, n), t); fs.writeFileSync(marca, ''); return true; } catch (e) { return false; } // no hay demo
+  };
   const aparta = (f) => { if (apartada.has(f)) return; apartada.add(f); if (sano(f) !== null) fs.copyFileSync(f, f.replace(/json$/, 'bak')); };
   /** Escribe y no vuelve hasta que está en el disco. texto null borra. */
   G.escribeYa = function (c, texto) {

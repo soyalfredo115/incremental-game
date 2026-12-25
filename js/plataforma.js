@@ -9,11 +9,12 @@
      idioma()          'es', 'en'…  el del sistema
      sale              función que cierra el juego, o null si no se puede (entonces no hay botón de salir)
      pantalla(si)      pone o quita la pantalla completa; null si no se puede       alPantalla(f)  llama a f(si) cuando cambia
+     demo              true en la versión gratis (js/demo.js)       tienda()         abre la página del juego, o null
      evento(que, dato) avisos sueltos: 'listo', 'juega', 'pausa', 'guardado' */
 'use strict';
 (function () {
   K.Plat = Object.assign({
-    nombre: 'web', sale: null,
+    nombre: 'web', sale: null, demo: false, tienda: null,
     lee: (c) => { try { return localStorage.getItem(c); } catch (e) { return null; } },
     escribe: (c, t) => { try { localStorage.setItem(c, t); return true; } catch (e) { return false; } },
     borra: (c) => { try { localStorage.removeItem(c); } catch (e) { /* no había */ } },

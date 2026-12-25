@@ -4,7 +4,7 @@
 (function () {
   const U = K.U, M = K.Mapa, E = K.Eco, J = K.Jugador, G = K.Gigantes = { oye: { tiron() {}, sale() {} } }; let esc, mat;
   /* x, z; vida: tirones de fuerza 1 que aguanta; paga: matas que vale; talla */
-  G.lista = [['patio', 13.5, 14.5, 16, 300, 0.75], ['huerto', 61.6, 29, 60, 2500, 0.95], ['claro', 20, -54, 170, 9000, 1.05], ['cantera', -92, -14, 240, 16000, 1.05], ['laberinto', -83.7, -73.8, 320, 40000, 0.9], ['pradera', 212, -145, 620, 120000, 1.5], ['cueva', -40, 56, 520, 70000, 1.1]]
+  G.lista = [['patio', 13.5, 14.5, 16, 300, 0.75], ['huerto', 61.6, 29, 60, 1600, 0.95], ['claro', 20, -54, 170, 5000, 1.05], ['cantera', -92, -14, 240, 8000, 1.05], ['laberinto', -83.7, -73.8, 320, 16000, 0.9], ['pradera', 212, -145, 620, 60000, 1.5], ['cueva', -40, 56, 520, 32000, 1.1]]
     .map(([region, x, z, vida, paga, talla], i) => ({ i, region: M.region(region), x, z, vida, paga, talla, dano: 0, sube: 0, golpe: 0, quieta: 9, fuera: 0 }));
   G.falta = (g) => !(E.cuenta.gigantes || []).includes(g.i);
   G.vida = (g) => g.vida * (1 + 0.9 * E.vuelta());

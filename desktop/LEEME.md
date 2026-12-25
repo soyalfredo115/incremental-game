@@ -9,6 +9,7 @@ npm install                                   # la primera vez
 npm run jugar                                 # abre el juego en su ventana
 node ../tools/empaquetar.js 1.0.0             # ejecutable de este sistema, en dist/paquetes/
 node ../tools/empaquetar.js 1.0.0 --plataforma=win32   # el de Windows desde otro sistema (solo sin Steam)
+node ../tools/empaquetar.js 1.0.0 --demo      # la demo de Steam (se combina con --plataforma)
 node ../tests/escritorio.js                   # prueba el ejecutable
 ```
 
@@ -36,6 +37,20 @@ Pasos que necesitan la cuenta de Steamworks:
 6. Empaqueta en Windows, cambia los números de `steam/subir.vdf` y súbelo con `steamcmd`.
 
 En Steam Deck funciona la versión de Windows con Proton, así que basta un depósito de Windows.
+
+## La demo de Steam
+
+Es el mismo juego hasta la puerta del Claro: patio, Jardín y Huerto. El corte está en las dos listas de arriba de `js/demo.js`
+(`regiones` y `utiles`). En el navegador se ve con `index.html?demo=1`.
+
+- En Steam la demo es otra aplicación, con su número y su depósito. Su número va en `demo.steamAppId` de `juego.json`, y se sube con
+  `steam/subir-demo.vdf`. El botón de la lista de deseados necesita también el `steamAppId` del juego completo.
+- No da logros, como pide Valve. Lo conseguido se cuenta igual y el juego completo entrega esos logros al abrir la partida.
+- La partida se guarda en `CortarCespedDemo`. El juego completo la copia la primera vez que se abre, si no hay otra propia.
+  Eso ocurre dentro del mismo ordenador; la nube de Steam compartida con la demo no funciona hasta que sale el juego.
+- El paquete lleva los archivos del juego entero: alguien con maña podría abrir el resto.
+
+## Steam abierto
 
 Falta probar con Steam abierto: que salten los logros y que aparezca la capa de Steam (Mayús + Tab). Con Electron la
 capa a veces no se ve; `main.js` ya pone las dos opciones de Chromium que suele necesitar.

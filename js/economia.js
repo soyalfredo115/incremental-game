@@ -60,7 +60,7 @@
   E.planta = (id) => { const p = E.precioRaiz(id); if (E.semillas < p) return false; E.semillas -= p; E.raiz[id]++; E.oye.compra(id); return true; };
   E.semillasSiguiente = () => 14 + 4 * E.vuelta() + Math.floor(E.cuenta.figuras.length / 3);
   /** Cada estación todo cuesta más. */
-  E.carestia = () => Math.pow(2.5, E.vuelta());
+  E.carestia = () => Math.pow(4, E.vuelta());
   E.coste = (q) => { const p = q.precio * E.carestia(); return E.vuelta() ? Math.round(p / 10) * 10 : p; };
   E.precio = (id) => { const m = por[id], n = E.nivel[id]; if (n >= E.tope(m)) return Infinity; const p = m.base * Math.pow(m.sube, n) * E.carestia(), r = p < 200 ? 5 : p < 2000 ? 10 : p < 20000 ? 100 : 1000; return Math.round(p / r) * r; };
   E.visible = (m) => !m.pide || !!E.tiene[m.pide];

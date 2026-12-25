@@ -27,17 +27,18 @@ La partida se guarda sola en el navegador cada 15 segundos, al comprar y al sali
 
 1. Arrancar matas hasta llenar la mochila (20 al empezar) y echarlas al molino (en el código, `embudo`).
 2. Comprar mejoras: hay 28, casi todas de muchos niveles.
-3. Vaciar un campo da un premio para siempre y, en seis de ellos, la llave de una puerta. Debajo aparece un mosaico.
+3. Vaciar un campo da un premio para siempre y, en siete de ellos, la llave de una puerta. Debajo aparece un mosaico.
 4. En el granero se compran herramientas. Unas dejan las matas sueltas (guadaña, tirachinas), otras las recogen
    (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
 5. Los bichos averiados se reparan: el escarabajo corta (`segador`), el caracol hace balas (`recogedor`) y la hormiga
    las lleva al molino (`cargador`).
-6. Entre la hierba hay 48 figuritas (tres por campo, +2 % de monedas cada una), dientes de león que revientan en cadena y un topo.
+6. Entre la hierba hay 51 figuritas (tres por campo, +2 % de monedas cada una), dientes de león que revientan en cadena y un topo.
+   Cada región tiene además una mata gigante que se arranca a tirones y da semillas, y cada estación algo propio.
 7. Con todo vacío, la palanca del granero trae la estación siguiente: el mapa crece y cambia de color, cada mata vale el
    doble y se ganan semillas para ventajas permanentes. Monedas, mejoras, puertas, molinos y bichos vuelven a empezar;
    herramientas y hallazgos se quedan. Al acabar el invierno se cierra el año, y se puede seguir.
 
-Duración medida con un robot que no descansa ni se equivoca: 72 minutos la primera estación y de 18 a 19 las siguientes.
+Duración medida con un robot que no descansa ni se equivoca: 44 minutos la primera estación y 20, 22 y 28 las siguientes.
 Una persona tardará bastante más; está sin medir.
 
 Las teclas se cambian en Ajustes. El programa de PC para Steam está en `desktop/` (ver `desktop/LEEME.md`).
@@ -55,6 +56,8 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `prado.js`: la hierba corta que cubre el suelo cerca del jugador (no se corta).
 - Aspecto: pintado a mano y muy vivo (verdes lima, cielo turquesa, madera con veta, metal naranja y verde con tornillos).
   Los materiales con manchas y veta salen de `U.mate`, `U.madera` y `U.metal` en `util.js`.
+- `brillo.js`: el último paso del dibujo (resplandor, velo del sol y color); lo llevan los niveles con `brillo` en rendimiento.js. `cueva.js`: la cueva y su
+  oscuridad. `gigantes.js`: la mata enorme de cada región, que da semillas. `clima.js`: lo propio de cada estación (claro de sol, remolino, hielo).
 - `estaciones.js`: los colores, luces y lo que cae en cada estación. `hallazgos.js`: las figuritas y su vitrina. `sorpresas.js`:
   dientes de león y topo. `mosaicos.js`: los dibujos de debajo de la hierba. `molinos.js` y `bichos.js`: sus figuras.
 - `idioma.js`: español e inglés. Todo texto pasa por `K.tr`; `K.Idioma.faltan` dice qué queda sin traducir.
@@ -64,6 +67,7 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `sonido.js` mezcla: el juego llama a `S.mata(n)`, `S.fiesta('llave')`…, y los pasos, motores, bichos y aves los mira
   él solo. Para una canción de una zona nueva basta con darle el mismo nombre que la región. `S.estado()` dice qué suena.
 - Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
+- `paleta.js`: junta en una sola malla las piezas mates de distinto color (dentro de `U.funde`). `demo.js`: el corte y el final de la demo de Steam.
 - `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta|ultra` y ajuste automático.
 - `plataforma.js`: guardar, logros, vibrar, pantalla y salir, según dónde se juegue. `logros.js`: la lista.
 - `mando.js`: lee el mando, recorre los menús con él y vibra.
@@ -79,6 +83,6 @@ Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa nivele
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil] [demo]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

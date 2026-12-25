@@ -2,5 +2,11 @@
   "nombre": "Lawnderland",
   "ejecutable": "Lawnderland",
   "carpeta": "CortarCesped",
-  "steamAppId": 0
+  "steamAppId": 0,
+  "demo": {
+    "nombre": "Lawnderland Demo",
+    "ejecutable": "LawnderlandDemo",
+    "carpeta": "CortarCespedDemo",
+    "steamAppId": 0
+  }
 }

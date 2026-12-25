@@ -12,7 +12,7 @@
     { id: 'rastrillo', nombre: 'Rastrillo', precio: 2800, tecla: 3, cadencia: 1.3, lejos: 3.2, momento: 0.5, largo: 1.6, alto: 0.05 },
     { id: 'aspiradora', nombre: 'Tragahojas', precio: 24000, tecla: 4, cadencia: 1, lejos: 4.6, apunta: true },
     { id: 'petardos', nombre: 'Tirachinas', precio: 36000, tecla: 5, cadencia: 0.8, lejos: 14, momento: 0.02, apunta: true },
-    { id: 'cortacesped', nombre: 'Cortacésped', precio: 180000, tecla: 6, cadencia: 1, lejos: 1.6, carro: true },
+    { id: 'cortacesped', nombre: 'Cortacésped', precio: 400000, tecla: 6, cadencia: 1, lejos: 1.6, carro: true },
   ];
   T.de = (id) => T.lista.find((h) => h.id === id);
 
@@ -64,7 +64,7 @@
     },
   };
   /** La figura sola, de pie, para enseñarla en el granero. */
-  T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0, 1.2, 1.25], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
+  T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); U.aplana(f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0, 1.2, 1.25], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
 
   const HOMBRO = [new THREE.Vector3(0.58, -0.78, 0.0), new THREE.Vector3(-0.58, -0.78, 0.0)], HOMBRO2 = new THREE.Vector3(0.46, -0.62, 0.05), frente = new THREE.Vector3(0, 0, -1), dir = new THREE.Vector3(), cuat = new THREE.Quaternion(), punta = new THREE.Vector3(), b = new THREE.Vector3();
   let camara, escena, manos, figs = {}; const humos = [], proyectiles = []; let hi = 0;
@@ -73,13 +73,13 @@
 
   T.monta = function (cam, esc) {
     camara = cam; escena = esc; const caja = (padre) => { const g = new THREE.Group(); g.visible = false; padre.add(g); return g; };
-    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
-    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(f.g); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
-    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(c.g, []);
+    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); U.funde(g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
+    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(U.aplana(f.g)); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
+    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(U.aplana(c.g, c.g.userData.ruedas.map((w) => w[0])));
     /* bola de fuego: nace blanca, pasa por amarillo y naranja y se deshace a jirones */
     const llama = (i) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { k: { value: 0 }, s: { value: i * 3.7 }, c: { value: 0 } }, vertexShader: 'varying vec3 p, n, o; uniform float k, s; void main(){ o = position; vec3 q = position * (1.0 + 0.10 * sin(position.x * 5.0 + s) + 0.10 * sin(position.y * 6.0 + s * 2.0 + k * 3.0) + 0.08 * sin(position.z * 7.0 + s)); vec4 v = modelViewMatrix * vec4(q, 1.0); p = v.xyz; n = normalMatrix * normal; gl_Position = projectionMatrix * v; }', fragmentShader: `varying vec3 p, n, o; uniform float k, s, c;
       float da(vec3 q){ return fract(sin(dot(q, vec3(127.1, 311.7, 74.7))) * 43758.5453); } float ru(vec3 q){ vec3 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(0.0, 1.0); return mix(mix(mix(da(i), da(i + e.yxx), f.x), mix(da(i + e.xyx), da(i + e.yyx), f.x), f.y), mix(mix(da(i + e.xxy), da(i + e.yxy), f.x), mix(da(i + e.xyy), da(i + e.yyy), f.x), f.y), f.z); }
-      void main(){ float b = abs(dot(normalize(n), normalize(p))), r = 0.6 * ru(o * 2.6 + s) + 0.4 * ru(o * 6.0 - s + k * 2.0), h = clamp(b * 0.75 + r * 0.55 + c * 0.35 - k * 0.85, 0.0, 1.0); vec3 q = mix(vec3(0.75, 0.07, 0.01), vec3(1.7, 0.36, 0.02), smoothstep(0.05, 0.4, h)); q = mix(q, vec3(2.0, 0.95, 0.09), smoothstep(0.35, 0.65, h)); q = mix(q, vec3(2.9, 2.2, 0.95), smoothstep(0.78, 1.0, h));
+      void main(){ float b = abs(dot(normalize(n), normalize(p))), r = 0.6 * ru(o * 2.6 + s) + 0.4 * ru(o * 6.0 - s + k * 2.0), h = clamp(b * 0.75 + r * 0.55 + c * 0.35 - k * 0.85, 0.0, 1.0); vec3 q = mix(vec3(0.75, 0.07, 0.01), vec3(1.25, 0.24, 0.01), smoothstep(0.05, 0.4, h)); q = mix(q, vec3(1.55, 0.66, 0.03), smoothstep(0.35, 0.65, h)); q = mix(q, vec3(2.4, 1.75, 0.5), smoothstep(0.78, 1.0, h));
         float a = smoothstep(0.12, 0.62, b + (r - 0.5) * 0.7) * smoothstep(k * 1.15 - 0.28, k * 1.15, r * 0.75 + 0.25 * b); if (a < 0.02) discard; gl_FragColor = vec4(q, a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` });
     for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(U.bola(1, 26), llama(i)); m.visible = false; esc.add(m); humos.push({ m, t: 9, d: 1 }); }
     for (let i = 0; i < 6; i++) { const g = caja(esc); pon(g, U.bola(0.12, 16), M(0xc8402c, 40)); pon(g, new THREE.TorusGeometry(0.118, 0.02, 6, 18), laton, 0, 0, 0, eje); pon(g, U.bola(0.04, 10), new THREE.MeshBasicMaterial({ color: 0xffe066 }), 0, 0.16, 0); proyectiles.push(g); }
