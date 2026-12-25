@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const n=await chromium.launch(),p=await n.newPage();p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+__dirname+'/logo.html');
+for(const [o,l,f] of [['logo-1linea.png',['LAWNDERLAND'],420],['logo-2lineas.png',['LAWNDER','LAND'],520]]){const u=await p.evaluate(async([l,f])=>(await logo(l,f)).toDataURL(),[l,f]);fs.writeFileSync(o,Buffer.from(u.split(',')[1],'base64'))}await n.close()})()
