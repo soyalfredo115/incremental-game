@@ -26,7 +26,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const PREFS = path.join(app.getPath('userData'), 'ventana.json');
 const leePrefs = () => { try { return JSON.parse(fs.readFileSync(PREFS, 'utf8')); } catch (e) { return { completa: true }; } };
 const guardaPrefs = (p) => { try { fs.mkdirSync(path.dirname(PREFS), { recursive: true }); fs.writeFileSync(PREFS, JSON.stringify(p)); } catch (e) { /* sin disco: se abrirá como la primera vez */ } };
-let win = null, despierta = 0;
+let win = null, despierta = 0, cerrando = false;
 
 function abre() {
   win = new BrowserWindow({
@@ -41,9 +41,13 @@ function abre() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('cesped://juego/')) e.preventDefault(); });
   win.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit' && win) win.reload(); }); // si la tarjeta tira el juego, vuelve a la última partida guardada
+  // al cerrar, el sistema solo espera medio segundo a la página: en un equipo lento se perdería lo último. Primero guarda y luego se cierra
+  win.on('close', (e) => { e.preventDefault(); if (cerrando) return; cerrando = true; win.webContents.send('cierra'); setTimeout(cierra, 5000); });
   win.on('closed', () => { win = null; }); win.loadURL('cesped://juego/index.html');
 }
 
+const cierra = () => { if (win) win.destroy(); };
+ipcMain.on('guardado', cierra);
 ipcMain.on('datos', (e) => { e.returnValue = { datos: datos.lee(), idioma: steam.idioma() || app.getLocale(), steam: steam.activo }; });
 ipcMain.on('escribe', (e, clave, texto) => { datos.escribe(clave, texto); });
 ipcMain.on('escribe-ya', (e, clave, texto) => { e.returnValue = datos.escribeYa(clave, texto); });
