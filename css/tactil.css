@@ -65,3 +65,18 @@ body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
   body.tactil #aviso { top: 27%; }
   #palanca { bottom: calc(var(--inf) + 24px); }
 }
+
+/* la tarjeta de fin de estación, entera en un teléfono tumbado */
+@media (max-height: 480px) {
+  #final { padding: 8px; }
+  #final > div { width: min(640px, 100%); padding: 14px 22px 16px; }
+  #final .rueda b { width: 44px; height: 44px; }
+  #final .rueda svg { width: 28px; height: 28px; }
+  #final h2 { margin: 6px 0; font-size: 28px; }
+  #final dl { gap: 4px 10px; }
+  #final dt { font-size: 13px; }
+  #final dd { font-size: 18px; }
+  #final .gracias { margin-top: 8px; font-size: 16px; }
+  #final .premio { margin: 8px 0; font-size: 18px; }
+  #final button { min-height: 48px; }
+}

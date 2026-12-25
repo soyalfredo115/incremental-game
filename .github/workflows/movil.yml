@@ -6,7 +6,7 @@ on:
     branches: [claude/project-thread-p5lukq, claude/project-thread-kalgj2]
     paths: ['index.html', 'css/**', 'js/**', 'fuentes/**', 'sonidos/**', 'imagenes/**', 'movil/**', '.github/workflows/movil.yml']
 concurrency:
-  group: movil-${{ github.ref }}
+  group: app-movil-${{ github.ref }}
   cancel-in-progress: true
 permissions:
   contents: read
