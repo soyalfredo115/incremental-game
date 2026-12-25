@@ -1,6 +1,6 @@
 shader_type spatial;
 // Cielo pintado: del raso al cenit, el sol y nubes de algodón con la panza azulada. Es una bola que va con la cámara.
-render_mode unshaded, cull_disabled, shadows_disabled, depth_draw_never;
+render_mode unshaded, cull_disabled, shadows_disabled; // sin depth_draw_never: pasaría a dibujarse con lo transparente, después de final
 #include "comun.gdshaderinc"
 global uniform vec4 uCenit;
 global uniform vec4 uRaso; // w: cuántas nubes
