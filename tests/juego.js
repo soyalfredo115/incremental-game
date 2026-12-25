@@ -15,7 +15,7 @@ const AYUDA = `document.getElementById('jugar').click(); var J = K.Jugador, I = 
 
 (async () => {
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), err = [];
-  const abre = async (q, ancho = 320, alto = 180) => { const p = await nav.newPage({ viewport: { width: ancho, height: alto } }); p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') err.push(m.text()); }); await p.goto(PAGINA + q); await p.waitForFunction('window.K && K.listo', null, { timeout: 60000 }); return p; };
+  const abre = async (q, ancho = 320, alto = 180) => { const p = await nav.newPage({ viewport: { width: ancho, height: alto }, locale: 'es-ES' }); p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') err.push(m.text()); }); await p.goto(PAGINA + q); await p.waitForFunction('window.K && K.listo', null, { timeout: 60000 }); return p; };
   const haz = (p, codigo) => p.evaluate(`(() => { ${codigo} })()`), nueva = async () => { const p = await abre('?prueba=1&calidad=minima'); await p.evaluate((a) => (0, eval)(a), AYUDA); return p; };
 
   if (toca('mano')) {

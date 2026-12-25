@@ -7,11 +7,11 @@
   let botones = {}, util = '';
 
   T.enciende = function () {
-    T.activo = true; K.Entrada.modo = 'tactil'; $('tactil').hidden = false; document.body.classList.add('tactil');
+    T.activo = true; K.Entrada.modo = 'tactil'; $('tactil').hidden = false; for (const [a, t] of [['cortar', 'Arrancar'], ['saltar', 'Saltar'], ['pausa', 'Pausa']]) botones[a].setAttribute('aria-label', K.tr(t)); document.body.classList.add('tactil');
   };
   /** En el navegador del teléfono: pantalla entera y tumbada, si deja. En la aplicación ya lo está. */
   T.pantallaEntera = function () {
-    const d = document.documentElement; if (window.nativo || !matchMedia('(pointer: coarse)').matches || document.fullscreenElement || !d.requestFullscreen) return;
+    const d = document.documentElement; if (K.Plat.nombre !== 'web' || !matchMedia('(pointer: coarse)').matches || document.fullscreenElement || !d.requestFullscreen) return;
     try { d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch (e) { /* se juega sin pantalla entera */ }
   };
 
