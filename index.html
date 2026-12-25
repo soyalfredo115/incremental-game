@@ -26,7 +26,7 @@
     <div id="aviso"></div>
     <div id="medallas"></div>
     <div id="abajo">
-      <div id="bolsa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 29C14 18 10 11 3 8c8 0 11 4 13 9 1-7 5-12 13-14-6 5-9 13-9 26z" fill="#6aa81a"/><path d="M12 29C12 22 9 18 5 17c5-1 9 2 10 6zM21 29c0-6 2-10 7-12-2 3-3 7-3 12z" fill="#8cc63a"/></svg><span></span><div class="barra"><i></i></div></div>
+      <div id="bolsa"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 29C14 18 10 11 3 8c8 0 11 4 13 9 1-7 5-12 13-14-6 5-9 13-9 26z" fill="#6aa81a"/><path d="M12 29C12 22 9 18 5 17c5-1 9 2 10 6zM21 29c0-6 2-10 7-12-2 3-3 7-3 12z" fill="#8cc63a"/></svg><span></span><small></small></div>
       <div id="cinto"></div>
     </div>
     <div id="datos" hidden></div>
@@ -46,9 +46,7 @@
   </div>
   <div id="menu">
     <h1 id="titulo">Lawnderland</h1>
-    <button id="jugar" type="button" disabled>Cargando…</button>
-    <button id="nueva" type="button" data-t="Empezar de nuevo" hidden></button>
-    <button id="ajustes" type="button" aria-expanded="false" aria-controls="opciones" data-t="Ajustes"></button>
+    <div id="paneles">
     <div id="opciones" hidden>
       <label><span data-t="Idioma"></span> <select id="idioma"></select></label>
       <label><span data-t="Calidad"></span>
@@ -66,10 +64,16 @@
       <button id="abreteclas" type="button" aria-expanded="false" aria-controls="teclas" data-t="Teclas"></button>
       <div id="teclas" hidden></div>
     </div>
-    <button id="verlogros" type="button" aria-expanded="false" aria-controls="logros" data-t="Logros"></button>
     <div id="logros" hidden></div>
-    <button id="salir" type="button" data-t="Salir" hidden></button>
     <p id="consejo"></p>
+    </div>
+    <div id="botones">
+      <button id="jugar" type="button" disabled>Cargando…</button>
+      <button id="ajustes" type="button" aria-expanded="false" aria-controls="opciones" data-t="Ajustes"></button>
+      <button id="verlogros" type="button" aria-expanded="false" aria-controls="logros" data-t="Logros"></button>
+      <button id="nueva" type="button" data-t="Empezar de nuevo" hidden></button>
+      <button id="salir" type="button" data-t="Salir" hidden></button>
+    </div>
   </div>
   <script>window.K = {}; window.onerror = function (m, f, l) { var b = document.getElementById('jugar'); if (b && !K.listo) b.textContent = 'No se pudo cargar: ' + m + ' (' + String(f).split('/').pop() + ':' + l + ')'; };</script>
   <script src="js/lib/three.js"></script>
@@ -88,8 +92,10 @@
   <script src="js/entrada.js"></script>
   <script src="js/mando.js"></script>
   <script src="js/herramientas.js"></script>
+  <script src="js/molinos.js"></script>
   <script src="js/cosas.js"></script>
   <script src="js/jugador.js"></script>
+  <script src="js/bichos.js"></script>
   <script src="js/robots.js"></script>
   <script src="js/guardado.js"></script>
   <script src="js/logros.js"></script>
