@@ -98,12 +98,13 @@
   /** Figurita encontrada. */
   S.hallazgo = () => { if (!A) return; toca('brillo', { v: 0.36, eco: 0.4 }); [0, 2, 4, 7, 9].forEach((j, i) => nota('kalimba', alegre(j) + 12, { t: A.currentTime + 0.05 + i * 0.1, d: 1.6, v: 0.4, e: 0.4 })); agacha(0.45, 1.4); };
   /** Mata gigante: 'tiron' (k: cuánto ha salido ya, de 0 a 1; cada vez más agudo) y 'sale'. */
-  S.gigante = (que, n, x, z) => { if (!A) return; const [k, p] = sitio(x, z, 10); if (que === 'tiron') { toca('mata', { v: 0.75 * k, tono: 0.6 + 0.35 * n, p }); toca('resiste', { v: 0.6 * k, tono: 0.62 + 0.45 * n, p, eco: 0.15 }); return; } toca('bum', { v: 0.7 * k, tono: 0.8, p, eco: 0.4 }); toca('pop', { v: 0.8 * k, tono: 0.55, p }); toca('tesoro', { v: 0.7, en: 0.35, eco: 0.3 }); fanfarria(true, 0.3); agacha(0.5, 1.5); };
+  S.gigante = (que, n, x, z) => { if (!A) return; const [k, p] = sitio(x, z, 10); if (que === 'tiron') { toca('raiz', { v: 0.8 * k, tono: 0.78 + 0.5 * n, p, eco: 0.15 }); toca('mata', { v: 0.45 * k, tono: 0.6 + 0.35 * n, p }); return; } toca('desgarro', { v: 0.95 * k, p, eco: 0.35 }); toca('tesoro', { v: 0.7, en: 0.35, eco: 0.3 }); fanfarria(true, 0.3); agacha(0.5, 1.5); };
   /** Lo de cada estación. cual: sol, remolino o hielo; que: sale, paga, siega, va o rompe; n: el número de la cadena. */
   S.clima = (cual, que, x, z, n = 1) => { if (!A) return; const [k, p] = sitio(x, z, 10);
     if (cual === 'sol') { if (que === 'sale') { toca('brillo', { v: 0.4 * k, tono: 0.8, p, eco: 0.5 }); [0, 2, 4].forEach((j, i) => nota('campanas', alegre(j) + 12, { t: A.currentTime + i * 0.16, d: 2.4, v: 0.14, e: 0.5 })); } else if (que === 'paga' && cada('solpaga', 0.09)) toca('moneda', { v: 0.32 * k, tono: 1.2 + az() * 0.25, p }); }
-    else if (cual === 'remolino') { if (que === 'siega') { if (cada('remolino', 0.16)) toca('guadana', { v: 0.42 * k, tono: 0.55 + az() * 0.3, p, eco: 0.2 }); if (cada('remomata', 0.3)) toca('mata', { v: 0.45 * k, tono: vario(), p }); } }
-    else if (que === 'rompe') { toca('brillo', { v: 0.5 * k, tono: 1.5 + n * 0.08, p, eco: 0.35 }); toca('pop', { v: 0.6 * k, tono: 1.5 + n * 0.1, p }); nota('campanas', alegre(n) + 24, { v: 0.16 * k, d: 1.2, e: 0.4, p }); } };
+    else if (cual === 'remolino') { if (que === 'siega' && cada('remomata', 0.22)) toca('mata', { v: 0.4 * k, tono: vario(0.12), p }); } // el aire que gira lo pone campo()
+    else if (que === 'sale') toca('escarcha', { v: 0.45 * k, p, eco: 0.3 });
+    else if (que === 'rompe') { toca('hielo', { v: 0.75 * k, tono: 0.9 + n * 0.06, p, eco: 0.3 }); nota('campanas', alegre(n) + 24, { v: 0.16 * k, d: 1.2, e: 0.4, p }); } };
   let fija = -1; const estacion = () => (fija >= 0 ? fija : K.Eco.vuelta ? K.Eco.vuelta() % 4 : 0);
   /** 0 a 3: primavera, verano, otoño, invierno. Si no se llama, se saca de K.Eco.vuelta(). */
   S.estacion = (n) => { fija = n % 4; };
@@ -123,7 +124,7 @@
     if (vende > 0) vendia = true; else if (vendia) { vendia = false; if (venta > 3) { toca('caja', { v: 0.5, eco: 0.12 }); nota('kalimba', alegre(5) + 12, { v: 0.35, d: 1, e: 0.2 }); nota('kalimba', alegre(7) + 12, { t: A.currentTime + 0.08, v: 0.35, d: 1.4, e: 0.2 }); } venta = 0; }
   }
   function piernas(dt) {
-    const J = K.Jugador; if (J.y > 0.02) { if (!aire) toca('paso', { v: 0.3, tono: 1.25 }); aire += dt; } else { if (aire > 0.12) toca('cae', { v: Math.min(0.55, 0.2 + aire * 0.4), tono: vario() }); aire = 0; andado += J.vel * dt; const zancada = 1.25 + J.vel * 0.1; if (J.vel < 0.4) andado = Math.min(andado, zancada * 0.6); else if (andado > zancada) { andado = 0; const r = K.Mapa.regionEn(J.x, J.z), pasto = !r || (r.id !== 'patio' && r.id !== 'cantera'); mirado = !mirado; toca('paso', { v: 0.2 + 0.05 * az(), tono: vario(0.09), p: mirado ? 0.12 : -0.12, cual: (pasto ? 0 : 4) + (az() * 4 | 0) }); } }
+    const J = K.Jugador; if (J.y > 0.02) { if (!aire) toca('paso', { v: 0.3, tono: 1.25 }); aire += dt; } else { if (aire > 0.12) toca('cae', { v: Math.min(0.55, 0.2 + aire * 0.4), tono: vario() }); aire = 0; andado += J.vel * dt; const zancada = 1.25 + J.vel * 0.1; if (J.vel < 0.4) andado = Math.min(andado, zancada * 0.6); else if (andado > zancada) { andado = 0; const r = K.Mapa.regionEn(J.x, J.z), pasto = !r || (!['patio', 'cantera', 'cueva'].includes(r.id)); mirado = !mirado; toca('paso', { v: 0.2 + 0.05 * az(), tono: vario(0.09), p: mirado ? 0.12 : -0.12, cual: (pasto ? 0 : 4) + (az() * 4 | 0) }); } }
   }
   let mirado = false;
   /** Los bichos cercanos: un bucle por oficio, con la suma de los que haya. */
@@ -135,18 +136,19 @@
   /* ----------------------------------------------------------------- ambiente
      de cada zona: fuerza de cada fondo, qué animales se oyen y cada cuántos segundos */
   const ZONAS = {
-    cueva: { cascada: 0.05, aves: ['gota'], cada: [0.7, 3.2] },
+    cueva: { cueva: 0.5, cascada: 0.05, aves: ['gota'], cada: [0.7, 3.2] },
     patio: { viento: 0.3, hojas: 0.16, aves: ['gorrion', 'gorrion', 'paloma', 'veleta'], cada: [2.5, 8] }, jardin: { viento: 0.16, hojas: 0.28, aves: ['gorrion', 'carbonero', 'abeja', 'mirlo'], cada: [2, 6] }, huerto: { viento: 0.2, hojas: 0.36, aves: ['carbonero', 'mirlo', 'abeja', 'paloma', 'gorrion'], cada: [2, 6] },
     claro: { viento: 0.2, hojas: 0.5, grillos: 0.1, aves: ['cuco', 'mirlo', 'carpintero', 'carbonero', 'mirlo'], cada: [2.5, 7] }, cantera: { viento: 0.55, chicharras: 0.2, cascada: 0.14, aves: ['aguila', 'gorrion', 'aguila'], cada: [7, 18] }, pradera: { viento: 0.6, hojas: 0.12, grillos: 0.16, cascada: 0.1, aves: ['alondra', 'alondra', 'aguila', 'abeja', 'gorrion'], cada: [3, 9] }, laberinto: { viento: 0.34, hojas: 0.42, aves: ['mirlo', 'cuco', 'paloma'], cada: [6, 15] },
   }, CALMA = [{}, { chicharras: 0.14, viento: 0.7 }, { viento: 1.4, hojas: 1.6, aves: 2 }, { viento: 1.6, hojas: 0.25, grillos: 0, chicharras: 0, aves: 3.5 }], VOZ = { abeja: 0.3, aguila: 0.26, alondra: 0.2, veleta: 0.2, carpintero: 0.4, paloma: 0.32, cuco: 0.3 };
   let zona = 'patio';
   function campo(dt, viva) {
-    const J = K.Jugador, r = K.Mapa.regionEn(J.x, J.z), e = estacion(), c = CALMA[e]; if (r && ZONAS[r.id]) zona = r.id; const q = ZONAS[zona], m = viva ? 1 : 0.6; for (const id of ['viento', 'hojas', 'grillos', 'chicharras', 'cascada']) { let v = q[id] || 0; if (id === 'chicharras') v = e === 3 || e === 2 ? 0 : Math.max(v, c.chicharras || 0); else if (c[id] !== undefined) v *= c[id]; bucle(id, v * m, 1, 0, natura, 1.4); }
+    const J = K.Jugador, r = K.Mapa.regionEn(J.x, J.z), e = estacion(), c = CALMA[e]; if (r && ZONAS[r.id]) zona = r.id; const q = ZONAS[zona], m = viva ? 1 : 0.6; for (const id of ['viento', 'hojas', 'grillos', 'chicharras', 'cascada', 'cueva']) { let v = q[id] || 0; if (id === 'chicharras') v = e === 3 || e === 2 ? 0 : Math.max(v, c.chicharras || 0); else if (c[id] !== undefined) v *= c[id]; bucle(id, v * m, 1, 0, natura, 1.4); }
     let a = 0, l = 0; for (const f of K.Cosas.FUENTES || []) if (!(f.espera > 0)) { const d = Math.hypot(f.x - J.x, f.z - J.z); if (d < 26) { const [k, p] = sitio(f.x, f.z, 4); if (k > a) { a = k; l = p; } } } bucle('agua', viva ? 0.55 * a : 0, 1, l, natura, 0.2);
+    const w = K.Clima && K.Clima.remolino; if (w && w.vivo && viva) { const [k, p] = sitio(w.x, w.z, 6); bucle('remolino', 0.5 * k, 0.9 + 0.25 * k, p, efectos, 0.25); } else bucle('remolino', 0, 0.8, 0, efectos, 0.4);
     // el molino más cercano: suena según lo deprisa que giren las aspas, y se va parando con ellas
     let giro = 0, fm = 0, lm = 0; for (const f of K.Cosas.EMBUDOS) if (f.abierto && f.rueda > 0.1 && Math.hypot(f.x - J.x, f.z - J.z) < 30) { const [k, p] = sitio(f.x, f.z, 6); if (k > fm) { fm = k; lm = p; giro = f.rueda; } } bucle('molino', viva ? fm * Math.min(0.38, 0.03 + giro * 0.05) : 0, lim(giro * 0.21, 0.35, 1.7), lm, efectos, 0.15);
   }
-  function aves(dt) { trino -= dt; if (trino > 0) return; const q = ZONAS[zona], e = estacion(); trino = (q.cada[0] + az() * (q.cada[1] - q.cada[0])) * (CALMA[e].aves || 1); const id = q.aves[az() * q.aves.length | 0]; if (id === 'gota') { nota('kalimba', alegre(3 + (az() * 7 | 0)) + 12, { v: 0.1 + 0.14 * az(), d: 1.2, e: 0.9, p: az() * 1.6 - 0.8 }); return; } if (id === 'abeja' && e > 1) return; const lejos = 0.35 + 0.65 * az(); toca(id, { v: (VOZ[id] || 0.26) * lejos, tono: vario(0.05), p: az() * 1.6 - 0.8, eco: 0.55 * (1.2 - lejos), sale: natura }); }
+  function aves(dt) { trino -= dt; if (trino > 0) return; const q = ZONAS[zona], e = estacion(); trino = (q.cada[0] + az() * (q.cada[1] - q.cada[0])) * (CALMA[e].aves || 1); const id = q.aves[az() * q.aves.length | 0]; if (id === 'gota') { toca('gota', { v: 0.12 + 0.22 * az(), tono: vario(0.2), p: az() * 1.6 - 0.8, eco: 1, sale: natura }); return; } if (id === 'abeja' && e > 1) return; const lejos = 0.35 + 0.65 * az(); toca(id, { v: (VOZ[id] || 0.26) * lejos, tono: vario(0.05), p: az() * 1.6 - 0.8, eco: 0.55 * (1.2 - lejos), sale: natura }); }
 
   /* ------------------------------------------------------------------- música */
   let suena = null, viejas = [], pasadas = {}, espera = 1.2, otra = 0, animo = 0.4;
