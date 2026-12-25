@@ -4,7 +4,7 @@ set -euo pipefail
 apk=$1; sal=$2; mkdir -p "$sal"; id=com.cortarcesped.juego.pruebas
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
 imagen='system-images;android-35;google_apis;x86_64'
-yes | sdkmanager --install "$imagen" emulator platform-tools > /dev/null
+(yes || true) 2> /dev/null | sdkmanager --install "$imagen" emulator platform-tools > /dev/null
 echo no | avdmanager create avd -n prueba -k "$imagen" -d pixel_6 --force
 emulator -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect > "$sal/emulador.txt" 2>&1 &
 trap 'adb logcat -d > "$sal/registro.txt" 2>/dev/null || true; adb emu kill > /dev/null 2>&1 || true' EXIT
