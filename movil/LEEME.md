@@ -12,8 +12,9 @@ El identificador `com.cortarcesped.juego` no se puede cambiar después de public
 
 ## Compilar
 
-GitHub lo hace con cada cambio (`.github/workflows/movil.yml`): compila las dos, las abre en un emulador y en un simulador, guarda
+GitHub lo hace con cada cambio (`.github/workflows/movil.yml`): compila la de Android, la juega un poco en un emulador, guarda
 capturas y deja el APK de pruebas en la versión `prueba-movil`. La llave `android/pruebas.keystore` es pública y solo sirve para esas pruebas.
+La de iPhone, que gasta minutos de Mac, solo se compila y se abre a mano o si el mensaje del commit lleva `[iphone]`.
 
 En un ordenador: `npm ci && npm run sincroniza`, y luego `cd android && ./gradlew assembleDebug`, o abrir `ios/App/App.xcodeproj` en Xcode.
 
