@@ -1,7 +1,7 @@
 # Escribe k.json: una toma por formato de Steam. Cada una es giro, cámara, punto de mira, campo de visión y corrimiento de lente.
 import json
 prep = """window.A=K.Mapa.alto;const U=K.U;if(!window.mo){window.sx=z=>136+Math.sin((z+172)/11)*7*Math.min(1,(-172-z)/14);quita((x,z)=>z<-171&&z>-239&&Math.abs(x-sx(z))<1.25);
-const b=K.Bichos.haz('segador');window.mo=b.g;U.sombrea(mo);K.escena().add(mo);mo.scale.setScalar(1.6);b.cabeza.rotation.set(.1,-.12,-.08);b.tijeras.forEach((t,i)=>t.rotation.y=(i?-1:1)*.42);b.llave.rotation.y=.9;b.ojos.forEach(o=>{const p=new THREE.Mesh(U.bola(.034,14),new THREE.MeshBasicMaterial({color:0x1d1214}));p.position.copy(o.position).add(new THREE.Vector3(-Math.sign(o.position.x)*.008+.0,.004,-.056));o.parent.add(p);const q=new THREE.Mesh(U.bola(.012,8),new THREE.MeshBasicMaterial({color:0xffffff}));q.position.copy(p.position).add(new THREE.Vector3(-.012,.018,-.026));o.parent.add(q)});
+const b=K.Bichos.haz('segador');window.mo=b.g;U.sombrea(mo);K.escena().add(mo);mo.scale.setScalar(1.6);b.cabeza.rotation.set(.1,-.12,-.08);b.tijeras.forEach((t,i)=>t.rotation.y=(i?-1:1)*.42);b.llave.rotation.y=.9;
 const m=K.Molinos.haz(true);window.mu=m.g||m;(m.aspas||{rotation:{}}).rotation.z=.35;U.sombrea(mu);K.escena().add(mu);}
 mo.position.set(136,A(136,-172)-.05,-172);mo.rotation.y=Math.PI+%s;const y0=A(136,-172);mira([%s,y0+%s,%s],[%s,y0+%s,%s],%s);
 mu.position.set(%s,A(%s,%s),%s);mu.rotation.y=%s;
