@@ -59,7 +59,10 @@
   E.precioRaiz = (id) => (E.raiz[id] >= deRaiz[id].tope ? Infinity : 2 + 2 * E.raiz[id]);
   E.planta = (id) => { const p = E.precioRaiz(id); if (E.semillas < p) return false; E.semillas -= p; E.raiz[id]++; E.oye.compra(id); return true; };
   E.semillasSiguiente = () => 14 + 4 * E.vuelta() + Math.floor(E.cuenta.figuras.length / 3);
-  E.precio = (id) => { const m = por[id], n = E.nivel[id]; if (n >= E.tope(m)) return Infinity; const p = m.base * Math.pow(m.sube, n), r = p < 200 ? 5 : p < 2000 ? 10 : p < 20000 ? 100 : 1000; return Math.round(p / r) * r; };
+  /** Cada estación todo cuesta más. */
+  E.carestia = () => Math.pow(2.5, E.vuelta());
+  E.coste = (q) => { const p = q.precio * E.carestia(); return E.vuelta() ? Math.round(p / 10) * 10 : p; };
+  E.precio = (id) => { const m = por[id], n = E.nivel[id]; if (n >= E.tope(m)) return Infinity; const p = m.base * Math.pow(m.sube, n) * E.carestia(), r = p < 200 ? 5 : p < 2000 ? 10 : p < 20000 ? 100 : 1000; return Math.round(p / r) * r; };
   E.visible = (m) => !m.pide || !!E.tiene[m.pide];
   E.oye = { compra() {}, llave() {} };
   E.paga = (p) => { if (E.monedas + 1e-6 < p) return false; E.monedas -= p; return true; };
@@ -73,15 +76,17 @@
   E.porMata = () => E.val('valor') * (1 + E.premio('valor')) * E.don('abono') * (E.fuente > 0 ? 2 : 1) * E.temporada;
   /** Vende lo que haya en `carga` ({n, por}), hasta `tope` matas. Devuelve las monedas. */
   E.vende = function (carga, tope = 1e9) {
-    let n = 0, g = 0; for (let c = 0; c < M.campos.length && n < tope; c++) { const k = Math.min(carga.por[c], tope - n); if (!k) continue; carga.por[c] -= k; n += k; g += k * M.campos[c].vale * E.porMata(); K.Matas.vende(c, k); const q = M.campos[c]; if (!q.hecho && q.vendidas >= q.total) { q.hecho = true; const nuevo = !q.premiado; q.premiado = true; if (nuevo && M.puertas.some((p) => p.llave === c && !p.abierta)) q.llave = 1; E.oye.campo(q, nuevo); } }
+    let n = 0, g = 0; for (let c = 0; c < M.campos.length && n < tope; c++) { const k = Math.min(carga.por[c], tope - n); if (!k) continue; carga.por[c] -= k; n += k; g += k * M.campos[c].vale * E.porMata(); K.Matas.vende(c, k); const q = M.campos[c]; if (!q.hecho && q.vendidas >= q.total) { q.hecho = true; const nuevo = !q.premiado; q.premiado = true; if (M.puertas.some((p) => p.llave === c && !p.abierta)) q.llave = 1; E.oye.campo(q, nuevo); } }
     carga.n -= n; E.monedas += g; E.ganadas += g; return g;
   };
   E.carga = () => ({ n: 0, por: new Array(M.campos.length).fill(0) });
   E.llaves = () => M.campos.filter((q) => q.llave === 2 && M.puertas.some((p) => p.llave === q.i && !p.abierta)).length;
-  /** Con todo vacío: vuelve a crecer y cada mata vale el doble. Lo comprado se queda. */
+  /** Con todo vacío: vuelve a crecer y cada mata vale el doble. Vuelven a empezar las monedas, sus mejoras, las puertas, los molinos y
+      los bichos; quedan las semillas, las herramientas, los premios de los campos y los hallazgos. */
   E.acabado = () => M.campos.every((q) => q.hecho);
-  E.nuevaTemporada = () => { if (!E.acabado()) return false; E.cuenta.antes = [E.cuenta.cortadas, E.cuenta.segundos]; for (const c of K.Cosas.COFRES) c.abierto = false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.pide(); return true; };
+  E.nuevaTemporada = () => { if (!E.acabado()) return false; E.cuenta.antes = [E.cuenta.cortadas, E.cuenta.segundos]; for (const c of K.Cosas.COFRES) c.abierto = false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.monedas = 0; for (const m of E.lista) if (m.id !== 'mantener') E.nivel[m.id] = 0;
+    for (const q of M.campos) q.llave = 0; for (const p of M.puertas) p.abierta = p.llave === null || p.llave === 0; for (const q of K.Cosas.EMBUDOS) q.abierto = !q.precio; for (const r of K.Robots.lista) Object.assign(r, { bien: false, x: r.x0, z: r.z0, meta: null });  E.pide(); return true; };
   /** Con cada estación la hierba agarra más. */
-  E.pide = () => { for (const q of M.campos) { q.dura0 = q.dura0 || q.dura; q.dura = Math.min(250, Math.ceil(q.dura0 * (1 + 0.6 * E.vuelta()))); } };
+  E.pide = () => { for (const q of M.campos) { q.dura0 = q.dura0 || q.dura; q.dura = Math.min(250, Math.ceil(q.dura0 * (1 + 0.9 * E.vuelta()))); } };
   E.anda = (dt) => { E.cuenta.segundos += dt; if (E.fuente > 0) E.fuente = Math.max(0, E.fuente - dt); };
 })();

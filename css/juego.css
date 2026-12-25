@@ -185,4 +185,6 @@ body.con-mando :focus:not(#mundo) { outline: 3px solid var(--azul); outline-offs
 #final dd { margin: 0; font: 900 22px Texto, sans-serif; font-variant-numeric: tabular-nums; }
 #final .gracias { margin: 18px 0 0; font-size: 19px; }
 #final .premio { margin: 18px 0 16px; font: 900 22px Texto, sans-serif; color: var(--verde); }
+#final .aviso { margin: -6px 0 16px; font-size: 15px; color: var(--suave); }
 #final button { min-height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--oro); color: var(--tinta); font: 900 21px Texto, sans-serif; cursor: pointer; }
+@media (max-width: 720px) and (orientation: portrait) { #cuenta { left: auto; right: 12px; transform: none; width: 46vw; } }
