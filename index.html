@@ -48,12 +48,19 @@
     <div id="opciones" hidden>
       <label><span data-t="Idioma"></span> <select id="idioma"></select></label>
       <label><span data-t="Calidad"></span>
-        <select id="calidad"><option value="auto" data-t="Automática"></option><option value="minima" data-t="Mínima"></option><option value="baja" data-t="Baja"></option><option value="media" data-t="Media"></option><option value="alta" data-t="Alta"></option></select>
+        <select id="calidad"><option value="auto" data-t="Automática"></option><option value="minima" data-t="Mínima"></option><option value="baja" data-t="Baja"></option><option value="media" data-t="Media"></option><option value="alta" data-t="Alta"></option><option value="ultra">Ultra</option></select>
       </label>
+      <label><span data-t="Límite de FPS"></span> <select id="limite"><option value="0" data-t="No"></option><option>30</option><option>40</option><option>60</option><option>90</option><option>120</option><option>144</option></select></label>
+      <label><span data-t="Campo de visión"></span> <input id="fov" type="range" min="55" max="100" step="1"></label>
+      <label><span data-t="Pantalla completa"></span> <input id="pantalla" type="checkbox"></label>
       <label><span data-t="Música"></span> <input id="musica" type="range" min="0" max="1" step="0.05"></label>
       <label><span data-t="Sonido"></span> <input id="volumen" type="range" min="0" max="1" step="0.05"></label>
       <label><span data-t="Sensibilidad"></span> <input id="sens" type="range" min="0.3" max="2.5" step="0.1"></label>
+      <label><span data-t="Invertir vertical"></span> <input id="invierte" type="checkbox"></label>
+      <label><span data-t="Vibración"></span> <input id="vibra" type="checkbox"></label>
       <label><span data-t="Ver FPS"></span> <input id="verfps" type="checkbox"></label>
+      <button id="abreteclas" type="button" aria-expanded="false" aria-controls="teclas" data-t="Teclas"></button>
+      <div id="teclas" hidden></div>
     </div>
     <button id="verlogros" type="button" aria-expanded="false" aria-controls="logros" data-t="Logros"></button>
     <div id="logros" hidden></div>
@@ -74,6 +81,7 @@
   <script src="js/prado.js"></script>
   <script src="js/ambiente.js"></script>
   <script src="js/entrada.js"></script>
+  <script src="js/mando.js"></script>
   <script src="js/herramientas.js"></script>
   <script src="js/cosas.js"></script>
   <script src="js/jugador.js"></script>
