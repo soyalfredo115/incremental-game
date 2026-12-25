@@ -1,9 +1,8 @@
 import SwiftUI
 import Capacitor
 
-/// Pantalla completa: sin barra de estado, y los gestos del borde piden dos pasadas para no salir del juego sin querer.
+/// Pantalla completa: los gestos del borde piden dos pasadas para no salir del juego sin querer.
 class PantallaJuego: CAPBridgeViewController {
-    override var prefersStatusBarHidden: Bool { true }
     override var prefersHomeIndicatorAutoHidden: Bool { false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
