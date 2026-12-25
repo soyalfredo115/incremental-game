@@ -1,6 +1,6 @@
 /* Prueba el juego: arrancar a mano, mochila, embudo, llave y puerta; herramientas; robots; guardado;
    los cuatro niveles de calidad y el bucle de verdad con ratón y teclado.
-   Uso: node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]   Necesita Playwright con Chromium. */
+   Uso: node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [lleno]   Necesita Playwright con Chromium. */
 'use strict';
 const path = require('path');
 const { chromium } = require('playwright');
@@ -61,6 +61,23 @@ const AYUDA = `document.getElementById('jugar').click(); var J = K.Jugador, I = 
     const p = await abre('?calidad=minima', 480, 270); await p.click('#jugar'); await p.evaluate('K.Jugador.z = 34.2; K.Jugador.cabeceo = -0.8'); await p.mouse.move(240, 130); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForFunction('K.Jugador.carga.n === 4', null, { timeout: 25000 }); ok(true, 'un clic de verdad arranca un puñado');
     const z = await p.evaluate('K.Jugador.z'); await p.keyboard.down('KeyS'); await p.waitForFunction((a) => K.Jugador.z > a + 0.5, z, { timeout: 25000 }); await p.keyboard.up('KeyS'); ok(true, 'S camina hacia atrás'); await p.evaluate('K.Eco.monedas = 60'); await p.keyboard.press('Tab'); await p.waitForSelector('#panel:not([hidden])', { timeout: 9000 }); await p.click('[data-id=mantener]'); ok(await p.evaluate('K.Eco.nivel.mantener === 1 && K.Eco.monedas === 0'), 'Tab abre el panel y se compra con un clic');
     await p.keyboard.press('Tab'); await p.waitForSelector('#panel', { state: 'hidden', timeout: 9000 }); ok(await p.evaluate('K.jugando'), 'Tab lo cierra y se sigue jugando'); await p.keyboard.press('KeyP'); await p.waitForFunction('!K.jugando', null, { timeout: 9000 }); ok((await p.isVisible('#menu')) && (await p.textContent('#jugar')) === 'Continuar', 'P abre la pausa'); await p.close();
+  }
+  if (toca('mando')) {
+    const p = await abre('?prueba=1&calidad=minima', 960, 600); await p.evaluate(() => {
+      const b = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })); window.pad = { id: 'DualSense Wireless Controller (STANDARD GAMEPAD Vendor: 054c Product: 0ce6)', index: 0, connected: true, axes: [0, 0, 0, 0], buttons: b, vibra: 0, vibrationActuator: { playEffect: () => { pad.vibra++; return Promise.resolve(); } } }; navigator.getGamepads = () => [window.pad];
+      window.va = (s) => { for (let i = 0; i < s * 60; i++) K.paso(1 / 60); }; window.da = (i) => { b[i] = { pressed: true, value: 1 }; va(0.05); b[i] = { pressed: false, value: 0 }; va(0.05); };
+    });
+    const r = await p.evaluate(() => {
+      const o = {}, J = K.Jugador, act = () => document.activeElement.id, $ = (id) => document.getElementById(id); da(13); o.primero = act(); da(13); o.ajustes = act(); da(0); o.abre = !$('opciones').hidden; da(13); da(13); da(15); o.calidad = $('calidad').value; da(13); da(13); const f = +$('fov').value; da(15); o.fov = +$('fov').value > f; da(1); o.cierra = $('opciones').hidden; da(9); o.juega = K.jugando; o.salto = J.y === 0;
+      J.x = 0; J.z = 38; J.giro = 0; J.cabeceo = -0.8; pad.axes[1] = -1; va(1); o.anda = 38 - J.z; pad.axes[1] = 0; pad.axes[2] = 0.1; va(0.5); o.muerta = J.giro === 0; pad.axes[2] = 1; va(0.3); o.gira = J.giro; pad.axes[2] = 0; J.giro = 0; J.z = 34.2; J.x = 0; pad.buttons[7] = { pressed: true, value: 1 }; va(0.7); pad.buttons[7] = { pressed: false, value: 0 }; o.arranca = J.carga.n; o.vibra = pad.vibra;
+      da(0); o.salta = J.y > 0; va(1); K.Eco.monedas = 500; da(3); o.panel = K.UI.panel; o.tecla = $('abrir').querySelector('kbd').textContent; da(13); da(0); o.compra = K.Eco.nivel.mantener; const g = document.querySelector('#fichas .esta').dataset.g; da(5); o.ficha = document.querySelector('#fichas .esta').dataset.g !== g; da(1); o.sinPanel = !K.UI.panel && K.jugando && J.y === 0; window.pad = null; va(0.1); o.suelto = !K.jugando; return o;
+    });
+    ok(r.primero === 'jugar' && r.ajustes === 'ajustes' && r.abre && r.cierra, 'con el mando se recorre el menú'); ok(r.calidad !== 'auto' && r.fov, 'y se cambian los ajustes: ' + r.calidad); ok(r.juega && r.salto && r.anda > 3 && r.muerta && r.gira < -0.2, 'Start juega; las palancas andan y miran'); ok(r.arranca === 4 && r.vibra > 0 && r.salta, 'RT arranca y vibra, A salta'); ok(r.panel && r.compra === 1 && r.ficha && r.sinPanel, 'el panel se abre, se compra, se cambia de pestaña y se cierra'); ok(r.tecla === '△', 'los botones se enseñan según la marca'); ok(r.suelto, 'si se desconecta, pausa');
+    p.setDefaultTimeout(8000); await p.click('#ajustes'); await p.click('#abreteclas'); await p.click('#teclas [data-a=usar]'); await p.keyboard.press('KeyR'); await p.click('#teclas [data-a=saltar]'); await p.keyboard.press('KeyR'); ok(await p.evaluate("K.Entrada.teclas.saltar === 'KeyR' && K.Entrada.teclas.usar === 'Space'"), 'las teclas se cambian y no se repiten'); await p.close();
+  }
+  if (toca('lleno')) {
+    const p = await nueva(), r = await haz(p, `M.puertas.forEach((q) => { q.abierta = true; }); for (let i = 0; i < Q.x.length; i++) Q.suelta(i, Q.x[i] + (i % 50 ? 0.3 : 20), Q.z[i], 0); const o = { x: Array.from(Q.x.slice(0, 200)), guarda: K.Guardado.guarda(), letras: localStorage.getItem('cesped_partida2').length }; return o;`);
+    ok(r.guarda && r.letras < 4.5e6, 'con todo el mapa suelto la partida cabe: ' + (r.letras / 1e6).toFixed(1) + ' MB'); await p.reload(); await p.waitForFunction('window.K && K.listo', null, { timeout: 60000 }); const x = await p.evaluate('[Array.from(K.Matas.x.slice(0, 200)), K.Mapa.campos.every((q) => q.sueltas === q.total)]'); ok(x[1] && x[0].every((v, i) => Math.abs(v - r.x[i]) < 0.06), 'y al volver cada una está en su sitio'); await p.close();
   }
   ok(!err.length, 'sin errores en la consola' + (err.length ? ': ' + err.slice(0, 3).join(' | ').slice(0, 600) : '')); await nav.close(); process.exit(fallos ? 1 : 0);
 })().catch((e) => { console.log('  ✗ ' + e.message); process.exit(1); });

@@ -2,9 +2,9 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Eco, C = K.Cosas, J = K.Jugador, I = K.Entrada, tr = K.tr, V = K.Rend, UI = K.UI = { panel: false }, $ = (id) => document.getElementById(id), num = U.monedas; let visto = 0, late = 0, aviso = 0, reloj = 0, ficha = 'manos', monedero = { g: 0, t: 0 };
-  const A = { calidad: 'auto', volumen: 0.7, musica: 0.5, sens: 1, fps: false, idioma: 'auto' }; try { Object.assign(A, JSON.parse(K.Plat.lee('cesped_ajustes'))); } catch (e) { /* sin guardado: los de fábrica */ } K.Idioma.pon(A.idioma);
+  const A = { calidad: 'auto', volumen: 0.7, musica: 0.5, sens: 1, fps: false, idioma: 'auto', fov: 68, limite: 0, invierte: false, vibra: true, teclas: {} }; try { Object.assign(A, JSON.parse(K.Plat.lee('cesped_ajustes'))); } catch (e) { /* sin guardado: los de fábrica */ } K.Idioma.pon(A.idioma);
   const guarda = () => K.Plat.escribe('cesped_ajustes', JSON.stringify(A)), texto = (e, t) => { if (e.textContent !== t) e.textContent = t; }, crea = (tag, clase, t) => { const e = document.createElement(tag); if (clase) e.className = clase; if (t !== undefined) e.textContent = t; return e; };
-  const TECLA = (a) => ({ teclado: { usar: 'E', mejoras: 'Tab' }, mando: { usar: 'X', mejoras: 'Y' }, tactil: { usar: tr('Usar'), mejoras: '' } }[I.modo][a]);
+  const TECLA = (a) => (I.modo === 'mando' ? K.Mando.boton(a) : I.modo === 'tactil' ? { usar: tr('Usar'), mejoras: '' }[a] : tr(I.rotulo(I.teclas[a])));
   UI.ajustes = A;
   /* siluetas de las herramientas para las casillas de abajo */
   const DIBUJO = {
@@ -19,11 +19,14 @@
   /** Pone en el idioma elegido lo que está escrito en index.html: cada texto va en un elemento con data-t. */
   UI.traduce = function () {
     document.title = K.TITULO; $('titulo').textContent = K.TITULO; for (const e of document.querySelectorAll('[data-t]')) e.textContent = tr(e.dataset.t); for (const e of document.querySelectorAll('[data-ta]')) e.setAttribute('aria-label', tr(e.dataset.ta)); for (const d of $('cinto').children) { const h = K.Herramientas.de(d.dataset.id); d.title = tr(h.nombre); d.setAttribute('aria-label', d.title); }
-    $('jugar').textContent = tr($('jugar').disabled ? 'Cargando…' : UI.sigue ? 'Continuar' : 'Jugar'); $('consejo').textContent = tr(V.consejo() || ''); if (UI.panel) pintaPanel();
+    $('jugar').textContent = tr($('jugar').disabled ? 'Cargando…' : UI.sigue ? 'Continuar' : 'Jugar'); $('consejo').textContent = tr(V.consejo() || ''); if (!$('teclas').hidden) pintaTeclas(); if (UI.panel) pintaPanel();
   };
   UI.monta = function (cambia) {
     for (const k of ['calidad', 'volumen', 'musica', 'sens']) $(k).value = A[k]; K.Sonido.volumen = A.volumen; K.Sonido.musica = A.musica; I.sens = A.sens;
     $('calidad').addEventListener('change', (e) => { A.calidad = e.target.value; V.elige(A.calidad); cambia(); guarda(); }); $('volumen').addEventListener('input', (e) => { A.volumen = +e.target.value; K.Sonido.pon(A.volumen); guarda(); }); $('musica').addEventListener('input', (e) => { A.musica = +e.target.value; K.Sonido.ponMusica(A.musica); guarda(); }); $('sens').addEventListener('input', (e) => { A.sens = I.sens = +e.target.value; guarda(); });
+    for (const k of ['fov', 'limite']) $(k).value = A[k]; for (const k of ['invierte', 'vibra']) $(k).checked = A[k]; V.tope = A.limite; I.invierte = A.invierte; K.Mando.vibracion = A.vibra; Object.assign(I.teclas, A.teclas);
+    $('fov').addEventListener('input', (e) => { A.fov = +e.target.value; cambia(); guarda(); }); $('limite').addEventListener('change', (e) => { A.limite = V.tope = +e.target.value; V.olvida(); guarda(); }); $('invierte').addEventListener('change', (e) => { A.invierte = I.invierte = e.target.checked; guarda(); }); $('vibra').addEventListener('change', (e) => { A.vibra = K.Mando.vibracion = e.target.checked; K.Mando.vibra(0.6, 160); guarda(); });
+    const P = K.Plat; $('pantalla').parentNode.hidden = !P.pantalla; $('pantalla').addEventListener('change', (e) => P.pantalla(e.target.checked)); P.alPantalla((si) => { $('pantalla').checked = si; }); $('abreteclas').addEventListener('click', () => { pintaTeclas(); const o = $('teclas'); o.hidden = !o.hidden; $('abreteclas').setAttribute('aria-expanded', String(!o.hidden)); });
     $('jugar').addEventListener('click', () => UI.juega()); $('cerrar').addEventListener('click', () => UI.mejoras(false)); $('panel').addEventListener('pointerdown', (e) => { if (e.target === $('panel')) UI.mejoras(false); }); $('abrir').addEventListener('pointerdown', (e) => { e.preventDefault(); UI.mejoras(true); });
     $('verfps').checked = A.fps; $('datos').hidden = !A.fps; $('verfps').addEventListener('change', (e) => { A.fps = e.target.checked; $('datos').hidden = !A.fps; guarda(); });
     $('ajustes').addEventListener('click', () => { const o = $('opciones'); o.hidden = !o.hidden; $('ajustes').setAttribute('aria-expanded', String(!o.hidden)); });
@@ -41,8 +44,22 @@
   UI.pausa = () => { if (!K.jugando) return; UI.panel = false; $('panel').hidden = true; K.jugando = false; I.limpia(); K.Tactil.suelta(); I.captura(false); $('menu').hidden = false; $('hud').hidden = $('tactil').hidden = $('letreros').hidden = true; $('jugar').textContent = tr('Continuar'); $('nueva').hidden = false; K.Guardado.guarda(); K.Plat.evento('pausa'); };
   UI.di = (t, s = 3.2) => { $('aviso').textContent = t; $('aviso').classList.add('ver'); aviso = s; };
 
+  /** Cierra lo que haya desplegado en el menú. false si no había nada. */
+  UI.vuelve = () => { for (const [c, b] of [['teclas', 'abreteclas'], ['opciones', 'ajustes'], ['logros', 'verlogros']]) if (!$(c).hidden) { $(c).hidden = true; $(b).setAttribute('aria-expanded', 'false'); $(b).focus(); return true; } return false; };
+
+  /* ------------------------------------------------------------------ teclas */
+  const ACCIONES = { adelante: 'Adelante', atras: 'Atrás', izquierda: 'Izquierda', derecha: 'Derecha', correr: 'Correr', saltar: 'Saltar', cortar: 'Arrancar', usar: 'Usar', mejoras: 'Mejoras', mas: 'Herramienta siguiente', menos: 'Herramienta anterior' };
+  let escucha = null;
+  function pintaTeclas() {
+    const o = $('teclas'), guardaT = () => { A.teclas = Object.assign({}, I.teclas); guarda(); }; escucha = null; o.replaceChildren(); for (const a in ACCIONES) { const f = crea('label'), b = crea('button', '', tr(I.rotulo(I.teclas[a]))); b.type = 'button'; b.dataset.a = a; b.addEventListener('click', () => { pintaTeclas(); const q = o.querySelector(`[data-a=${a}]`); q.textContent = '…'; q.focus(); escucha = a; }); f.append(crea('span', '', tr(ACCIONES[a])), b); o.append(f); }
+    const r = crea('button', 'fabrica', tr('Restablecer')); r.type = 'button'; r.addEventListener('click', () => { Object.assign(I.teclas, I.DE_FABRICA); guardaT(); pintaTeclas(); }); o.append(r); UI.eligeTecla = (c) => { const a = escucha; if (c !== 'Escape' && I.asigna(a, c)) guardaT(); pintaTeclas(); o.querySelector(`[data-a=${a}]`).focus(); };
+  }
+  addEventListener('keydown', (e) => { if (!escucha) return; e.preventDefault(); e.stopImmediatePropagation(); UI.eligeTecla(e.code); }, true);
+
   /* ----------------------------------------------------------- panel de mejoras */
-  UI.mejoras = function (si) { if (!K.jugando || UI.panel === si) return; UI.panel = si; I.limpia(); K.Tactil.suelta(); K.Tactil.suelta(); $('panel').hidden = !si; $('tactil').hidden = si || I.modo !== 'tactil'; if (si) { I.captura(false); pintaPanel(); } else I.captura(true); };
+  /** Pasa a la pestaña siguiente o a la anterior. */
+  UI.ficha = (d) => { const l = [...$('fichas').children].filter((b) => !b.hidden).map((b) => b.dataset.g); ficha = l[(l.indexOf(ficha) + d + l.length) % l.length]; pintaPanel(); $('filas').scrollTop = 0; const b = $('filas').querySelector('button'); if (b) b.focus(); };
+  UI.mejoras = function (si) { if (!K.jugando || UI.panel === si) return; UI.panel = si; I.limpia(); K.Tactil.suelta(); $('panel').hidden = !si; $('tactil').hidden = si || I.modo !== 'tactil'; if (si) { I.captura(false); pintaPanel(); } else I.captura(true); };
   function pintaPanel() {
     for (const b of $('fichas').children) { b.hidden = b.dataset.g !== 'campos' && !E.lista.some((m) => m.grupo === b.dataset.g && E.visible(m)); b.classList.toggle('esta', b.dataset.g === ficha); b.classList.toggle('hay', E.lista.some((m) => m.grupo === b.dataset.g && E.visible(m) && E.precio(m.id) <= E.monedas)); } const c = $('filas'); c.replaceChildren(); texto($('saldo'), num(E.monedas));
     if (ficha === 'campos') { c.append(mapa()); for (const q of M.campos) { const f = crea('div', 'fila campo' + (q.hecho ? ' lleno' : '')), t = crea('div'), b = crea('div', 'barra'), i = crea('i'); i.style.width = q.vendidas / q.total * 100 + '%'; b.append(i); t.append(crea('strong', '', tr(q.nombre)), crea('small', '', M.puertas.some((p) => p.llave === q.i) ? tr('{0} y una llave', E.PREMIOS[q.premio[0]](q.premio[1])) : E.PREMIOS[q.premio[0]](q.premio[1])), b); f.append(t, crea('span', 'nivel', `${U.puntos(q.vendidas)} / ${U.puntos(q.total)}`)); c.append(f); } return; }

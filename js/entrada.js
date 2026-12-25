@@ -2,14 +2,22 @@
      I.mz  avanzar (1) o retroceder (-1)     I.mx  a la derecha (1) o a la izquierda (-1)
      I.usa  ¿se mantiene pulsado el botón?   I.clic  ¿se acaba de pulsar? (lo apaga quien lo use)
      I.corre  correr                         I.gx, I.gy  giro de la vista en este fotograma, en radianes
-     I.pulsa(a)  ¿se acaba de pulsar esa acción?   Acciones: usar saltar mejoras pausa mas menos util1 … util6 */
+     I.pulsa(a)  ¿se acaba de pulsar esa acción?   Acciones: usar saltar mejoras pausa mas menos util1 … util6
+   El mando lo lee mando.js; aquí solo se suma. */
 'use strict';
 (function () {
   const U = K.U, I = K.Entrada = { mx: 0, mz: 0, gx: 0, gy: 0, usa: false, clic: false, corre: false, modo: 'teclado', sens: 1 };
-  const TECLAS = { KeyE: 'usar', Space: 'saltar', Tab: 'mejoras', KeyQ: 'mejoras', Escape: 'pausa', KeyP: 'pausa', KeyX: 'mas', KeyZ: 'menos' }, MANDO = { 0: 'saltar', 2: 'usar', 3: 'mejoras', 9: 'pausa', 5: 'mas', 4: 'menos' };
+  const TECLAS = { KeyQ: 'mejoras', Escape: 'pausa', KeyP: 'pausa', ArrowUp: 'adelante', ArrowDown: 'atras', ArrowLeft: 'izquierda', ArrowRight: 'derecha', ShiftRight: 'correr' };
   for (let i = 1; i <= 6; i++) TECLAS['Digit' + i] = TECLAS['Numpad' + i] = 'util' + i;
-  const teclas = new Set(); let nuevas = {}, padAntes = [], antesUsa = false, rx = 0, ry = 0, tx = 0, tz = 0, boton = false, lienzo;
-  const da = (a) => { nuevas[a] = true; }, eje = (v) => (Math.abs(v) < 0.16 ? 0 : v), T = (...c) => c.some((q) => teclas.has(q));
+  /* las que se pueden cambiar en Ajustes; mandan sobre las fijas de arriba */
+  I.DE_FABRICA = { adelante: 'KeyW', atras: 'KeyS', izquierda: 'KeyA', derecha: 'KeyD', correr: 'ShiftLeft', saltar: 'Space', cortar: 'KeyF', usar: 'KeyE', mejoras: 'Tab', mas: 'KeyX', menos: 'KeyZ' };
+  I.teclas = Object.assign({}, I.DE_FABRICA); const accion = (c) => { for (const a in I.teclas) if (I.teclas[a] === c) return a; return TECLAS[c]; };
+  const ROTULO = { Space: 'Espacio', Tab: 'Tab', ShiftLeft: 'Mayús', ShiftRight: 'Mayús der.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl der.', AltLeft: 'Alt', Enter: 'Intro', Backspace: 'Retroceso', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→' };
+  I.rotulo = (c) => ROTULO[c] || c.replace(/^(Key|Digit)/, '').replace('Numpad', 'Num ');
+  /** Pone una tecla a una acción; si ya la usaba otra, se intercambian. false si es de las fijas. */
+  I.asigna = (a, c) => { if (/^(Escape|Digit|Numpad\d|F\d+$|Meta)/.test(c)) return false; for (const b in I.teclas) if (b !== a && I.teclas[b] === c) I.teclas[b] = I.teclas[a]; I.teclas[a] = c; return true; };
+  const teclas = new Set(); let nuevas = {}, antesUsa = false, rx = 0, ry = 0, tx = 0, tz = 0, boton = false, lienzo;
+  const da = (a) => { nuevas[a] = true; }, T = (a) => { for (const c of teclas) if (accion(c) === a) return 1; return 0; };
   I.pulsa = (a) => { const v = nuevas[a]; nuevas[a] = false; return !!v; };
   I.pide = da;
   I.limpia = () => { nuevas = {}; teclas.clear(); tx = tz = rx = ry = 0; boton = I.usa = I.clic = false; };
@@ -18,18 +26,17 @@
 
   I.monta = function (cv) {
     lienzo = cv; const juega = () => K.jugando && !K.UI.panel; let arrastra = false;
-    addEventListener('keydown', (e) => { if (!K.jugando) return; if (K.UI.panel) { if (['Tab', 'KeyQ', 'Escape', 'KeyE'].includes(e.code)) { e.preventDefault(); if (!e.repeat) K.UI.mejoras(false); } return; } if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) return; I.modo = 'teclado'; teclas.add(e.code); if (TECLAS[e.code]) da(TECLAS[e.code]); });
+    addEventListener('keydown', (e) => { if (!K.jugando) return; if (K.UI.panel) { if (['mejoras', 'pausa', 'usar'].includes(accion(e.code))) { e.preventDefault(); if (!e.repeat) K.UI.mejoras(false); } return; } if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); if (e.repeat) return; I.modo = 'teclado'; teclas.add(e.code); const a = accion(e.code); if (a) da(a); });
     addEventListener('keyup', (e) => teclas.delete(e.code)); addEventListener('blur', I.limpia); addEventListener('contextmenu', (e) => e.preventDefault());
     cv.addEventListener('mousedown', () => { if (I.modo === 'tactil' || !juega()) return; arrastra = boton = I.clic = true; I.captura(true); }); addEventListener('mouseup', () => { arrastra = boton = false; });
     addEventListener('mousemove', (e) => { if (!juega() || I.modo === 'tactil' || !(arrastra || document.pointerLockElement === cv)) return; rx -= U.lim(e.movementX, -200, 200) * 0.0028 * I.sens; ry -= U.lim(e.movementY, -200, 200) * 0.0024 * I.sens; });
     addEventListener('wheel', (e) => { if (juega()) da(e.deltaY < 0 ? 'mas' : 'menos'); }, { passive: true });
-    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && juega() && I.modo === 'teclado') da('pausa'); });
+    document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && !juega()) document.exitPointerLock(); // se concedió tarde, ya en un menú
+      if (!document.pointerLockElement && juega() && I.modo === 'teclado') da('pausa'); });
     K.Tactil.monta(cv, juega, { da, anda: (x, z) => { tx = x; tz = z; }, gira: (dx, dy) => { rx -= dx * I.sens; ry -= dy * I.sens; }, corta: (si) => { boton = si; if (si) I.clic = true; }, golpe: () => { I.clic = true; } });
   };
   I.lee = function (dt) {
-    let x = T('KeyD', 'ArrowRight') - T('KeyA', 'ArrowLeft'), z = T('KeyW', 'ArrowUp') - T('KeyS', 'ArrowDown'), gx = rx, gy = ry; rx = ry = 0;
-    let p = null, gat = 0, corre = T('ShiftLeft', 'ShiftRight'); try { p = [...navigator.getGamepads()].find((q) => q && q.connected); } catch (e) { /* sin mandos */ }
-    if (p) { const a = p.axes.map(eje), g = (i) => (p.buttons[i] ? p.buttons[i].value : 0); x += a[0] || 0; z -= a[1] || 0; gat = g(7); corre = g(6) > 0.3 || (p.buttons[10] && p.buttons[10].pressed); gx -= (a[2] || 0) * 2.6 * dt * I.sens; gy -= (a[3] || 0) * 1.8 * dt * I.sens; p.buttons.forEach((b, i) => { if (b.pressed && !padAntes[i] && MANDO[i]) da(MANDO[i]); padAntes[i] = b.pressed; }); if (a.some(Boolean) || p.buttons.some((b) => b.pressed)) I.modo = 'mando'; }
-    I.mx = U.lim(x + tx, -1, 1); I.mz = U.lim(z + tz, -1, 1); I.gx = gx; I.gy = gy; I.usa = boton || T('KeyF') || gat > 0.3 || I.clic; if (I.usa && !antesUsa) I.clic = true; if (!I.usa) I.clic = false; antesUsa = I.usa; I.corre = !!corre || Math.hypot(tx, tz) > 0.97;
+    const D = K.Mando; let x = T('derecha') - T('izquierda') + D.ejes[0], z = T('adelante') - T('atras') - D.ejes[1]; const gx = rx - D.ejes[2] * 3 * dt * I.sens, gy = ry - D.ejes[3] * 2 * dt * I.sens, corre = T('correr') || D.corre; rx = ry = 0; for (const a in D.nuevos) da(a);
+    I.mx = U.lim(x + tx, -1, 1); I.mz = U.lim(z + tz, -1, 1); I.gx = gx; I.gy = I.invierte ? -gy : gy; I.usa = !!(boton || T('cortar') || D.gatillo > 0.3 || I.clic); if (I.usa && !antesUsa) I.clic = true; if (!I.usa) I.clic = false; antesUsa = I.usa; I.corre = !!corre || Math.hypot(tx, tz) > 0.97;
   };
 })();
