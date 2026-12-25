@@ -1,0 +1,82 @@
+/* Pantalla de teléfono y tableta. Todo respeta la muesca y las esquinas redondas (env(safe-area-inset-*)). */
+:root { --izq: max(16px, env(safe-area-inset-left)); --der: max(16px, env(safe-area-inset-right)); --sup: max(12px, env(safe-area-inset-top)); --inf: max(14px, env(safe-area-inset-bottom)); }
+html, body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+
+#tactil button { position: fixed; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(246 245 232 / .86); box-shadow: var(--sombra); touch-action: none; }
+#tactil button svg { fill: var(--tinta); pointer-events: none; }
+#tactil button:active { scale: .94; }
+#tactil [data-a=cortar] { right: calc(var(--der) + 6px); bottom: calc(var(--inf) + 8px); width: 104px; height: 104px; background: rgb(92 154 36 / .9); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55), var(--sombra); }
+#tactil [data-a=cortar] svg { width: 56px; height: 56px; fill: #fff; }
+#tactil [data-a=cortar].dentro { scale: .92; background: var(--verde2); }
+#tactil [data-a=saltar] { right: calc(var(--der) + 4px); bottom: calc(var(--inf) + 124px); width: 56px; height: 56px; }
+#tactil [data-a=saltar] svg { width: 28px; height: 28px; }
+#tactil [data-a=usar] { right: calc(var(--der) + 72px); bottom: calc(var(--inf) + 124px); width: auto; min-width: 104px; height: 56px; padding: 0 22px; border-radius: 28px; background: var(--oro); color: var(--tinta); font: 900 19px Texto, sans-serif; animation: sale .18s ease-out; }
+#tactil [data-a=usar].pobre { background: var(--noche); color: #ffb29c; }
+#tactil [data-a=pausa] { right: var(--der); top: var(--sup); width: 46px; height: 46px; border-radius: 8px; background: var(--noche); }
+#tactil [data-a=pausa] svg { width: 22px; height: 22px; fill: var(--crema); }
+@keyframes sale { from { scale: .7; opacity: 0; } }
+
+#palanca { position: fixed; left: calc(var(--izq) + 14px); bottom: calc(var(--inf) + 10px); width: 112px; height: 112px; border-radius: 50%; background: rgb(47 58 48 / .2); border: 3px solid rgb(246 245 232 / .55); pointer-events: none; opacity: .75; }
+#palanca i { position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px; border-radius: 50%; background: rgb(246 245 232 / .9); }
+#palanca.viva { opacity: 1; }
+#palanca.corre { border-color: var(--moneda); }
+
+body.tactil #usar, body.tactil #cinto kbd, body.tactil #abrir kbd { display: none; }
+body.tactil #cuenta { top: var(--sup); width: min(230px, 32vw); }
+body.tactil #campo { padding: 5px 14px 7px; border-radius: 6px 6px 16px 16px; }
+body.tactil #campo header { font-size: 15px; }
+body.tactil #campo .barra { height: 5px; margin: 3px 0 2px; }
+body.tactil #arriba { left: var(--izq); top: var(--sup); gap: 7px; }
+body.tactil #banco svg { width: 34px; height: 34px; }
+body.tactil #banco b { font-size: 26px; }
+body.tactil #abrir { min-height: 44px; padding: 5px 16px; }
+body.tactil #datos { right: calc(var(--der) + 56px); bottom: auto; top: calc(var(--sup) + 12px); }
+body.tactil #abajo { bottom: var(--inf); gap: 10px; align-items: center; }
+body.tactil #bolsa { width: 72px; height: 72px; border-width: 3px; }
+body.tactil #cinto button { width: 44px; height: 44px; }
+body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
+
+/* el panel ocupa la pantalla y deja sitio a la muesca */
+@media (pointer: coarse) {
+  #panel { padding: max(8px, env(safe-area-inset-top)) var(--der) max(8px, env(safe-area-inset-bottom)) var(--izq); }
+  #filas { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .fila button { min-height: 48px; }
+  #menu { justify-content: stretch; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  #menu, #paneles { touch-action: pan-y; overscroll-behavior: contain; }
+  #opciones { width: min(420px, 90vw); }
+  #opciones label { min-height: 46px; }
+  /* lo que en un teléfono no pinta nada */
+  #opciones label:has(#pantalla), #abreteclas { display: none !important; }
+}
+@media (pointer: coarse) and (max-height: 480px) {
+  #caja header { padding: 8px 12px 7px 14px; }
+  #fichas button { min-height: 40px; padding: 4px 12px; font-size: 16px; }
+  .fila { padding: 7px 0; }
+  .fila strong { font-size: 17px; }
+  .fila small { font-size: 14px; }
+  #botones { flex-wrap: nowrap; }
+  #botones button { min-width: 0; padding: 6px 20px; font-size: 16px; }
+  #botones #jugar { min-width: 190px; }
+}
+/* de pie: los pulgares quedan abajo y la mochila sube por encima de ellos */
+@media (orientation: portrait) {
+  body.tactil #cuenta { top: calc(var(--sup) + 98px); left: 50%; right: auto; transform: translateX(-50%); width: min(230px, 60vw); }
+  body.tactil #abajo { bottom: calc(var(--inf) + 200px); flex-direction: column; }
+  body.tactil #aviso { top: 27%; }
+  #palanca { bottom: calc(var(--inf) + 24px); }
+}
+
+/* la tarjeta de fin de estación, entera en un teléfono tumbado */
+@media (max-height: 480px) {
+  #final { padding: 8px; }
+  #final > div { width: min(640px, 100%); padding: 14px 22px 16px; }
+  #final .rueda b { width: 44px; height: 44px; }
+  #final .rueda svg { width: 28px; height: 28px; }
+  #final h2 { margin: 6px 0; font-size: 28px; }
+  #final dl { gap: 4px 10px; }
+  #final dt { font-size: 13px; }
+  #final dd { font-size: 18px; }
+  #final .gracias { margin-top: 8px; font-size: 16px; }
+  #final .premio { margin: 8px 0; font-size: 18px; }
+  #final button { min-height: 48px; }
+}

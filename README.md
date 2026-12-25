@@ -13,7 +13,7 @@ Abre `index.html` con doble clic. Si prefieres un servidor: `python -m http.serv
 | --- | --- | --- | --- |
 | Andar, correr | W A S D, Mayús | Palanca izquierda, LT o L3 | Palanca (a fondo corre) |
 | Mirar | Ratón | Palanca derecha | Arrastrar a la derecha |
-| Arrancar, usar la herramienta | Clic o F | RT | Arrancar |
+| Arrancar, usar la herramienta | Clic o F | RT | Botón grande (al arrastrarlo también apunta) o toque corto |
 | Menús | Ratón | Cruceta o palanca, A y B; LB / RB cambian de pestaña | Tocar |
 | Vender, abrir, comprar, reparar | E | X | Usar |
 | Saltar | Espacio | A | Saltar |
@@ -72,9 +72,14 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
 Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Más allá de `lejos` se
 juntan en cuadros de 48 m. Un trozo solo se rehace cuando algo cambia en él, con un tope de tiempo por fotograma, y los vuelos los calcula la tarjeta gráfica.
 
+## En el teléfono
+
+`js/tactil.js` y `css/tactil.css` llevan los controles y la pantalla pequeña; `movil/` es la aplicación de Android y iPhone (ver `movil/LEEME.md`).
+Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa niveles propios.
+
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.
 
