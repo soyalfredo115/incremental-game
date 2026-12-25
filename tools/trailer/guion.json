@@ -1,0 +1,87 @@
+{
+  "nombre": "Lawnderland",
+  "logo": "/mnt/project-files/steam/logo/logo-2lineas.png",
+  "musica": "/mnt/project-files/trailer/musica/trailer.wav",
+  "videos": {
+    "trailer-steam": {
+      "formato": "h",
+      "planos": [
+        { "toma": "manos", "desde": 0.6, "dura": 4 },
+        { "toma": "revela", "desde": 0.2, "dura": 4 },
+        { "toma": "punados", "desde": 1, "dura": 2 },
+        { "toma": "vender", "desde": 0.4, "dura": 2 },
+        { "toma": "guadana", "desde": 1, "dura": 2 },
+        { "toma": "rastrillo", "desde": 1, "dura": 2 },
+        { "toma": "puerta", "desde": 0.5, "dura": 2 },
+        { "toma": "tragahojas", "desde": 1, "dura": 2 },
+        { "toma": "petardos", "desde": 0.6, "dura": 4 },
+        { "toma": "cortacesped", "desde": 1.5, "dura": 4 },
+        { "toma": "robots", "desde": 0.5, "dura": 4 },
+        { "toma": "vacian", "desde": 0.4, "dura": 5 },
+        { "toma": "vuelo", "desde": 1, "dura": 3 },
+        { "toma": "brisa", "desde": 0, "dura": 8 }
+      ],
+      "rotulos": [
+        { "de": 4.5, "a": 7.7, "es": "Un millón de matas de césped.", "en": "A million tufts of grass." },
+        { "de": 8.2, "a": 10, "es": "Dos manos.", "en": "Two hands." },
+        { "de": 28.3, "a": 31.2, "es": "Y luego, los robots.", "en": "And then, the robots." },
+        { "de": 40, "a": 47.2, "logo": true },
+        { "de": 42, "a": 47.2, "es": "Próximamente", "en": "Coming soon", "pie": true }
+      ]
+    },
+    "corto-1-manos": {
+      "formato": "v",
+      "planos": [
+        { "toma": "manos", "desde": 0.6, "dura": 3 },
+        { "toma": "revela", "desde": 0.2, "dura": 4 },
+        { "toma": "punados", "desde": 1, "dura": 2 },
+        { "toma": "guadana", "desde": 1, "dura": 2 },
+        { "toma": "cortacesped", "desde": 1.5, "dura": 4 }
+      ],
+      "rotulos": [
+        { "de": 0, "a": 2.9, "es": "Hay que cortar todo el césped.", "en": "You have to cut all the grass." },
+        { "de": 3.3, "a": 6.8, "es": "{matas} matas.", "en": "{matas} tufts." },
+        { "de": 11.6, "a": 15, "logo": true }
+      ]
+    },
+    "corto-2-robots": {
+      "formato": "v",
+      "planos": [
+        { "toma": "robots", "desde": 0.5, "dura": 4 },
+        { "toma": "vacian", "desde": 0.2, "dura": 7 }
+      ],
+      "rotulos": [
+        { "de": 0, "a": 3.8, "es": "Dejé de cortar césped.\nEllos no.", "en": "I stopped mowing.\nThey didn't." },
+        { "de": 8, "a": 11, "logo": true }
+      ]
+    },
+    "corto-3-solo-sonido": {
+      "formato": "v", "sinmusica": true,
+      "planos": [{ "toma": "pasada", "desde": 1, "dura": 10 }],
+      "rotulos": []
+    },
+    "corto-4-mejoras": {
+      "formato": "v",
+      "planos": [
+        { "toma": "punados", "desde": 1, "dura": 2 },
+        { "toma": "guadana", "desde": 1, "dura": 2 },
+        { "toma": "rastrillo", "desde": 1, "dura": 2 },
+        { "toma": "tragahojas", "desde": 1, "dura": 2 },
+        { "toma": "petardos", "desde": 0.6, "dura": 3 },
+        { "toma": "cortacesped", "desde": 1.5, "dura": 3 }
+      ],
+      "rotulos": [
+        { "de": 0, "a": 3.8, "es": "Cada mejora\nes menos razonable.", "en": "Every upgrade\nis less reasonable." },
+        { "de": 11.2, "a": 14, "logo": true }
+      ]
+    },
+    "corto-5-petardos": {
+      "formato": "v",
+      "planos": [{ "toma": "petardos", "desde": 0.3, "dura": 5.5 }],
+      "rotulos": [
+        { "de": 0, "a": 2.6, "es": "Jardinería.", "en": "Gardening." },
+        { "de": 3.6, "a": 5.5, "logo": true }
+      ]
+    }
+  }
+}
