@@ -65,6 +65,6 @@
   S.dibuja = function () {
     const a = S.iK.array; let cambia = false; S.dientes.forEach((d, i) => { const k = d.crece + (d.mecha > 0 ? 0.12 : 0); if (a[i] !== k) { a[i] = k; cambia = true; } }); if (cambia) S.iK.needsUpdate = true;
     const u = U.comun.uTopo.value, t = U.comun.uT.value; if (!T.vivo) { topo.visible = tierra.visible = false; u.z = 0; return; } const co = T.cogido > 0 ? 1 - T.cogido / 1.5 : 0; topo.visible = T.asoma > 0.02 || co > 0; tierra.visible = true; tierra.position.set(T.x, T.y, T.z); tierra.scale.setScalar(0.5 + 0.6 * Math.max(T.asoma, co ? 1 : 0)); topo.position.set(T.x, T.y - 0.62 + 0.66 * T.asoma, T.z); topo.rotation.set(0, T.gira, 0); topo.scale.setScalar(1);
-    if (co) { topo.position.y = T.y + 0.05 + Math.sin(Math.min(1, co * 1.15) * 3.1416) * 2.1 - U.suave(0.86, 1, co) * 0.9; topo.rotation.set(co * 12.6, T.gira, 0); tierra.scale.setScalar(1.1 * (1 - U.suave(0.8, 1, co))); } else if (T.asoma > 0.5) topo.rotation.z = Math.sin(t * 13) * 0.06; u.set(T.x, T.z, co ? 0 : 1 - T.asoma * 0.7);
+    if (co) { topo.position.y = T.y + 0.05 + Math.sin(Math.min(1, co * 1.15) * 3.1416) * 1.25 - U.suave(0.86, 1, co) * 0.9; topo.rotation.set(co * 12.6, T.gira, 0); tierra.scale.setScalar(1.1 * (1 - U.suave(0.8, 1, co))); } else if (T.asoma > 0.5) topo.rotation.z = Math.sin(t * 13) * 0.06; u.set(T.x, T.z, co ? 0 : 1 - T.asoma * 0.7);
   };
 })();

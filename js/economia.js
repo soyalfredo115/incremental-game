@@ -80,7 +80,7 @@
   E.llaves = () => M.campos.filter((q) => q.llave === 2 && M.puertas.some((p) => p.llave === q.i && !p.abierta)).length;
   /** Con todo vacío: vuelve a crecer y cada mata vale el doble. Lo comprado se queda. */
   E.acabado = () => M.campos.every((q) => q.hecho);
-  E.nuevaTemporada = () => { if (!E.acabado()) return false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.pide(); return true; };
+  E.nuevaTemporada = () => { if (!E.acabado()) return false; E.cuenta.antes = [E.cuenta.cortadas, E.cuenta.segundos]; for (const c of K.Cosas.COFRES) c.abierto = false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.pide(); return true; };
   /** Con cada estación la hierba agarra más. */
   E.pide = () => { for (const q of M.campos) { q.dura0 = q.dura0 || q.dura; q.dura = Math.min(250, Math.ceil(q.dura0 * (1 + 0.6 * E.vuelta()))); } };
   E.anda = (dt) => { E.cuenta.segundos += dt; if (E.fuente > 0) E.fuente = Math.max(0, E.fuente - dt); };
