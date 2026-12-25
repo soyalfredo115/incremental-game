@@ -28,7 +28,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const PREFS = path.join(app.getPath('userData'), 'ventana.json');
 const leePrefs = () => { try { return JSON.parse(fs.readFileSync(PREFS, 'utf8')); } catch (e) { return { completa: true }; } };
 const guardaPrefs = (p) => { try { fs.mkdirSync(path.dirname(PREFS), { recursive: true }); fs.writeFileSync(PREFS, JSON.stringify(p)); } catch (e) { /* sin disco: se abrirá como la primera vez */ } };
-let win = null, despierta = 0, cerrando = false;
+let win = null, despierta = 0, cerrando = false, vuelve = false; // vuelve: lo han abierto otra vez mientras se cerraba
 
 function abre() {
   win = new BrowserWindow({
@@ -42,9 +42,10 @@ function abre() {
   // los enlaces, al navegador del sistema; el juego no sale de su página
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('cesped://juego/')) e.preventDefault(); });
-  win.webContents.on('render-process-gone', (e, d) => { if (d.reason !== 'clean-exit' && win) win.reload(); }); // si la tarjeta tira el juego, vuelve a la última partida guardada
-  // al cerrar, el sistema solo espera medio segundo a la página: en un equipo lento se perdería lo último. Primero guarda y luego se cierra
-  win.on('close', (e) => { e.preventDefault(); if (cerrando) return; cerrando = true; win.webContents.send('cierra'); setTimeout(cierra, 5000); });
+  win.webContents.on('render-process-gone', (e, d) => { if (cerrando) cierra(); else if (d.reason !== 'clean-exit' && win) win.reload(); }); // si la tarjeta tira el juego, vuelve a la última partida guardada
+  // al cerrar, el sistema solo espera medio segundo a la página: en un equipo lento se perdería lo último. La ventana se
+  // esconde ya, la página guarda sin prisa y luego se cierra. Los 30 segundos son por si se ha quedado colgada del todo
+  win.on('close', (e) => { e.preventDefault(); if (cerrando) return; cerrando = true; win.webContents.send('cierra'); win.hide(); setTimeout(cierra, 30000); });
   win.on('closed', () => { win = null; }); win.loadURL('cesped://juego/index.html');
 }
 
@@ -60,7 +61,7 @@ ipcMain.on('salir', () => { if (win) win.close(); });
 // jugando con mando nadie toca el ratón: que no se apague la pantalla
 ipcMain.on('evento', (e, que) => { if (que === 'juega' && !despierta) despierta = powerSaveBlocker.start('prevent-display-sleep') + 1; else if (que === 'pausa' && despierta) { powerSaveBlocker.stop(despierta - 1); despierta = 0; } });
 
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on('second-instance', () => { if (cerrando) { if (!vuelve) app.relaunch(); vuelve = true; return; } if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }]) : null);
   protocol.handle('cesped', (req) => { const f = path.resolve(JUEGO, decodeURIComponent(new URL(req.url).pathname).replace(/^\/+/, '') || 'index.html'); return f.startsWith(JUEGO + path.sep) ? net.fetch(pathToFileURL(f).toString()) : new Response('', { status: 403 }); });
