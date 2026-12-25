@@ -50,7 +50,7 @@
   P.setos = function (esc) {
     const l = []; for (const s of M.setos) { const h = s.x0 === s.x1, n = Math.round((h ? s.z1 - s.z0 : s.x1 - s.x0) / 2); for (let i = 0; i < n; i++) l.push(h ? [s.x0, s.z0 + 1 + i * 2, 1] : [s.x0 + 1 + i * 2, s.z0, 0]); }
     const pon = ([x, z, h], o, c, rnd) => { o.position.set(x, M.alto(x, z) - 0.08, z); o.rotation.set(0, (h ? Math.PI / 2 : 0) + (rnd() < 0.5 ? Math.PI : 0), 0); o.scale.set(1, U.mez(0.96, 1.05, rnd()), 1); const v = U.mez(0.88, 1.08, rnd()); c.setRGB(v, v, v); }, b = U.caja(2.1, 2.2, 0.82, 0.12, 2); b.translate(0, 1.1, 0);
-    K.Escenario.esparce(esc, U.veta(b), U.mate(0x37801c), l, pon, true, 0, 26); K.Escenario.esparce(esc, seto(), hoja, l, pon, false, 0, 26);
+    K.Escenario.esparce(esc, U.veta(b), U.mate(0x37801c), l, pon, true, 0, 26); K.Escenario.esparce(esc, seto(), hoja, l, pon, false, K.U.movil ? 45 : 0, 26);
   };
 
   P.monta = function (esc) {
@@ -70,6 +70,6 @@
     // flores en corros y hierba alta suelta
     const flor = (col) => { const t = [], ta = new THREE.CylinderGeometry(0.008, 0.01, 0.24, 4); ta.translate(0, 0.12, 0); t.push(U.tinte(ta, U.color(0.25, 0.52, 0.10))); for (let i = 0; i < 6; i++) { const g = new THREE.SphereGeometry(0.036, 5, 3); g.scale(1.25, 0.35, 0.72); g.translate(0.046, 0, 0); g.rotateZ(0.35); g.rotateY(i * 1.047); g.translate(0, 0.24, 0); t.push(U.tinte(g, col)); } const c = new THREE.SphereGeometry(0.022, 6, 4); c.translate(0, 0.252, 0); t.push(U.tinte(c, U.color(0.95, 0.68, 0.10))); return THREE.mergeGeometries(t); };
     const corros = [[], [], []]; for (let i = 0; i < 900; i++) { const r = M.regiones[rnd() * 6 | 0], x = U.mez(r.x0, r.x1, rnd()), z = U.mez(r.z0, r.z1, rnd()), t = rnd() * 3 | 0; if (rnd() > 0.24) continue; for (let j = 0; j < 9; j++) { const px = x + (rnd() + rnd() - 1) * 1.1, pz = z + (rnd() + rnd() - 1) * 1.1; if (!M.campoEn(px, pz, 0.8) && !E.cercaCamino(px, pz, 0.35) && !(Math.abs(px) < 9.5 && pz > -18 && pz < 5)) corros[t].push([px, pz]); } }
-    [U.color(0.98, 0.96, 0.90), U.color(0.96, 0.42, 0.26), U.color(0.88, 0.62, 0.92)].forEach((c, i) => pon(flor(c), lisa, corros[i], 0.75, 1.25, false, 55, 0.05));
+    [U.color(0.98, 0.96, 0.90), U.color(0.96, 0.42, 0.26), U.color(0.88, 0.62, 0.92)].forEach((c, i) => pon(flor(c), lisa, corros[i], 0.75, 1.25, false, K.U.movil ? 25 : 55, 0.05));
   };
 })();

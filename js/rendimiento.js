@@ -20,9 +20,9 @@
   };
   // en el teléfono los mismos nombres piden menos: pantalla pequeña, batería y calor
   if (V.movil) for (const [q, c] of Object.entries({
-    minima: { px: 1, mp: 0.45, medio: 5, lejos: 26, prado: 7, horizonte: 90, cosas: 0.45 },
-    baja: { px: 1.25, mp: 0.8, medio: 9, lejos: 38, prado: 11, horizonte: 130, arboles: 0, cosas: 0.55, radio: 16 },
-    media: { px: 1.6, mp: 1.3, cerca: 4, medio: 16, lejos: 55, sombra: 1024, prado: 16, horizonte: 190, arboles: 20, cosas: 0.8, radio: 20 },
+    minima: { px: 1, mp: 0.45, medio: 5, lejos: 20, prado: 7, horizonte: 90, cosas: 0.45 },
+    baja: { px: 1.25, mp: 0.8, medio: 9, lejos: 28, prado: 11, horizonte: 130, arboles: 0, cosas: 0.55, radio: 16 },
+    media: { px: 1.6, mp: 1.3, cerca: 4, medio: 16, lejos: 44, sombra: 1024, prado: 16, horizonte: 190, arboles: 20, cosas: 0.8, radio: 20 },
     alta: { px: 2, mp: 2, cerca: 7, medio: 26, lejos: 85, prado: 23, arboles: 45 },
   })) Object.assign(NIV[q], c);
   const cal = V.cal = {};
