@@ -11,21 +11,21 @@
         { "toma": "punados", "desde": 1, "dura": 2 },
         { "toma": "vender", "desde": 0.4, "dura": 2 },
         { "toma": "guadana", "desde": 1, "dura": 2 },
-        { "toma": "rastrillo", "desde": 1, "dura": 2 },
-        { "toma": "puerta", "desde": 0.5, "dura": 2 },
-        { "toma": "tragahojas", "desde": 1, "dura": 2 },
+        { "toma": "gigante", "desde": 1.6, "dura": 2 },
         { "toma": "petardos", "desde": 0.6, "dura": 2 },
         { "toma": "cortacesped", "desde": 1.5, "dura": 2 },
-        { "toma": "cadena", "desde": 0.2, "dura": 4 },
+        { "toma": "cadena", "desde": 0.2, "dura": 3 },
         { "toma": "robots", "desde": 1, "dura": 3 },
-        { "toma": "vacian", "desde": 2, "dura": 5 },
+        { "toma": "vacian", "desde": 2.6, "dura": 4 },
         { "toma": "estaciones", "desde": 0, "dura": 4 },
+        { "toma": "hielo", "desde": 0.6, "dura": 1.5 },
+        { "toma": "cueva", "desde": 0.6, "dura": 4.5 },
         { "toma": "brisa", "desde": 0, "dura": 8 }
       ],
       "rotulos": [
         { "de": 4.5, "a": 7.7, "es": "Un millón de matas de césped.", "en": "A million tufts of grass." },
         { "de": 8.2, "a": 10, "es": "Dos manos.", "en": "Two hands." },
-        { "de": 28.2, "a": 31, "es": "Un ejército de bichos a cuerda.", "en": "An army of wind-up bugs." },
+        { "de": 23.2, "a": 26, "es": "Un ejército de bichos a cuerda.", "en": "An army of wind-up bugs." },
         { "de": 40, "a": 47.2, "logo": true },
         { "de": 42, "a": 47.2, "es": "Próximamente", "en": "Coming soon", "pie": true }
       ]
@@ -101,6 +101,25 @@
       "rotulos": [
         { "de": 0, "a": 2.4, "es": "Un toque.", "en": "One touch." },
         { "de": 5.6, "a": 9, "logo": true }
+      ]
+    },
+    "corto-8-cueva": {
+      "formato": "v", "musicaDesde": 32,
+      "planos": [
+        { "toma": "cueva", "desde": 0, "dura": 5 },
+        { "toma": "luna", "desde": 1, "dura": 5 }
+      ],
+      "rotulos": [
+        { "de": 0, "a": 3, "es": "Aquí abajo\ntambién hay césped.", "en": "There's grass\ndown here too." },
+        { "de": 7, "a": 10, "logo": true }
+      ]
+    },
+    "corto-9-gigante": {
+      "formato": "v", "musicaDesde": 24,
+      "planos": [{ "toma": "gigante", "desde": 0.2, "dura": 4.8 }],
+      "rotulos": [
+        { "de": 0, "a": 2.2, "es": "Esta se resiste.", "en": "This one won't budge." },
+        { "de": 3.4, "a": 4.8, "logo": true }
       ]
     }
   }

@@ -46,7 +46,7 @@
   const grupo = () => R.lista.filter((r) => r.bien && r.tipo !== 'cargador' && r.region.id === 'huerto'), sigue = { x: 0, z: 0, ya: false };
   L.robots = { dura: 6, hud: false, robots: 1, prisa: 12, prepara() { abre(); blandas(); nivel({ segRapidez: 8, segMatas: 6, segFuerza: 5, recRapidez: 9, recBala: 1, carRapidez: 5, carBalas: 3 }); repara('huerto'); R.lista.forEach((r, i) => { if (r.bien) { r.x = 46 + (i % 3) * 1.6; r.z = 13 + (i % 3); } }); siega(1, (x) => x > 44.5); pon(80, 26, 0, 0); },
     // la cámara va con ellos, desde el lado ya segado
-    camara() { const g = grupo(), x = g.reduce((a, r) => a + r.x, 0) / g.length, z = g.reduce((a, r) => a + r.z, 0) / g.length, k = sigue.ya ? 0.03 : 1; sigue.x += (x - sigue.x) * k; sigue.z += (z - sigue.z) * k; sigue.ya = true; return { de: [sigue.x + 3.7, 1.35, sigue.z + 2.9], a: [sigue.x - 0.4, 0.55, sigue.z], fov: 58 }; } };
+    camara() { const g = grupo(), x = g.reduce((a, r) => a + r.x, 0) / g.length, z = g.reduce((a, r) => a + r.z, 0) / g.length, k = sigue.ya ? 0.03 : 1; sigue.x += (x - sigue.x) * k; sigue.z += (z - sigue.z) * k; sigue.ya = true; const d = innerWidth < innerHeight ? 1.12 : 1; return { de: [sigue.x + 3.7 * d, 1.35 * d, sigue.z + 2.9 * d], a: [sigue.x - 0.4, 0.55, sigue.z], fov: 58 }; } };
   // un campo entero vaciándose a cámara rápida
   L.vacian = { dura: 8, hud: false, robots: 30, prepara() { abre(); blandas(); nivel({ segRapidez: 15, segMatas: 20, segFuerza: 7, recRapidez: 15, recBala: 5, carRapidez: 15, carBalas: 5 }); repara('huerto'); siega(1); siega(2); R.lista.forEach((r, i) => { if (r.bien) { r.x = 68 + (i % 3) * 5; r.z = 12; } }); pon(80, 26, 0, 0); },
     camara(t) { return { de: [mez(79, 76, t / 8), mez(16, 31, suave(0, 8, t)), mez(31, 25, t / 8)], a: [76, 0, mez(1, 0, t / 8)], fov: 58 }; } };
@@ -61,7 +61,16 @@
     const p = K.Sorpresas.topo; if (!this.ya) { this.ya = true; for (let i = 0; i < 80 && !p.vivo; i++) K.Sorpresas.sueltaTopo(); p.x = 40.5; p.z = 16.4; p.y = M.alto(p.x, p.z); }
     const d = Math.hypot(p.x - J.x, p.z - J.z); if (p.vivo) mira(dt, Math.atan2(J.x - p.x, J.z - p.z), U.lim(-Math.atan2(1.1, d), -0.6, -0.1), 5); else { I.gx = I.gy = 0; } if (p.arriba && t > 2.3 && !this.pilla) { this.pilla = true; I.usa = I.clic = true; K.Sorpresas.toca(p.x, p.z, 0.5); } else I.usa = I.clic = false; I.mz = d > 2.6 && p.vivo && !this.pilla ? 0.3 : 0; } };
   // el mismo sitio en las cuatro estaciones, una por segundo
-  L.estaciones = { dura: 4.2, hud: false, prepara() { abre(); siega(1); siega(3, (x) => x < 70); pon(80, 26, 0, 0); }, anda(t) { const n = Math.min(3, Math.floor(t + 0.001)); if (n !== this.n) { this.n = n; E.temporada = 2 ** n; K.Estaciones.pon(true); } }, camara(t) { return { de: [52 - t * 0.3, 7.2, 20], a: [45.7, 0, 3], fov: 60 }; } };
+  L.estaciones = { dura: 4.2, hud: false, prepara() { abre(); siega(1); siega(3, (x) => x < 70); pon(80, 26, 0, 0); }, anda(t) { const n = Math.min(3, Math.floor(t + 0.001)); if (n !== this.n) { this.n = n; E.temporada = 2 ** n; K.Estaciones.pon(true); } }, camara(t) { return { de: [40 + t * 0.2, 7, 18.5], a: [47, 0, 3.5], fov: 60 }; } };
+
+  // una mata gigante, a tirones
+  L.gigante = { dura: 5, hud: true, prepara() { abre(); nivel({ rapidez: 6 }); E.monedas = 420; const g = this.g = K.Gigantes.lista[0]; g.vida = J.fuerza() * 6; this.n = 0; pon(g.x + 0.5, g.z + 2.9, 0.16, -0.05); }, anda(t, dt) { const g = this.g; I.usa = I.clic = t > 0.5 + this.n * 0.4 && !g.fuera; if (I.usa) { this.n++; K.Gigantes.toca(g.x, g.z, 0.5); } mira(dt, 0.16, this.g.fuera ? 0.42 : -0.05, 4); } };
+  // la cueva: se cruza la puerta y se encienden la hierba, las setas y los cristales
+  L.cueva = { dura: 6, hud: false, prepara() { abre(); pon(-74, 57, 0, 0); }, camara(t) { const k = suave(-0.6, 5.4, t); return { de: [mez(-74.5, -70, k * k), mez(1.7, 1.45, k), mez(47.5, 59.5, k)], a: [mez(-73, -52, k), mez(1.8, 1.7, k), mez(62, 71, k)], fov: 64 }; } };
+  L.luna = { dura: 6, hud: true, prepara() { abre(); blandas(); nivel({ corAncho: 8, corVel: 6, mochila: 16 }); E.monedas = 960000; util('cortacesped'); pon(-60, 100, 0, -0.3); }, anda(t, dt) { I.usa = true; I.mz = 0.85; mira(dt, Math.sin(t * 0.6) * 0.05, -0.27, 3); } };
+  // invierno: el hielo se rompe en cadena
+  L.hielo = { dura: 4, hud: false, prepara() { abre(); blandas(); E.temporada = 8; K.Estaciones.pon(true); pon(43, 21.5, 0.1, -0.25); K.Clima.suelta(3); const l = this.l = K.Clima.hielos.slice(), n = l.length; this.x = l.reduce((a, h) => a + h.x, 0) / n; this.z = l.reduce((a, h) => a + h.z, 0) / n; l.sort((a, b) => a.z - b.z); pon(80, 26, 0, 0); },
+    anda(t) { if (t > 0.9 && !this.ya) { this.ya = true; K.Clima.toca(this.l[0].x, this.l[0].z, 0.5); } }, camara(t) { return { de: [this.x + 3.4 - t * 0.3, 2.7, this.z + 6.2 - t * 0.25], a: [this.x, 0.5, this.z - 0.6], fov: 58 }; } };
 
   // paisaje: cuánto césped hay
   L.revela = { dura: 5, hud: false, prepara() { abre(); pon(108, -148, 0, 0); }, camara(t) { const k = suave(0.3, 4.9, t); return { de: [108 + 6 * k, mez(0.75, 24, k * k), -147 + 9 * k], a: [114, mez(0.95, -3, k), mez(-165, -205, k)], fov: 62 }; } };
