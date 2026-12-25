@@ -1,0 +1,25 @@
+/* Prueba el sonido: que cada muestra salga sana y afinada, que los compases cuadren y que en el navegador suene lo que toca.
+   No juzga si gusta: para oírlo, tools/sonido/exporta.js.   Uso: node tests/sonido.js   Necesita Playwright con Chromium. */
+'use strict';
+const path = require('path'), { chromium } = require('playwright'), PAGINA = 'file://' + path.join(__dirname, '..', 'index.html');
+global.K = {}; const B = require('../js/sonido_banco.js'); require('../js/sonido_musica.js'); const Z = global.K.Musica;
+let fallos = 0; const ok = (c, t) => { console.log((c ? '  ✓ ' : '  ✗ ') + t); if (!c) fallos++; };
+
+const malos = [], saltos = [], desafinan = []; let bytes = 0;
+for (const q of B.lista) {
+  const x = B.fabrica(q); for (const c of x.canales) { bytes += c.length * 4; let m = 0, paso = 0; for (let i = 0; i < c.length; i++) { if (!Number.isFinite(c[i])) { m = NaN; break; } m = Math.max(m, Math.abs(c[i])); if (i) paso = Math.max(paso, Math.abs(c[i] - c[i - 1])); } if (!(m > 0.2 && m <= 1)) malos.push(q.id); if (/^(cortacesped|aspiradora|siega|molino|r[SRC][a-z]+|viento|hojas|agua|cascada|chicharras)$/.test(q.id) && Math.abs(c[0] - c[c.length - 1]) > paso * 1.1) saltos.push(q.id); }
+  if (Z.fuerza[q.id] && q.v > 20) { const c = x.canales[0], f = 440 * Math.pow(2, (q.v - 69) / 12), fuerza = (g) => { let a = 0, b = 0; for (let i = x.sr * 0.15 | 0, n = i + x.sr * 0.8 | 0; i < n; i++) { const w = 0.5 - 0.5 * Math.cos(6.2832 * (i / x.sr - 0.15) / 0.8); a += c[i] * w * Math.cos(6.2832 * g * i / x.sr); b += c[i] * w * Math.sin(6.2832 * g * i / x.sr); } return a * a + b * b; }; let mejor = 0, md = 0; for (let d = -60; d <= 60; d += 5) { const v = fuerza(f * Math.pow(2, d / 1200)); if (v > md) { md = v; mejor = d; } } if (Math.abs(mejor) > 25) desafinan.push(`${q.id} ${q.v} ${mejor}`); }
+}
+ok(!malos.length, `los ${B.lista.length} sonidos salen sanos (${(bytes / 1048576).toFixed(0)} MB en memoria) ` + malos); ok(!saltos.length, 'los bucles cierran sin chasquido ' + saltos); ok(!desafinan.length, 'los instrumentos están afinados ' + desafinan);
+const cojos = []; for (const id in Z.canciones) { const c = Z.canciones[id]; for (const p of [c.a, c.b, c.a.fin]) if (p) { const l = p.m.split('|'); if (l.length !== 8 || p.ac.split(' ').length !== 8 || l.some((b) => Math.abs(Z.lee(b).reduce((s, q) => s + q[1], 0) - c.pulso) > 1e-6)) cojos.push(id); } for (let e = 0; e < 4; e++) if (!Z.arma(id, e, e).notas.every((n) => n.t >= 0 && n.d > 0 && n.v > 0 && (n.n === 0 || n.n === 1 || (n.n > 20 && n.n < 115)))) cojos.push(id + ' ' + e); } ok(!cojos.length, 'las canciones cuadran compás a compás ' + cojos);
+
+(async () => {
+  const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), err = [], p = await nav.newPage({ viewport: { width: 320, height: 180 } }); p.on('pageerror', (e) => err.push(e.message));
+  const estado = () => p.evaluate(() => K.Sonido.estado()), espera = (f, ms = 30000) => p.waitForFunction(f, null, { timeout: ms }).then(() => true, () => false);
+  await p.goto(PAGINA + '?calidad=minima'); await espera('window.K && K.listo', 60000); ok((await estado()).contexto === null, 'callado hasta el primer clic'); ok(await espera('K.Banco.listo()'), 'los sonidos se fabrican en segundo plano');
+  await p.click('#jugar'); ok(await espera('K.Sonido.estado().contexto === "running" && K.Sonido.estado().bucles.includes("viento")'), 'al jugar suena el campo'); ok(await espera('K.Sonido.estado().cancion === "jardin"', 90000), 'y la canción del Jardín');
+  await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); ok(await espera('K.Sonido.estado().contexto === "suspended"'), 'al salir de la aplicación calla');
+  await p.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); ok(await espera('K.Sonido.estado().contexto === "running"'), 'y al volver sigue');
+  await p.evaluate(() => { K.Eco.tiene.cortacesped = true; if (!K.jugando) K.UI.juega(); K.Jugador.empuna('cortacesped'); }); ok(await espera('K.Sonido.estado().bucles.includes("cortacesped")'), 'el cortacésped ronronea'); await p.evaluate(() => K.Jugador.empuna('mano')); ok(await espera('!K.Sonido.estado().bucles.includes("cortacesped")'), 'y se calla al soltarlo');
+  await p.evaluate(() => { const S = K.Sonido; for (const q of ['campo', 'puerta', 'embudo', 'util', 'llave', 'cofre', 'fuente', 'oro', 'repara', 'temporada', 'logro']) S.fiesta(q); S.fiesta(); S.mata(); S.mata(200); S.resiste(); for (const g of ['mano', 'guadana', 'rastrillo', 'petardos']) S.golpe(g); S.bum(); S.moneda(); S.moneda({ x: 9, z: 30 }); S.compra(); S.coge(); S.niega(); S.lleno(); S.estallido(3); for (const t of ['corre', 'pillado', 'escapa']) S.topo(t); S.hallazgo(); S.estacion(3); S.pon(0); S.ponMusica(0); S.ponAmbiente(0); }); await p.waitForTimeout(400); ok(!err.length, 'sin errores ' + err.slice(0, 3)); await nav.close(); console.log(fallos ? `\n${fallos} fallos` : '\nTodo bien'); process.exit(fallos ? 1 : 0);
+})();
