@@ -3,7 +3,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = []; let cielo, sol;
-  const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6]];
+  const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6], [-19.5, -57, -44, -57, 1.4], [-44, -57, -53, -62, 1.4]];
 
   function hazCielo(esc) {
     cielo = new THREE.Mesh(new THREE.SphereGeometry(680, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U.comun, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -27,11 +27,11 @@
 
   function hazSuelo(esc) {
     const g = new THREE.PlaneGeometry(530, 500, 265, 250); g.rotateX(-Math.PI / 2); g.translate(M.LIM.cx, 0, M.LIM.cz); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, M.alto(p.getX(i), p.getZ(i)) - (M.campoEn(p.getX(i), p.getZ(i)) ? 0.02 : 0)); g.computeVertexNormals();
-    const m = new THREE.MeshLambertMaterial(); u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) };
+    const m = new THREE.MeshLambertMaterial(); u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uMos = { value: K.Mosaicos.pinta() }; u.uHoja = { value: K.Mosaicos.datos.map((d) => new THREE.Vector4(d.x, d.y, d.nx, d.nz)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position.xz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec2 vP; uniform vec4 uCampo[${M.campos.length}], uCam[${CAMINOS.length}]; uniform float uAn[${CAMINOS.length}];
+        varying vec2 vP; uniform vec4 uCampo[${M.campos.length}], uHoja[${M.campos.length}], uCam[${CAMINOS.length}]; uniform sampler2D uMos; uniform float uAn[${CAMINOS.length}];
         float dado(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dado(i), dado(i + vec2(1.0, 0.0)), f.x), mix(dado(i + vec2(0.0, 1.0)), dado(i + vec2(1.0, 1.0)), f.x), f.y); }
         ${U.CESPED}
@@ -40,12 +40,21 @@
           float a = ruido(p * 0.45), b = ruido(p * vec2(1.7, 1.2) + a * 3.0), d = ruido(p * vec2(5.0, 3.4) + b * 2.0), f = ruido(p * 24.0); vec3 c = mix(osc, cla, smoothstep(0.15, 0.85, 0.35 * a + 0.4 * b + 0.25 * d)); c *= 0.90 + 0.2 * smoothstep(0.35, 0.65, d) * (0.6 + 0.4 * f);
           for (int k = 0; k < 2; k++) { float e = k == 0 ? 0.95 : 0.42; vec2 g = p / e + float(k) * 17.3, i = floor(g), q = fract(g) - 0.5; float z = dado(i + 3.1); if (z > cuantas) continue; q -= (vec2(dado(i + 7.7), dado(i + 1.9)) - 0.5) * 0.55; float r = (0.06 + 0.10 * dado(i + 5.5)), an = dado(i) * 6.28; vec2 w = vec2(cos(an) * q.x - sin(an) * q.y, sin(an) * q.x + cos(an) * q.y) * vec2(1.0, 1.45); float l = length(w) + (ruido(w * 22.0 + i) - 0.5) * 0.03, s = length(w + vec2(0.035, 0.03)); c *= 1.0 - 0.5 * smoothstep(r * 1.35, r * 0.8, s); c = mix(c, mix(vec3(0.40, 0.29, 0.18), vec3(0.72, 0.58, 0.40), smoothstep(-r, r, -w.y)), smoothstep(r, r * 0.82, l)); } return c;
         }
+        /* el mosaico que tapa la hierba: una baldosa por punto del dibujo, con su junta, su bisel y su desgaste */
+        vec3 baldosas(vec2 v, vec2 lado, vec4 h, vec3 suelo, vec2 p){
+          vec2 g = v * h.zw, i = floor(g), f = fract(g) - 0.5; float az = dado(i + h.xy), giro = (az - 0.5) * 0.14, px = max(fwidth(g.x), fwidth(g.y)); vec2 w = vec2(f.x - f.y * giro, f.y + f.x * giro); float b = max(abs(w.x), abs(w.y)), junta = 1.0 - smoothstep(0.41, 0.47, b);
+          vec3 c = textureLod(uMos, (h.xy + (px > 1.0 ? g : i + 0.5)) / ${'1024.0'}, 0.0).rgb; c *= 0.80 + 0.32 * az; c *= 1.0 + 0.22 * smoothstep(0.30, 0.42, max(-w.x, -w.y)) - 0.22 * smoothstep(0.30, 0.42, max(w.x, w.y)); c *= 0.9 + 0.2 * ruido(p * 31.0);
+          c = mix(vec3(0.105, 0.075, 0.05), c, mix(junta, 0.86, smoothstep(0.35, 1.1, px))); float polvo = smoothstep(0.62, 0.86, ruido(p * 0.8 + 7.0) * 0.65 + ruido(p * 4.3) * 0.35); c = mix(c, suelo, polvo * 0.75);
+          return mix(c, suelo, step(0.985, dado(i + 91.7 + h.xy)));
+        }
         vec3 terreno(vec2 p){
           float on = (ruido(p * 1.3) - 0.5) * 0.7 + (ruido(p * 5.0) - 0.5) * 0.3; vec3 c = cesped(p) * (0.78 + 0.3 * ruido(p * vec2(13.0, 8.0)));
           float d = 9.0; for (int i = 0; i < ${CAMINOS.length}; i++) { vec2 s = uCam[i].xy, v = uCam[i].zw - s, w = p - s; d = min(d, length(w - v * clamp(dot(w, v) / max(dot(v, v), 0.001), 0.0, 1.0)) - uAn[i]); }
           d = min(d, length((p - vec2(0.0, -2.0)) * vec2(0.8, 1.0)) - 7.0) + on; c = mix(c, tierra(p, vec3(0.30, 0.165, 0.085), vec3(0.50, 0.315, 0.18), 0.55), smoothstep(0.35, -0.35, d) * 0.96);
           float q = 9.0; for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = abs(p - uCampo[i].xy) - uCampo[i].zw + 0.5; q = min(q, length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.5); }
-          return mix(c, tierra(p + 40.0, vec3(0.165, 0.070, 0.032), vec3(0.330, 0.160, 0.078), 0.34), smoothstep(0.12, -0.28, q + on * 0.6));
+          c = mix(c, tierra(p + 40.0, vec3(0.165, 0.070, 0.032), vec3(0.330, 0.160, 0.078), 0.34), smoothstep(0.12, -0.28, q + on * 0.6));
+          for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = p - uCampo[i].xy, h = uCampo[i].zw - 0.45; if (abs(e.x) < h.x && abs(e.y) < h.y) return baldosas((e + h) / (2.0 * h), 2.0 * h, uHoja[i], c, p); }
+          return c;
         }`).replace('#include <color_fragment>', 'diffuseColor.rgb = terreno(vP);');
     };
     const s = new THREE.Mesh(g, m); s.receiveShadow = true; s.frustumCulled = false; s.renderOrder = 90; esc.add(s);
@@ -142,7 +151,7 @@
   }
 
   E.monta = function (esc) {
-    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc);
+    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc); K.Plantas.setos(esc);
     const cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7), q = U.comun; sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
     const c = sol.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   };

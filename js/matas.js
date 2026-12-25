@@ -26,7 +26,7 @@
 
   { let i = 0; const rnd = U.azar(77);
     for (const q of M.campos) { q.primera = i; q.plantadas = q.total; q.sueltas = 0; q.busca = [0, 0];
-      for (let b = 0; b < q.nz; b++) for (let a = 0; a < q.nx; a++, i++) { HX[i] = X[i] = q.x0 + (a + 0.5 + (b % 2 ? 0.2 : -0.2) + (rnd() - 0.5) * 0.3) * M.PASO; HZ[i] = Z[i] = q.z0 + (b + 0.5 + (rnd() - 0.5) * 0.24) * M.PASO; Y[i] = alto(X[i], Z[i]); giro[i] = rnd() * 6.283; talla[i] = U.mez(0.84, 1.2, rnd()); campo[i] = q.i; mete(i); } } }
+      for (let b = 0; b < q.nz; b++) for (let a = 0; a < q.nx; a++) { if (!M.lleva(q, a, b)) continue; HX[i] = X[i] = q.x0 + (a + 0.5 + (b % 2 ? 0.2 : -0.2) + (rnd() - 0.5) * 0.3) * M.PASO; HZ[i] = Z[i] = q.z0 + (b + 0.5 + (rnd() - 0.5) * 0.24) * M.PASO; Y[i] = alto(X[i], Z[i]); giro[i] = rnd() * 6.283; talla[i] = U.mez(0.84, 1.2, rnd()); campo[i] = q.i; mete(i); i++; } } }
 
   /** Llama a f(i, distancia²) por cada mata de ese estado a menos de r. No cambies nada dentro: apúntalas y luego. */
   Q.cerca = function (x, z, r, est, f) {
@@ -50,7 +50,7 @@
   /** La deja suelta en (x, z), con un salto desde donde estaba. No sale de su región. */
   Q.suelta = function (i, x, z, salto = 1) {
     const q = M.campos[campo[i]], r = q.r, de = estado[i]; if (de === PLANTADA) { q.plantadas--; cuenta.cortadas++; } if (de !== SUELTA) q.sueltas++; if (de !== FUERA) saca(i);
-    CX[i] = X[i]; CY[i] = Y[i]; CZ[i] = Z[i]; X[i] = U.lim(x, r.x0 + 0.8, r.x1 - 0.8); Z[i] = U.lim(z, r.z0 + 0.8, r.z1 - 0.8); Y[i] = alto(X[i], Z[i]); T0[i] = salto ? U.comun.uT.value : -99; estado[i] = SUELTA; if (de === PLANTADA) giro[i] += 1.7; mete(i);
+    if (r.id === 'laberinto') [x, z] = M.despega(x, z); CX[i] = X[i]; CY[i] = Y[i]; CZ[i] = Z[i]; X[i] = U.lim(x, r.x0 + 0.8, r.x1 - 0.8); Z[i] = U.lim(z, r.z0 + 0.8, r.z1 - 0.8); Y[i] = alto(X[i], Z[i]); T0[i] = salto ? U.comun.uT.value : -99; estado[i] = SUELTA; if (de === PLANTADA) giro[i] += 1.7; mete(i);
   };
   /** Se han vendido n matas del campo c. */
   Q.vende = (c, n) => { const q = M.campos[c]; q.llevan -= n; q.vendidas += n; };
