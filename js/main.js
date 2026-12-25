@@ -14,18 +14,18 @@
 
   const p3 = new THREE.Vector3(), en = (x, y, z) => { p3.set(x, y, z).project(cam); return [U.lim((p3.x + 1) / 2, 0.08, 0.92) * innerWidth, U.lim((1 - p3.y) / 2, 0.12, 0.85) * innerHeight]; }, numero = (s, x, z, cl, h = 0.8) => { const [a, b] = en(x, M.alto(x, z) + h, z); UI.numero(s, a, b, cl); };
   Object.assign(J.oye, {
-    arranca: (n, x, z, suelta) => { S.mata(); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n), x, z, suelta ? 'suelta' : ''); K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); }, resiste: (x, z) => { S.resiste(); K.Ambiente.trozos(x, z, 2, J.golpeC(x, z)); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.sacude(); },
-    echa: (n, g) => { UI.gana(g); S.moneda(); }, oro: (g, x, y, z) => { S.fiesta(); UI.gana(g); numero('+' + U.monedas(g), x, z, 'oro', 1.3); }, estalla: () => { S.bum(); tiembla = 0.35; }, util: () => {},
+    arranca: (n, x, z, suelta) => { S.mata(n); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n), x, z, suelta ? 'suelta' : ''); K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); }, resiste: (x, z) => { S.resiste(); K.Ambiente.trozos(x, z, 2, J.golpeC(x, z)); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.sacude(); },
+    echa: (n, g) => { UI.gana(g); S.moneda(); }, oro: (g, x, y, z) => { S.fiesta('oro'); UI.gana(g); numero('+' + U.monedas(g), x, z, 'oro', 1.3); }, estalla: (n, x, z) => { S.bum(x, z); tiembla = 0.35; }, util: () => {},
   });
-  Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta(); UI.di(K.tr(q.nombre) + ' ✓' + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` : ''), 4.5); } });
-  Object.assign(C.oye, { abre: (que, o) => { S.fiesta(); K.Guardado.guarda(); }, llave: () => { S.fiesta(); }, cofre: (c) => { S.fiesta(); UI.gana(c.dio); numero('+' + U.monedas(c.dio), c.x, c.z, 'oro', 1.2); }, fuente: () => { S.fiesta(); }, util: (h) => { S.fiesta(); UI.di(K.tr(h.nombre)); K.Guardado.guarda(); }, temporada: () => { S.fiesta(); UI.di(`Temporada ×${E.temporada}`, 5); K.Guardado.guarda(); } });
-  Object.assign(R.oye, { repara: (r) => { S.fiesta(); K.Guardado.guarda(); }, vende: (g, q) => { UI.gana(g); if (Math.hypot(q.x - J.x, q.z - J.z) < 30) { S.moneda(); numero('+' + U.monedas(g), q.x, q.z, 'oro', 2); } } });
+  Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta('campo'); UI.di(K.tr(q.nombre) + ' ✓' + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` : ''), 4.5); } });
+  Object.assign(C.oye, { abre: (que, o) => { S.fiesta(que); K.Guardado.guarda(); }, llave: () => { S.fiesta('llave'); }, cofre: (c) => { S.fiesta('cofre'); UI.gana(c.dio); numero('+' + U.monedas(c.dio), c.x, c.z, 'oro', 1.2); }, fuente: () => { S.fiesta('fuente'); }, util: (h) => { S.fiesta('util'); UI.di(K.tr(h.nombre)); K.Guardado.guarda(); }, temporada: () => { S.fiesta('temporada'); UI.di(`Temporada ×${E.temporada}`, 5); K.Guardado.guarda(); } });
+  Object.assign(R.oye, { repara: (r) => { S.fiesta('repara'); K.Guardado.guarda(); }, vende: (g, q) => { UI.gana(g); if (Math.hypot(q.x - J.x, q.z - J.z) < 30) { S.moneda(q); numero('+' + U.monedas(g), q.x, q.z, 'oro', 2); } } });
 
   function camara(dt) {
     if (!K.jugando) { const a = t * 0.02 + 0.55; if (!montado || UI.empezado) return; const [x, z] = C.MOLINO, y = M.alto(x, z); cam.position.set(x + 13 + Math.sin(a) * 0.6, y + 1.5, z + 14.5); cam.lookAt(x + 3.6 + Math.sin(a) * 0.2, y + 6.6, z); return; }
     UI.empezado = true; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const k = tiembla * 0.12; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); cam.rotation.set(J.cabeceo, J.giro, 0, 'YXZ');
   }
-  function usa() { const c = C.cercana(J.x, J.z); if (c) { if (!c.usa()) S.niega(); return; } const b = J.bala(); if (b) { J.cogeBala(b); S.compra(); } }
+  function usa() { const c = C.cercana(J.x, J.z); if (c) { if (!c.usa()) S.niega(); return; } const b = J.bala(); if (b) { J.cogeBala(b); S.coge(); } }
   function paso(dt) {
     K.Mando.anda(dt); t += dt; U.comun.uT.value = t; if (K.jugando) {
       I.lee(dt); if (I.pulsa('pausa')) { if (UI.panel) UI.mejoras(false); else UI.pausa(); } if (I.pulsa('mejoras')) UI.mejoras(!UI.panel); if (UI.panel) { I.mx = I.mz = I.gx = I.gy = 0; I.usa = I.clic = false; }

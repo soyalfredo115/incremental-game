@@ -2,7 +2,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Eco, C = K.Cosas, J = K.Jugador, I = K.Entrada, tr = K.tr, V = K.Rend, UI = K.UI = { panel: false }, $ = (id) => document.getElementById(id), num = U.monedas; let visto = 0, late = 0, aviso = 0, reloj = 0, ficha = 'manos', monedero = { g: 0, t: 0 };
-  const A = { calidad: 'auto', volumen: 0.7, musica: 0.5, sens: 1, fps: false, idioma: 'auto', fov: 68, limite: 0, invierte: false, vibra: true, teclas: {} }; try { Object.assign(A, JSON.parse(K.Plat.lee('cesped_ajustes'))); } catch (e) { /* sin guardado: los de fábrica */ } K.Idioma.pon(A.idioma);
+  const A = { calidad: 'auto', volumen: 0.7, musica: 0.5, ambiente: 0.6, sens: 1, fps: false, idioma: 'auto', fov: 68, limite: 0, invierte: false, vibra: true, teclas: {} }; try { Object.assign(A, JSON.parse(K.Plat.lee('cesped_ajustes'))); } catch (e) { /* sin guardado: los de fábrica */ } K.Idioma.pon(A.idioma);
   const guarda = () => K.Plat.escribe('cesped_ajustes', JSON.stringify(A)), texto = (e, t) => { if (e.textContent !== t) e.textContent = t; }, crea = (tag, clase, t) => { const e = document.createElement(tag); if (clase) e.className = clase; if (t !== undefined) e.textContent = t; return e; };
   const TECLA = (a) => (I.modo === 'mando' ? K.Mando.boton(a) : I.modo === 'tactil' ? { usar: tr('Usar'), mejoras: '' }[a] : tr(I.rotulo(I.teclas[a])));
   UI.ajustes = A;
@@ -22,8 +22,8 @@
     $('jugar').textContent = tr($('jugar').disabled ? 'Cargando…' : UI.sigue ? 'Continuar' : 'Jugar'); $('consejo').textContent = tr(V.consejo() || ''); if (!$('teclas').hidden) pintaTeclas(); if (UI.panel) pintaPanel();
   };
   UI.monta = function (cambia) {
-    for (const k of ['calidad', 'volumen', 'musica', 'sens']) $(k).value = A[k]; K.Sonido.volumen = A.volumen; K.Sonido.musica = A.musica; I.sens = A.sens;
-    $('calidad').addEventListener('change', (e) => { A.calidad = e.target.value; V.elige(A.calidad); cambia(); guarda(); }); $('volumen').addEventListener('input', (e) => { A.volumen = +e.target.value; K.Sonido.pon(A.volumen); guarda(); }); $('musica').addEventListener('input', (e) => { A.musica = +e.target.value; K.Sonido.ponMusica(A.musica); guarda(); }); $('sens').addEventListener('input', (e) => { A.sens = I.sens = +e.target.value; guarda(); });
+    for (const k of ['calidad', 'volumen', 'musica', 'ambiente', 'sens']) $(k).value = A[k]; K.Sonido.volumen = A.volumen; K.Sonido.musica = A.musica; K.Sonido.ambiente = A.ambiente; I.sens = A.sens;
+    $('calidad').addEventListener('change', (e) => { A.calidad = e.target.value; V.elige(A.calidad); cambia(); guarda(); }); $('volumen').addEventListener('input', (e) => { A.volumen = +e.target.value; K.Sonido.pon(A.volumen); guarda(); }); $('musica').addEventListener('input', (e) => { A.musica = +e.target.value; K.Sonido.ponMusica(A.musica); guarda(); }); $('ambiente').addEventListener('input', (e) => { A.ambiente = +e.target.value; K.Sonido.ponAmbiente(A.ambiente); guarda(); }); $('sens').addEventListener('input', (e) => { A.sens = I.sens = +e.target.value; guarda(); });
     for (const k of ['fov', 'limite']) $(k).value = A[k]; for (const k of ['invierte', 'vibra']) $(k).checked = A[k]; V.tope = A.limite; I.invierte = A.invierte; K.Mando.vibracion = A.vibra; Object.assign(I.teclas, A.teclas);
     $('fov').addEventListener('input', (e) => { A.fov = +e.target.value; cambia(); guarda(); }); $('limite').addEventListener('change', (e) => { A.limite = V.tope = +e.target.value; V.olvida(); guarda(); }); $('invierte').addEventListener('change', (e) => { A.invierte = I.invierte = e.target.checked; guarda(); }); $('vibra').addEventListener('change', (e) => { A.vibra = K.Mando.vibracion = e.target.checked; K.Mando.vibra(0.6, 160); guarda(); });
     const P = K.Plat; $('pantalla').parentNode.hidden = !P.pantalla; $('pantalla').addEventListener('change', (e) => P.pantalla(e.target.checked)); P.alPantalla((si) => { $('pantalla').checked = si; }); $('abreteclas').addEventListener('click', () => { pintaTeclas(); const o = $('teclas'); o.hidden = !o.hidden; $('abreteclas').setAttribute('aria-expanded', String(!o.hidden)); });
@@ -34,7 +34,7 @@
     for (const [id, nombre] of E.GRUPOS) { const b = crea('button', '', nombre); b.type = 'button'; b.dataset.g = id; b.dataset.t = nombre; b.addEventListener('click', () => { ficha = id; pintaPanel(); }); $('fichas').append(b); }
     for (const h of K.Herramientas.lista) { const d = crea('button'); d.type = 'button'; d.dataset.id = h.id; d.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${DIBUJO[h.id]}</svg>`; d.append(crea('kbd', '', h.tecla)); d.addEventListener('pointerdown', (e) => { e.preventDefault(); I.pide('util' + h.tecla); }); $('cinto').append(d); }
     const si = $('idioma'); si.append(new Option(tr('Automático'), 'auto')); si.firstChild.dataset.t = 'Automático'; for (const id in K.Idioma.nombres) si.append(new Option(K.Idioma.nombres[id], id)); si.value = A.idioma; si.addEventListener('change', () => { A.idioma = si.value; K.Idioma.pon(A.idioma); UI.traduce(); guarda(); });
-    const sale = $('salir'); sale.hidden = !K.Plat.sale; sale.addEventListener('click', () => { K.Guardado.guarda(); K.Plat.sale(); }); K.Logros.oye = (l) => { K.Sonido.fiesta(); UI.logro(l); }; UI.traduce();
+    const sale = $('salir'); sale.hidden = !K.Plat.sale; sale.addEventListener('click', () => { K.Guardado.guarda(); K.Plat.sale(); }); K.Logros.oye = (l) => { K.Sonido.fiesta('logro'); UI.logro(l); }; UI.traduce();
   };
   /** Tarjeta que asoma al ganar un logro. */
   UI.logro = (l) => { const e = crea('div', 'medalla'); e.append(crea('i', '', '★'), crea('span', '', l.nombre[K.Idioma.id] || l.nombre.en)); e.addEventListener('animationend', () => e.remove()); $('medallas').append(e); };
