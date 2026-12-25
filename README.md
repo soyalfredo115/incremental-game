@@ -1,10 +1,9 @@
-# Cortar césped
+# Lawnderland
 
-Juego incremental 3D para navegador, en primera persona: un solo mapa con un granero en medio, catorce campos y
-1.012.704 matas de césped. Se arrancan a mano una a una, se llevan en la mochila a un tubo de venta que las paga y se gastan
-las monedas en mejoras, herramientas y robots. La forma de jugar y el estilo siguen a Quadrillion Carrots; los
-modelos, nombres, textos y sonidos son propios.
-Está hecho con HTML, CSS y JS, con three.js empaquetado. No hay compilación, ni imágenes, ni archivos de sonido.
+Juego incremental 3D en primera persona: un solo mapa con un granero en medio, dieciséis campos y 1.084.409 matas de
+césped. Se arrancan a mano, se llevan en la mochila a un molino que las paga y se gastan las monedas en mejoras,
+herramientas y bichos de cuerda que trabajan solos. El nombre es provisional: `K.TITULO` en `idioma.js`, el `<title>` y el logo.
+Está hecho con HTML, CSS y JS, con three.js empaquetado. No hay compilación ni archivos de sonido.
 
 ## Jugar
 
@@ -12,9 +11,10 @@ Abre `index.html` con doble clic. Si prefieres un servidor: `python -m http.serv
 
 | Acción | Teclado y ratón | Mando | Táctil |
 | --- | --- | --- | --- |
-| Andar, correr | W A S D, Mayús | Palanca izquierda, LT | Palanca (a fondo corre) |
+| Andar, correr | W A S D, Mayús | Palanca izquierda, LT o L3 | Palanca (a fondo corre) |
 | Mirar | Ratón | Palanca derecha | Arrastrar a la derecha |
 | Arrancar, usar la herramienta | Clic o F | RT | Arrancar |
+| Menús | Ratón | Cruceta o palanca, A y B; LB / RB cambian de pestaña | Tocar |
 | Vender, abrir, comprar, reparar | E | X | Usar |
 | Saltar | Espacio | A | Saltar |
 | Mejoras y plano | Tab o Q | Y | Mejoras |
@@ -25,13 +25,22 @@ La partida se guarda sola en el navegador cada 15 segundos, al comprar y al sali
 
 ## Cómo va
 
-1. Arrancar matas hasta llenar la mochila (20 al empezar) y echarlas al tubo celeste (en el código, `embudo`).
+1. Arrancar matas hasta llenar la mochila (20 al empezar) y echarlas al molino (en el código, `embudo`).
 2. Comprar mejoras: hay 28, casi todas de muchos niveles.
-3. Vaciar un campo da un premio para siempre y, en cinco de ellos, la llave de una puerta.
-4. En el granero se compran herramientas. Unas arrancan y dejan las matas sueltas (guadaña, petardos), otras las
-   recogen (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
-5. Los robots averiados se reparan: el segador corta, el recogedor hace balas y el cargador las lleva al tubo.
-6. Con todo vacío, la palanca del granero hace crecer el mapa entero y cada mata vale el doble.
+3. Vaciar un campo da un premio para siempre y, en seis de ellos, la llave de una puerta. Debajo aparece un mosaico.
+4. En el granero se compran herramientas. Unas dejan las matas sueltas (guadaña, tirachinas), otras las recogen
+   (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
+5. Los bichos averiados se reparan: el escarabajo corta (`segador`), el caracol hace balas (`recogedor`) y la hormiga
+   las lleva al molino (`cargador`).
+6. Entre la hierba hay 48 figuritas (tres por campo, +2 % de monedas cada una), dientes de león que revientan en cadena y un topo.
+7. Con todo vacío, la palanca del granero trae la estación siguiente: el mapa crece y cambia de color, cada mata vale el
+   doble y se ganan semillas para ventajas permanentes. Monedas, mejoras, puertas, molinos y bichos vuelven a empezar;
+   herramientas y hallazgos se quedan. Al acabar el invierno se cierra el año, y se puede seguir.
+
+Duración medida con un robot que no descansa ni se equivoca: 72 minutos la primera estación y de 18 a 19 las siguientes.
+Una persona tardará bastante más; está sin medir.
+
+Las teclas se cambian en Ajustes. El programa de PC para Steam está en `desktop/` (ver `desktop/LEEME.md`).
 
 ## Archivos
 
@@ -46,15 +55,25 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `prado.js`: la hierba corta que cubre el suelo cerca del jugador (no se corta).
 - Aspecto: pintado a mano y muy vivo (verdes lima, cielo turquesa, madera con veta, metal naranja y verde con tornillos).
   Los materiales con manchas y veta salen de `U.mate`, `U.madera` y `U.metal` en `util.js`.
-- `ambiente.js`: polen, mariposas y briznas que saltan. `sonido.js`: efectos y música.
+- `estaciones.js`: los colores, luces y lo que cae en cada estación. `hallazgos.js`: las figuritas y su vitrina. `sorpresas.js`:
+  dientes de león y topo. `mosaicos.js`: los dibujos de debajo de la hierba. `molinos.js` y `bichos.js`: sus figuras.
+- `idioma.js`: español e inglés. Todo texto pasa por `K.tr`; `K.Idioma.faltan` dice qué queda sin traducir.
+- `ambiente.js`: polen, mariposas y briznas que saltan.
+- Sonido, todo calculado por código (sin grabaciones ni música de otros, así que no hay licencias que pagar):
+  `sonido_banco.js` fabrica cada muestra, `sonido_musica.js` tiene escritas las canciones (una por zona y la del menú) y
+  `sonido.js` mezcla: el juego llama a `S.mata(n)`, `S.fiesta('llave')`…, y los pasos, motores, bichos y aves los mira
+  él solo. Para una canción de una zona nueva basta con darle el mismo nombre que la región. `S.estado()` dice qué suena.
 - Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
-- `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta` y ajuste automático.
+- `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta|ultra` y ajuste automático.
+- `plataforma.js`: guardar, logros, vibrar, pantalla y salir, según dónde se juegue. `logros.js`: la lista.
+- `mando.js`: lee el mando, recorre los menús con él y vibra.
 - `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y panel, cámara y bucle.
 
-Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Un trozo solo se rehace cuando algo
-cambia en él, y los vuelos los calcula la tarjeta gráfica.
+Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Más allá de `lejos` se
+juntan en cuadros de 48 m. Un trozo solo se rehace cuando algo cambia en él, con un tope de tiempo por fotograma, y los vuelos los calcula la tarjeta gráfica.
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno]` (necesita Playwright con Chromium).
+`node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

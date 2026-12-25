@@ -40,20 +40,24 @@
       const b = balas.pop(); let c = b.carga.por.findIndex(Boolean); const n = b.carga.n; if (r.visto) for (let i = 0; i < Math.min(14, n); i++) Q.vuela(r.x + (Math.random() - 0.5) * 0.6, M.alto(r.x, r.z) + 1.1, r.z + (Math.random() - 0.5) * 0.6, q.bx + (Math.random() - 0.5) * 0.4, q.by, q.bz + (Math.random() - 0.5) * 0.4, 0.4 + Math.random() * 0.3, 1.2, c, 0.6); const g = E.vende(b.carga); q.pulso = 1; R.oye.vende(g, q);
     },
   };
-  R.anda = function (dt) { for (const r of R.lista) { if (!r.bien) continue; r.trabaja = Math.max(0, r.trabaja - dt); const x = r.x, z = r.z; HAZ[r.tipo](r, dt); r.vel = Math.hypot(r.x - x, r.z - z) / dt; } };
+  R.anda = function (dt) { for (const r of R.lista) { if (!r.bien) continue; r.trabaja = Math.max(0, r.trabaja - dt); const x = r.x, z = r.z; HAZ[r.tipo](r, dt); r.vel = Math.hypot(r.x - x, r.z - z) / dt; } aparta(dt); };
+  /** Que no se atraviesen: los que se tocan se van separando, y cede más el que no está cortando. */
+  function aparta(dt) {
+    const l = R.lista; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const a = l[i], b = l[j]; if (!a.bien || !b.bien || a.region !== b.region) continue; let dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d >= 1.7) continue; if (d < 0.01) { dx = 0.01; dz = 0.01; d = 0.014; } const v = Math.min((1.7 - d) * 5, 3.5) * dt / d, ka = a.tipo === 'segador' && b.tipo !== 'segador' ? 0.25 : b.tipo === 'segador' && a.tipo !== 'segador' ? 0.75 : 0.5; let p = M.mueve(a.x, a.z, a.x - dx * v * ka, a.z - dz * v * ka, 0.42); a.x = p[0]; a.z = p[1]; p = M.mueve(b.x, b.z, b.x + dx * v * (1 - ka), b.z + dz * v * (1 - ka), 0.42); b.x = p[0]; b.z = p[1]; }
+  }
 
   /* ------------------------------------------------------------------ figuras */
   const num = U.monedas;
   function haz(r) {
     const T = R.TIPOS[r.tipo], b = r.b = K.Bichos.haz(r.tipo), g = r.g = b.g; r.sano = b.colores.map((c) => c.color.clone());
     if (r.tipo === 'cargador') r.pila = [0, 1, 2, 3, 4, 5].map((i) => { const q = C.mallaBala(); q.scale.setScalar(0.68); q.position.set(0, 0.75 + i * 0.5, 0.14); q.visible = false; b.cuerpo.add(q); return q; }); U.sombrea(g); U.funde(g, b.ojos); esc.add(g);
-    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [K.tr(T.nombre), num(r.precio), E.monedas >= r.precio ? 'puede' : 'no']), accion: () => (r.bien ? null : K.tr('Reparar')), usa: () => { if (r.bien || !E.paga(r.precio)) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
+    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [K.tr(T.nombre), num(E.coste(r)), E.monedas >= E.coste(r) ? 'puede' : 'no']), accion: () => (r.bien ? null : K.tr('Reparar')), usa: () => { if (r.bien || !E.paga(E.coste(r))) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
   }
   const roto = new THREE.Color(0x6d5a4c);
   R.monta = (escena) => { esc = escena; R.lista.forEach(haz); };
   R.dibuja = function (cam, dt) {
     const t = U.comun.uT.value; for (const r of R.lista) {
-      const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z); r.visto = d < 60; r.g.visible = d < 72; r.cosa.x = r.x; r.cosa.z = r.z; r.cosa.lejos = r.bien ? 6 : 24; if (!r.g.visible) continue;
+      const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z); r.visto = d < 60; r.g.visible = d < 72 * K.Rend.cal.cosas; r.cosa.x = r.x; r.cosa.z = r.z; r.cosa.lejos = r.bien ? 6 : 24; if (!r.g.visible) continue;
       r.bienVe = U.hacia(r.bienVe || 0, r.bien ? 1 : 0, dt / 0.6); const k = r.bienVe; r.g.position.set(r.x, M.alto(r.x, r.z), r.z); r.g.rotation.set(0, r.giro, r.bien ? 0 : 0.16); r.b.colores.forEach((q, i) => q.color.copy(r.sano[i]).lerp(roto, (1 - k) * 0.7));
       const anda = Math.min(1, (r.vel || 0) / 1.5), b = r.b, p = r.paso * 5; b.cuerpo.position.y = r.bien ? Math.abs(Math.sin(p)) * 0.025 * anda + Math.sin(t * 2.4 + r.i) * 0.008 : -0.1; b.cuerpo.rotation.set(r.trabaja > 0 ? Math.sin(t * 24) * 0.025 : 0, 0, Math.sin(p) * 0.05 * anda); b.cabeza.rotation.set(r.bien ? 0 : 0.4, r.bien ? Math.sin(t * 0.9 + r.i * 2) * 0.25 : 0.35, 0);
       for (const q of b.patas) { const u = q.userData, f = p + u.f; q.rotation.set(0, u.a + Math.sin(f) * 0.38 * anda, u.l * Math.max(0, Math.cos(f)) * 0.28 * anda + (r.bien ? 0 : u.l * 0.2)); } b.llave.rotation.y += dt * (r.bien ? 1.6 + 5 * anda + (r.trabaja > 0 ? 5 : 0) : 0);
