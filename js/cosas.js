@@ -18,9 +18,9 @@
     const g = q.g = grupo(q.x, q.z, q.giro), f = K.Molinos.haz(), [tz, ty] = K.Molinos.TOLVA; g.lejos = 95; g.add(f.g); q.bx = q.x + Math.sin(q.giro) * tz; q.bz = q.z + Math.cos(q.giro) * tz; q.by = M.alto(q.x, q.z) + ty; q.rueda = 0.12; q.brinca = 9;
     const mo = U.mate(0xffc02e, { emissive: 0x5a3200, shininess: 60 }), geo = U.cil(0.13, 0.035, 0.13, 20); q.monedas = [0, 1, 2, 3, 4, 5].map(() => { const m = pon(g, geo, mo); m.visible = false; return m; }); f.tapa.visible = !q.abierto; M.redondos.push({ x: q.x, z: q.z, r: 1.3 });
     q.cosa = nueva({ x: q.x, z: q.z, r: 5, y: 2.6, lejos: 40, embudo: q,
-      cartel: () => (q.abierto ? null : [num(q.precio), '', E.monedas >= q.precio ? 'puede' : 'no']),
+      cartel: () => (q.abierto ? null : [num(E.coste(q)), '', E.monedas >= E.coste(q) ? 'puede' : 'no']),
       accion: () => (q.abierto ? (K.Jugador.carga.n ? K.tr('Vender') : null) : K.tr('Arreglar')),
-      usa: () => { if (q.abierto) { K.Jugador.echa = q; return true; } if (!E.paga(q.precio)) return false; q.abierto = true; q.rueda = 6; C.oye.abre('embudo', q); return true; },
+      usa: () => { if (q.abierto) { K.Jugador.echa = q; return true; } if (!E.paga(E.coste(q))) return false; q.abierto = true; q.rueda = 6; C.oye.abre('embudo', q); return true; },
       // las aspas: una brisa cuando no pasa nada, y cada venta les da un empujón
       anda: (dt) => { if (q.pulso > 0.95) q.rueda = Math.min(9, q.rueda + dt * 26); q.pulso = Math.max(0, q.pulso - dt * 4); q.rueda = U.sigue(q.rueda, q.abierto ? 0.45 : 0, 0.8, dt); f.aspas.rotation.z -= q.rueda * dt; f.telas.visible = q.abierto; f.tapa.visible = !q.abierto; f.g.rotation.z = q.abierto ? 0 : 0.045; if (q.pulso > 0.7 && q.brinca > 0.75) q.brinca = 0; q.brinca += dt; q.monedas.forEach((m, i) => { const t = q.brinca - i * 0.05, si = t > 0 && t < 0.7, an = i * 2.4; m.visible = si; if (si) { m.position.set(Math.cos(an) * t * 0.7, ty + t * 3.6 - t * t * 5.2, tz + Math.sin(an) * t * 0.7); m.rotation.set(1.57, 0, t * 9 + i); } }); } });
   }

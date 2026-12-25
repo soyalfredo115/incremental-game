@@ -74,7 +74,7 @@
     for (let i = 0; i < 4; i++) { const b = crea('b', i < n + 1 ? 'si' : ''); b.innerHTML = `<svg viewBox="0 0 32 32" aria-hidden="true">${ICONO[i]}</svg>`; r.append(b); } caja.append(r, crea('h2', '', anio ? tr('Un año entero') : tr(K.Estaciones.nombre())));
     const d = crea('dl'); for (const [q, x] of [[tr('Matas segadas'), num(k.cortadas - a[0])], [tr('Tiempo'), tiempo(k.segundos - a[1])], [tr('Hallazgos'), `${k.figuras.length} / ${K.Hallazgos.lista.length}`]].concat(anio ? [[tr('Topos'), k.topos], [tr('Dientes de león'), k.dientes], [tr('Monedas'), num(E.ganadas)]] : [])) { const f = crea('div'); f.append(crea('dt', '', q), crea('dd', '', String(x))); d.append(f); } caja.append(d);
     if (anio) caja.append(crea('p', 'gracias', tr('Gracias por jugar'))); caja.append(crea('p', 'premio', `+${tr('{0} semillas', E.semillasSiguiente())} · ×${E.temporada * 2}`));
-    const b = crea('button', '', tr('Que llegue: {0}', tr(K.Estaciones.nombre(v + 1)))); b.type = 'button'; b.addEventListener('click', () => { UI.mejoras(false); if (E.nuevaTemporada()) C.oye.temporada(); }); caja.append(b); c.append(caja); c.hidden = false; b.focus({ preventScroll: true });
+    caja.append(crea('p', 'aviso', tr('Se quedan las semillas, las herramientas y los hallazgos. Lo demás vuelve a empezar.'))); const b = crea('button', '', tr(K.Estaciones.nombre(v + 1)) + ' →'); b.type = 'button'; b.addEventListener('click', () => { UI.mejoras(false); if (E.nuevaTemporada()) C.oye.temporada(); }); caja.append(b); c.append(caja); c.hidden = false; b.focus({ preventScroll: true });
   };
   UI.mejoras = function (si) { if (!K.jugando || UI.panel === si) return; UI.panel = si; I.limpia(); $('panel').hidden = !si; $('final').hidden = true; $('tactil').hidden = si || I.modo !== 'tactil'; if (si) { I.captura(false); pintaPanel(); } else I.captura(true); };
   function pintaPanel() {
@@ -101,8 +101,8 @@
     const q0 = M.campos[0], jar = C.EMBUDOS[0], n = J.carga.n, aqui = M.regionEn(J.x, J.z) || M.regiones[0]; if (!E.ganadas && J.hueco() > 0) return [q0.cx, q0.z1]; const l = M.campos.find((q) => q.llave === 1); if (l) return [l.px, l.pz];
     if (J.hueco() < 1) { const e = C.EMBUDOS.filter((q) => q.abierto).sort((a, b) => Math.hypot(a.x - J.x, a.z - J.z) - Math.hypot(b.x - J.x, b.z - J.z))[0]; return [e.x, e.z]; }
     const p = M.puertas.find((o) => !o.abierta && M.campos[o.llave].llave === 2); if (p) return [p.x, p.z]; if (!q0.hecho) return n && !q0.plantadas && !q0.sueltas ? [jar.x, jar.z] : [q0.cx, q0.z1];
-    const em = C.embudoDe(aqui, J.x, J.z); if (em && !em.abierto && aqui.campos.length && E.monedas >= em.precio) return [em.x, em.z]; const util = K.Herramientas.lista.find((h) => !E.tiene[h.id]), rob = K.Robots.lista.find((r) => !r.bien && M.puertas.some((o) => o.abierta && o.a === r.region.id));
-    if (util && E.monedas >= util.precio) return [0, -13]; if (rob && E.monedas >= rob.precio) return [rob.x, rob.z];
+    const em = C.embudoDe(aqui, J.x, J.z); if (em && !em.abierto && aqui.campos.length && E.monedas >= E.coste(em)) return [em.x, em.z]; const util = K.Herramientas.lista.find((h) => !E.tiene[h.id]), rob = K.Robots.lista.find((r) => !r.bien && M.puertas.some((o) => o.abierta && o.a === r.region.id));
+    if (util && E.monedas >= util.precio) return [0, -13]; if (rob && E.monedas >= E.coste(rob)) return [rob.x, rob.z];
     const c = M.campos.find((q) => !q.hecho && M.puertas.some((o) => o.abierta && o.a === q.region)) || M.campos.find((q) => !q.hecho); if (!c) return [9.6, -5];
     if (!c.plantadas && !c.sueltas && !n) { const b = C.balas.filter((o) => o.carga.por[c.i]).sort((a, o) => Math.hypot(a.x - J.x, a.z - J.z) - Math.hypot(o.x - J.x, o.z - J.z))[0]; if (b) return [b.x, b.z]; } return [U.lim(J.x, c.x0, c.x1), U.lim(J.z, c.z0, c.z1)];
   }
