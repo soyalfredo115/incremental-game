@@ -14,7 +14,7 @@ for(const [o,t,w,h,l,aw,cx,cy] of L){const png=o.startsWith('iconos');const d=aw
   g.globalCompositeOperation='multiply';q=g.createLinearGradient(0,H*.72,0,H);q.addColorStop(0,'rgba(20,70,40,0)');q.addColorStop(1,'rgba(20,70,40,.45)');g.fillStyle=q;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
   // briznas que saltan del cortacésped
   const T={header:[.77,.66],small:[.82,.64],main:[.74,.72],vertical:[.55,.73],library:[.55,.74],hero:[.63,.66],icono:[.5,.55]}[t],f={hero:1,icono:.9}[t]||1;
-  for(let i=0;i<(w<200?0:70);i++){const a=-Math.PI*(.02+R()*.96),r=mn*(.16+.42*Math.pow(R(),.8))*f,x=T[0]*W+Math.cos(a)*r*1.15,y=T[1]*H+Math.sin(a)*r*.95,k=mn*(.012+.02*R());g.save();g.translate(x,y);g.rotate(R()*6.28);const v=g.createLinearGradient(-k,0,k,0);v.addColorStop(0,['#2f8f22','#58b526'][i%2]);v.addColorStop(1,['#c9f24d','#9ade34'][i%2]);g.fillStyle=v;g.beginPath();g.moveTo(-k,0);g.quadraticCurveTo(0,-k*.42,k,-k*.1);g.quadraticCurveTo(0,k*.12,-k,0);g.fill();g.restore()}
+  for(let i=0;i<(w<200?0:46);i++){const a=-Math.PI*(.02+R()*.96),r=mn*(.34+.3*Math.pow(R(),.8))*f,x=T[0]*W+Math.cos(a)*r*1.15,y=T[1]*H+Math.sin(a)*r*.95,k=mn*(.012+.02*R());g.save();g.translate(x,y);g.rotate(R()*6.28);const v=g.createLinearGradient(-k,0,k,0);v.addColorStop(0,['#2f8f22','#58b526'][i%2]);v.addColorStop(1,['#c9f24d','#9ade34'][i%2]);g.fillStyle=v;g.beginPath();g.moveTo(-k,0);g.quadraticCurveTo(0,-k*.42,k,-k*.1);g.quadraticCurveTo(0,k*.12,-k,0);g.fill();g.restore()}
  }
  if(t=='fondo'){g.fillStyle='rgba(12,38,26,.72)';g.fillRect(0,0,W,H)}
  if(lo){const O=await car(lo),lw=W*aw,lh=lw*O.height/O.width;g.save();g.shadowColor='rgba(6,40,30,.45)';g.shadowBlur=lh*.06;g.shadowOffsetY=lh*.02;g.drawImage(O,W*cx-lw/2,H*cy-lh/2,lw,lh);g.restore()}
