@@ -24,14 +24,7 @@
     addEventListener('mousemove', (e) => { if (!juega() || I.modo === 'tactil' || !(arrastra || document.pointerLockElement === cv)) return; rx -= U.lim(e.movementX, -200, 200) * 0.0028 * I.sens; ry -= U.lim(e.movementY, -200, 200) * 0.0024 * I.sens; });
     addEventListener('wheel', (e) => { if (juega()) da(e.deltaY < 0 ? 'mas' : 'menos'); }, { passive: true });
     document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && juega() && I.modo === 'teclado') da('pausa'); });
-    // táctil: palanca donde se apoya el pulgar izquierdo; a la derecha, arrastrar gira
-    const caja = document.getElementById('tactil'), pal = document.getElementById('palanca'), bola = pal.firstElementChild; let dedo = null, vista = null, ox = 0, oy = 0, vx = 0, vy = 0;
-    const mueve = (x, y) => { const dx = x - ox, dy = y - oy, l = Math.hypot(dx, dy), k = l > 48 ? 48 / l : 1; tx = dx * k / 48; tz = -dy * k / 48; bola.style.transform = `translate(${dx * k}px, ${dy * k}px)`; };
-    cv.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' || !juega()) return; I.modo = 'tactil'; caja.hidden = false; document.body.classList.add('tactil'); if (e.clientX < innerWidth * 0.45 && dedo === null) { dedo = e.pointerId; ox = e.clientX; oy = e.clientY; pal.style.left = ox - 48 + 'px'; pal.style.top = oy - 48 + 'px'; pal.style.bottom = 'auto'; } else if (vista === null) { vista = e.pointerId; vx = e.clientX; vy = e.clientY; } });
-    addEventListener('pointermove', (e) => { if (e.pointerId === dedo) mueve(e.clientX, e.clientY); else if (e.pointerId === vista) { rx -= (e.clientX - vx) * 0.006 * I.sens; ry -= (e.clientY - vy) * 0.005 * I.sens; vx = e.clientX; vy = e.clientY; } });
-    const suelta = (e) => { if (e.pointerId === dedo) { dedo = null; tx = tz = 0; bola.style.transform = ''; } if (e.pointerId === vista) vista = null; }; addEventListener('pointerup', suelta); addEventListener('pointercancel', suelta);
-    for (const b of caja.querySelectorAll('button')) b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (b.dataset.a === 'cortar') { boton = I.clic = true; b.setPointerCapture(e.pointerId); } else da(b.dataset.a); });
-    const corta = caja.querySelector('[data-a=cortar]'); for (const q of ['pointerup', 'pointercancel']) corta.addEventListener(q, () => { boton = false; });
+    K.Tactil.monta(cv, juega, { da, anda: (x, z) => { tx = x; tz = z; }, gira: (dx, dy) => { rx -= dx * I.sens; ry -= dy * I.sens; }, corta: (si) => { boton = si; if (si) I.clic = true; }, golpe: () => { I.clic = true; } });
   };
   I.lee = function (dt) {
     let x = T('KeyD', 'ArrowRight') - T('KeyA', 'ArrowLeft'), z = T('KeyW', 'ArrowUp') - T('KeyS', 'ArrowDown'), gx = rx, gy = ry; rx = ry = 0;

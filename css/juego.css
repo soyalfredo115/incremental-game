@@ -125,19 +125,6 @@ input[type=range] { accent-color: var(--verde); width: 100%; height: 32px; margi
 :focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; }
 #mundo:focus-visible { outline: none; }
 
-#tactil button { position: fixed; right: 18px; min-width: 88px; height: 52px; border: 0; border-radius: 26px; background: rgb(246 245 232 / .9); box-shadow: var(--sombra); }
-#tactil [data-a=cortar] { bottom: 26px; width: 108px; height: 108px; border-radius: 50%; background: var(--verde); color: #fff; font: 900 19px Texto, sans-serif; }
-#tactil [data-a=mas] { bottom: 24px; right: 138px; }
-#tactil [data-a=usar] { bottom: 86px; right: 138px; background: var(--oro); }
-#tactil [data-a=saltar] { bottom: 144px; }
-#tactil [data-a=pausa] { top: 74px; height: 46px; }
-#palanca { position: fixed; left: 26px; bottom: 18px; width: 96px; height: 96px; border-radius: 50%; background: rgb(47 58 48 / .25); border: 3px solid rgb(246 245 232 / .75); pointer-events: none; }
-#palanca i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: rgb(246 245 232 / .92); }
-body.tactil #cinto, body.tactil #datos { display: none; }
-body.tactil #abajo { left: 50%; transform: translateX(-50%); }
-body.tactil #cuenta { width: min(240px, 40vw); }
-body.tactil #abrir kbd { display: none; }
-body.tactil #abrir { padding-left: 14px; min-height: 44px; }
 @media (max-height: 480px) { #cuenta { top: 10px; gap: 6px; } #campo { padding: 6px 10px; font-size: 13px; } #campo header { font-size: 15px; margin-bottom: 2px; } #usar { bottom: 30%; font-size: 16px; } #menu { justify-content: flex-start; gap: 9px; } #menu > button { min-height: 46px; } }
 @media (max-width: 700px) { #menu::before { mask-image: none; -webkit-mask-image: none; } .fila { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; } .fila .nivel { display: none; } .fila.campo .nivel { display: inline; } #caja header { flex-wrap: wrap; padding: 10px; } #filas { padding: 4px 14px 14px; } }
 @media (prefers-reduced-motion: reduce) { #bolsa.llena, .flecha b, .fila .compra, .fila .no { animation: none; } #numeros span, #porque span { animation-duration: .5s; } }
