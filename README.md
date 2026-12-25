@@ -86,3 +86,7 @@ Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa nivele
 `node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil] [demo]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.
+
+## Tráiler
+
+`tools/trailer/` graba y monta el tráiler y los vídeos cortos con el juego real: ver su `README.md`.
