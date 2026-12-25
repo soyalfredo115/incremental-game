@@ -80,3 +80,6 @@ body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
   #final .premio { margin: 8px 0; font-size: 18px; }
   #final button { min-height: 48px; }
 }
+
+/* mientras carga, los botones que aún no tienen texto no se ven */
+#menu button:empty { visibility: hidden; }

@@ -46,5 +46,13 @@
       const N = 150, q = new THREE.InstancedBufferGeometry(), at = new Float32Array(N * 4); for (let i = 0; i < N; i++) { const x = U.mez(R.x0 + 2, R.x1 - 2, rnd()), z = U.mez(R.z0 + 3, R.z1 - 2, rnd()); at.set([x, M.alto(x, z) + U.mez(0.6, 5, rnd()), z, rnd()], i * 4); } q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); q.setAttribute('iA', new THREE.InstancedBufferAttribute(at, 4)); q.instanceCount = N;
       motas = new THREE.Mesh(q, new THREE.ShaderMaterial({ uniforms: U.comun, transparent: true, depthWrite: false, vertexShader: `attribute vec4 iA; varying vec2 q; varying float a; ${U.GLSL} void main(){ q = position.xy; vec3 p = iA.xyz + vec3(sin(uT * 0.31 + iA.w * 40.0) * 1.6, sin(uT * 0.47 + iA.w * 70.0) * 0.7, cos(uT * 0.27 + iA.w * 55.0) * 1.6); vec4 v = viewMatrix * vec4(p, 1.0); a = 0.45 + 0.55 * sin(uT * 1.6 + iA.w * 90.0); v.xy += position.xy * (0.05 + 0.05 * iA.w); gl_Position = projectionMatrix * v; }`, fragmentShader: 'varying vec2 q; varying float a; void main(){ float d = length(q), k = smoothstep(1.0, 0.0, d); if (k < 0.02) discard; gl_FragColor = vec4(vec3(0.45, 1.5, 1.3) * (0.7 + 1.5 * smoothstep(0.35, 0.1, d)), k * k * max(a, 0.0));\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); motas.frustumCulled = false; esc.add(motas); }
   };
-  V.dibuja = (cam) => { const c = cam.position, si = M.enCueva(c.x, c.z); motas.visible = charcos.visible = Math.hypot(c.x + 62, c.z - 78) < 60; K.Estaciones.oscurece(si ? U.suave(0.5, 9, c.z - R.z0) : 0); };
+  /* Desde dentro, la roca lo tapa todo menos lo que asoma por la boca: de lo de fuera solo se dibuja lo que cabe en el cono
+     que va de la cámara a la boca. Vale para lo que mira THREE, para las matas y para la hierba corta. */
+  const cabe = THREE.Frustum.prototype.intersectsSphere, eje = new THREE.Vector3(), ojo = new THREE.Vector3(), w = new THREE.Vector3(); let tan = 0;
+  THREE.Frustum.prototype.intersectsSphere = function (b) {
+    if (!cabe.call(this, b)) return false; if (!tan) return true; const q = b.center, r = b.radius; if (q.x + r > R.x0 - 8 && q.x - r < R.x1 + 8 && q.z + r > R.z0 - 2 && q.z - r < R.z1 + 8) return true;
+    const t = w.subVectors(q, ojo).dot(eje); return Math.sqrt(Math.max(0, w.lengthSq() - t * t)) - r * Math.sqrt(1 + tan * tan) <= t * tan;
+  };
+  function asoma(c, si) { eje.set(P.x, M.alto(P.x, P.z) + 2.4, R.z0 + 1.5).sub(c); const d = eje.length(); tan = si && d > 10 ? 6 / Math.sqrt(d * d - 36) : 0; eje.divideScalar(d); ojo.copy(c); }
+  V.dibuja = (cam) => { const c = cam.position, si = M.enCueva(c.x, c.z); asoma(c, si); motas.visible = charcos.visible = Math.hypot(c.x + 62, c.z - 78) < 60; K.Estaciones.oscurece(si ? U.suave(0.5, 9, c.z - R.z0) : 0); };
 })();
