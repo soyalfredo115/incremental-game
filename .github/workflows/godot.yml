@@ -1,0 +1,50 @@
+# Versión de Godot (godot/): un robot juega la primera estación, otro lo maneja todo con un mando, y se hace y se abre el
+# programa de Windows, que queda un día en Artifacts.
+name: Godot
+on:
+  pull_request:
+    paths: ['godot/**', '.github/workflows/godot.yml']
+  workflow_dispatch:
+concurrency:
+  group: godot-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+env:
+  GODOT: https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable
+jobs:
+  reglas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL -o g.zip ${GODOT}_linux.x86_64.zip && unzip -q g.zip && mv Godot_v4.8-stable_linux.x86_64 "$RUNNER_TEMP/godot"
+          "$RUNNER_TEMP/godot" --headless --import --path godot
+      - run: $RUNNER_TEMP/godot --headless --path godot res://pruebas/mando.tscn
+      - run: $RUNNER_TEMP/godot --headless --path godot res://pruebas/robot.tscn -- 75 0 a
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar
+        run: |
+          curl -fsSL -o g.zip ${GODOT}_win64.exe.zip && unzip -q g.zip -d g
+          curl -fsSL -o p.tpz ${GODOT}_export_templates.tpz
+          D="$APPDATA/Godot/export_templates/4.8.stable"; mkdir -p "$D" godot/salida/windows
+          unzip -q -j p.tpz 'templates/windows_*_x86_64*' -d "$D"
+          G=g/Godot_v4.8-stable_win64_console.exe
+          $G --headless --import --path godot
+          $G --headless --path godot --export-release Windows salida/windows/Lawnderland.exe
+          ls -la godot/salida/windows; test -s godot/salida/windows/Lawnderland.exe
+      - name: Abrirlo
+        run: |
+          timeout 120 godot/salida/windows/Lawnderland.exe --headless --quit-after 300 --log-file "$PWD/juego.log"; echo "salida $?"
+          cat juego.log; ! grep -E 'SCRIPT ERROR|SHADER ERROR|Failed loading|Cannot open' juego.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lawnderland-Godot-Windows
+          path: godot/salida/windows
+          retention-days: 1

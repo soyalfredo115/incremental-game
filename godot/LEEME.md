@@ -34,6 +34,13 @@ Lo que cambie en las reglas (`js/*.js`) hay que pasarlo a mano al guion del mism
 El robot compra, abre y vende con las mismas palancas que el jugador, comprueba que no falte ni sobre una mata y que la partida
 se guarda y se recupera igual. Ninguna prueba toca la partida de quien juega.
 
+## Programa de Windows
+
+    godot --headless --path . --export-release Windows salida/windows/Lawnderland.exe
+
+Hacen falta las plantillas de exportación de Godot 4.8. En cada pull request que toque esta carpeta, `.github/workflows/godot.yml`
+lo hace, lo abre en Windows y lo deja un día en Artifacts.
+
 ## Para PS5
 
 Las herramientas de PS5 para Godot solo se entregan con licencia de desarrollador de Sony. Sin ella no se puede compilar ni
