@@ -25,6 +25,11 @@ static func monta() -> void:
 	for a in FABRICA.keys() + ["pausa", "util1", "util2", "util3", "util4", "util5", "util6"]:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a)
+	for q: Array in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]: # Godot no los trae puestos
+		var e := InputEventJoypadButton.new()
+		e.button_index = q[1]
+		e.device = -1
+		InputMap.action_add_event(q[0], e)
 	aplica()
 
 static func aplica() -> void:
