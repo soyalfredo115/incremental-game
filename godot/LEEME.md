@@ -39,7 +39,7 @@ se guarda y se recupera igual. Ninguna prueba toca la partida de quien juega.
     godot --headless --path . --export-release Windows salida/windows/Lawnderland.exe
 
 Hacen falta las plantillas de exportación de Godot 4.8. En cada pull request que toque esta carpeta, `.github/workflows/godot.yml`
-lo hace, lo abre en Windows y lo deja un día en Artifacts.
+lo hace, lo abre en Windows y lo deja una semana en Artifacts.
 
 ## Para PS5
 

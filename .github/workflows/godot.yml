@@ -1,5 +1,5 @@
 # Versión de Godot (godot/): un robot juega la primera estación, otro lo maneja todo con un mando, y se hace y se abre el
-# programa de Windows, que queda un día en Artifacts.
+# programa de Windows, que queda una semana en Artifacts.
 name: Godot
 on:
   pull_request:
@@ -47,4 +47,4 @@ jobs:
         with:
           name: Lawnderland-Godot-Windows
           path: godot/salida/windows
-          retention-days: 1
+          retention-days: 7
