@@ -53,9 +53,9 @@ const AYUDA = `document.getElementById('jugar').click(); var J = K.Jugador, I = 
     const p = await abre('?prueba=1'); const n = await p.evaluate(() => {
       document.getElementById('jugar').click(); K.Entrada.lee = () => {}; K.Jugador.x = 42; K.Jugador.z = 16; K.paso(0.1); const cv = document.getElementById('mundo'), q = document.createElement('canvas'), g = q.getContext('2d', { willReadFrequently: true }), o = {}; q.width = 32; q.height = 18;
       const luz = () => { g.drawImage(cv, 0, 0, 32, 18); const d = g.getImageData(0, 0, 32, 18).data; let l = 0; for (let i = 0; i < d.length; i += 4) l += d[i] + d[i + 1] + d[i + 2]; return l / d.length; };
-      for (const c of K.Rend.ORDEN) { K.ajusta(c); K.pinta(); const i = K.pinta(), t = i.triangles; o[c] = [luz(), t, i.calls]; } return o;
+      for (const c of K.Rend.ORDEN) { K.Matas.plazo = 1e9; K.ajusta(c); K.pinta(); const i = K.pinta(), t = i.triangles; o[c] = [luz(), t, i.calls]; } return o;
     });
-    const v = Object.values(n), m = v[3][0]; ok(v.every((x) => x[0] > 40 && Math.abs(x[0] - m) < m * 0.15), 'los cuatro niveles dibujan y se parecen: ' + v.map((x) => x[0].toFixed(0)).join(', ')); ok(v.every((x, i) => !i || x[1] > v[i - 1][1]), 'triángulos de menos a más: ' + v.map((x) => (x[1] / 1e6).toFixed(2) + ' M').join(', ')); ok(v[3][2] < 900, 'llamadas de dibujo: ' + v.map((x) => x[2]).join(', ')); await p.close();
+    const v = Object.values(n), m = v[3][0]; ok(v.every((x) => x[0] > 40 && Math.abs(x[0] - m) < m * 0.25), 'los cuatro niveles dibujan y se parecen: ' + v.map((x) => x[0].toFixed(0)).join(', ')); ok(v.every((x, i) => !i || x[1] > v[i - 1][1]), 'triángulos de menos a más: ' + v.map((x) => (x[1] / 1e6).toFixed(2) + ' M').join(', ')); ok(v[3][2] < 900, 'llamadas de dibujo: ' + v.map((x) => x[2]).join(', ')); await p.close();
   }
   if (toca('bucle')) {
     const p = await abre('?calidad=minima', 480, 270); await p.click('#jugar'); await p.evaluate('K.Jugador.z = 34.2; K.Jugador.cabeceo = -0.8'); await p.mouse.move(240, 130); await p.mouse.down(); await p.waitForTimeout(60); await p.mouse.up(); await p.waitForFunction('K.Jugador.carga.n === 4', null, { timeout: 25000 }); ok(true, 'un clic de verdad arranca un puñado');

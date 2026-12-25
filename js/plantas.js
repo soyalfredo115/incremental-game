@@ -39,8 +39,22 @@
     bolas.push([cx, alto + 2.9, cz, 1.6], [cx + 0.9, alto + 2.5, cz + 0.7, 1.25], [cx - 0.8, alto + 2.6, cz - 0.7, 1.3]); return [THREE.mergeGeometries(t), lejos ? copa(bolas, 17, 1.5, 40 + k) : copa(bolas, 46, 0.98, 40 + k)];
   }
 
+  /** Un tramo de seto de 2 m: un bloque oscuro forrado de naipes de hojas. */
+  function seto() {
+    const p = [], nn = [], uv = [], c = [], rnd = U.azar(61), q = new THREE.Color(), n = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), W = 1.05, H = 2.35, D = 0.5;
+    for (let i = 0; i < 124; i++) { const cara = i < 100 ? i % 2 : 2, x = (rnd() * 2 - 1) * W, y = cara === 2 ? H : U.mez(0.1, H, rnd()), z = cara === 2 ? (rnd() * 2 - 1) * D * 0.8 : (cara ? 1 : -1) * D * U.mez(0.82, 1.02, rnd()); n.set((rnd() - 0.5) * 0.5, cara === 2 ? 1 : 0.35, cara === 2 ? 0 : cara ? 1 : -1).normalize(); a.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); a.addScaledVector(n, -a.dot(n) * U.mez(0.6, 1, rnd())).normalize(); b.crossVectors(n, a).normalize(); const s = U.mez(0.24, 0.35, rnd()), k = U.lim(y / H * 0.8 + (rnd() - 0.5) * 0.35 + (cara === 2 ? 0.25 : 0), 0, 1); if (k < 0.5) q.copy(hondo).lerp(medio, k * 1.6); else q.copy(medio).lerp(lima, (k - 0.5) * 1.3); q.multiplyScalar(0.85);
+      for (const [e, f] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { p.push(x + (a.x * e + b.x * f) * s, y + (a.y * e + b.y * f) * s, z + (a.z * e + b.z * f) * s); nn.push(n.x, n.y, n.z); uv.push((e + 1) / 2, (f + 1) / 2); c.push(q.r, q.g, q.b); } }
+    const g = new THREE.BufferGeometry(); for (const [k, v, m] of [['position', p, 3], ['normal', nn, 3], ['uv', uv, 2], ['color', c, 3]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(v), m)); return g;
+  }
+  let hoja;
+  P.setos = function (esc) {
+    const l = []; for (const s of M.setos) { const h = s.x0 === s.x1, n = Math.round((h ? s.z1 - s.z0 : s.x1 - s.x0) / 2); for (let i = 0; i < n; i++) l.push(h ? [s.x0, s.z0 + 1 + i * 2, 1] : [s.x0 + 1 + i * 2, s.z0, 0]); }
+    const pon = ([x, z, h], o, c, rnd) => { o.position.set(x, M.alto(x, z) - 0.08, z); o.rotation.set(0, (h ? Math.PI / 2 : 0) + (rnd() < 0.5 ? Math.PI : 0), 0); o.scale.set(1, U.mez(0.96, 1.05, rnd()), 1); const v = U.mez(0.88, 1.08, rnd()); c.setRGB(v, v, v); }, b = U.caja(2.1, 2.2, 0.82, 0.12, 2); b.translate(0, 1.1, 0);
+    K.Escenario.esparce(esc, U.veta(b), U.mate(0x37801c), l, pon, true, 0, 26); K.Escenario.esparce(esc, seto(), hoja, l, pon, false, 0, 26);
+  };
+
   P.monta = function (esc) {
-    const E = K.Escenario, rnd = U.azar(31), hoja = follaje(hojas(5, 210, 12.5, 4.6)), hojaG = follaje(hojas(8, 90, 19, 7.5)), corteza = U.mate(0xffffff, { vertexColors: true, veta: true }), lisa = U.mate(0xffffff, { vertexColors: true });
+    hoja = follaje(hojas(5, 210, 12.5, 4.6)); const E = K.Escenario, rnd = U.azar(31), hojaG = follaje(hojas(8, 90, 19, 7.5)), corteza = U.mate(0xffffff, { vertexColors: true, veta: true }), lisa = U.mate(0xffffff, { vertexColors: true });
     const pon = (geo, mat, sitios, esc0, esc1, sombra, lejos, matiz = 0.1, lado, sencilla) => E.esparce(esc, geo, mat, sitios, ([x, z, k = 1, giro = rnd() * 6.283, s = U.mez(esc0, esc1, rnd())], o, c) => { o.position.set(x, M.alto(x, z) - 0.05, z); o.rotation.set(0, giro, 0); o.scale.setScalar(s * k); const v = 1 + (rnd() - 0.5) * matiz * 2; c.setRGB(v * (1 + (rnd() - 0.5) * matiz), v, v * (1 - rnd() * matiz)); }, sombra, lejos, lado, sencilla);
     const cerca = (l, x, z, m) => l.some((s) => Math.hypot(s[0] - x, s[1] - z) < m), arboles = [];
     for (let i = 0; i < 14000 && arboles.length < 420; i++) { const x = U.mez(-165, 292, rnd()), z = U.mez(-308, 118, rnd()), d = M.lejosDeTodo(x, z); if (d < 3.4 || d > 75 || rnd() < d / 85 || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 7) || cerca(arboles, x, z, 6)) continue; arboles.push([x, z]); }
