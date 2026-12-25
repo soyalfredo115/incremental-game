@@ -1,0 +1,21 @@
+// Sube a Steam la demo que haya en dist/paquetes/. Cambia APP_DEMO por el número de aplicación de la demo y DEPOT_… por los de sus
+// depósitos (Steamworks, SteamPipe, Depots). Uso: steamcmd +login USUARIO +run_app_build RUTA/COMPLETA/steam/subir-demo.vdf +quit
+"AppBuild"
+{
+	"AppID" "APP_DEMO"
+	"Desc" "Lawnderland Demo"
+	"ContentRoot" "../dist/paquetes/"
+	"BuildOutput" "../dist/steam/"
+	"Depots"
+	{
+		"DEPOT_DEMO_WINDOWS"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "Lawnderland Demo-win32-x64/*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+		}
+	}
+}

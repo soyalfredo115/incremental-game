@@ -64,7 +64,7 @@
     },
   };
   /** La figura sola, de pie, para enseñarla en el granero. */
-  T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0, 1.2, 1.25], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
+  T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); U.aplana(f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0, 1.2, 1.25], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
 
   const HOMBRO = [new THREE.Vector3(0.58, -0.78, 0.0), new THREE.Vector3(-0.58, -0.78, 0.0)], HOMBRO2 = new THREE.Vector3(0.46, -0.62, 0.05), frente = new THREE.Vector3(0, 0, -1), dir = new THREE.Vector3(), cuat = new THREE.Quaternion(), punta = new THREE.Vector3(), b = new THREE.Vector3();
   let camara, escena, manos, figs = {}; const humos = [], proyectiles = []; let hi = 0;
@@ -73,9 +73,9 @@
 
   T.monta = function (cam, esc) {
     camara = cam; escena = esc; const caja = (padre) => { const g = new THREE.Group(); g.visible = false; padre.add(g); return g; };
-    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
-    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(f.g); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
-    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(c.g, []);
+    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); U.funde(g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
+    for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(U.aplana(f.g)); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
+    const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(U.aplana(c.g, c.g.userData.ruedas.map((w) => w[0])));
     for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(U.bola(1, 18), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); m.visible = false; esc.add(m); humos.push({ m, t: 9, d: 1 }); }
     for (let i = 0; i < 6; i++) { const g = caja(esc); pon(g, U.bola(0.12, 16), M(0xc8402c, 40)); pon(g, new THREE.TorusGeometry(0.118, 0.02, 6, 18), laton, 0, 0, 0, eje); pon(g, U.bola(0.04, 10), new THREE.MeshBasicMaterial({ color: 0xffe066 }), 0, 0.16, 0); proyectiles.push(g); }
   };

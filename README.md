@@ -64,6 +64,7 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `sonido.js` mezcla: el juego llama a `S.mata(n)`, `S.fiesta('llave')`…, y los pasos, motores, bichos y aves los mira
   él solo. Para una canción de una zona nueva basta con darle el mismo nombre que la región. `S.estado()` dice qué suena.
 - Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
+- `paleta.js`: junta en una sola malla las piezas mates de distinto color (dentro de `U.funde`). `demo.js`: el corte y el final de la demo de Steam.
 - `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta|ultra` y ajuste automático.
 - `plataforma.js`: guardar, logros, vibrar, pantalla y salir, según dónde se juegue. `logros.js`: la lista.
 - `mando.js`: lee el mando, recorre los menús con él y vibra.
@@ -79,6 +80,6 @@ Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa nivele
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [extras] [lleno] [tactil] [demo]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

@@ -49,7 +49,7 @@
   /* ------------------------------------------------------------------ figuras */
   const num = U.monedas;
   function haz(r) {
-    const T = R.TIPOS[r.tipo], b = r.b = K.Bichos.haz(r.tipo), g = r.g = b.g; r.sano = b.colores.map((c) => c.color.clone());
+    const T = R.TIPOS[r.tipo], b = r.b = K.Bichos.haz(r.tipo), g = r.g = b.g; r.oxido = { value: 0 }; r.sano = b.colores.map((c) => { c.userData.oxido = r.oxido; return c.color.clone(); });
     if (r.tipo === 'cargador') r.pila = [0, 1, 2, 3, 4, 5].map((i) => { const q = C.mallaBala(); q.scale.setScalar(0.68); q.position.set(0, 0.75 + i * 0.5, 0.14); q.visible = false; b.cuerpo.add(q); return q; }); U.sombrea(g); U.funde(g, b.ojos); esc.add(g);
     r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [K.tr(T.nombre), num(E.coste(r)), E.monedas >= E.coste(r) ? 'puede' : 'no']), accion: () => (r.bien ? null : K.tr('Reparar')), usa: () => { if (r.bien || !E.paga(E.coste(r))) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
   }
@@ -58,7 +58,7 @@
   R.dibuja = function (cam, dt) {
     const t = U.comun.uT.value; for (const r of R.lista) {
       const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z); r.visto = d < 60; r.g.visible = d < 72 * K.Rend.cal.cosas; r.cosa.x = r.x; r.cosa.z = r.z; r.cosa.lejos = r.bien ? 6 : 24; if (!r.g.visible) continue;
-      r.bienVe = U.hacia(r.bienVe || 0, r.bien ? 1 : 0, dt / 0.6); const k = r.bienVe; r.g.position.set(r.x, M.alto(r.x, r.z), r.z); r.g.rotation.set(0, r.giro, r.bien ? 0 : 0.16); r.b.colores.forEach((q, i) => q.color.copy(r.sano[i]).lerp(roto, (1 - k) * 0.7));
+      r.bienVe = U.hacia(r.bienVe || 0, r.bien ? 1 : 0, dt / 0.6); const k = r.bienVe; r.g.position.set(r.x, M.alto(r.x, r.z), r.z); r.g.rotation.set(0, r.giro, r.bien ? 0 : 0.16); r.oxido.value = (1 - k) * 0.7; r.b.colores.forEach((q, i) => q.color.copy(r.sano[i]).lerp(roto, r.oxido.value));
       const anda = Math.min(1, (r.vel || 0) / 1.5), b = r.b, p = r.paso * 5; b.cuerpo.position.y = r.bien ? Math.abs(Math.sin(p)) * 0.025 * anda + Math.sin(t * 2.4 + r.i) * 0.008 : -0.1; b.cuerpo.rotation.set(r.trabaja > 0 ? Math.sin(t * 24) * 0.025 : 0, 0, Math.sin(p) * 0.05 * anda); b.cabeza.rotation.set(r.bien ? 0 : 0.4, r.bien ? Math.sin(t * 0.9 + r.i * 2) * 0.25 : 0.35, 0);
       for (const q of b.patas) { const u = q.userData, f = p + u.f; q.rotation.set(0, u.a + Math.sin(f) * 0.38 * anda, u.l * Math.max(0, Math.cos(f)) * 0.28 * anda + (r.bien ? 0 : u.l * 0.2)); } b.llave.rotation.y += dt * (r.bien ? 1.6 + 5 * anda + (r.trabaja > 0 ? 5 : 0) : 0);
       const ab = r.bien ? 1 : 0.15, guino = r.bien && Math.sin(t * 1.3 + r.i * 5) > 0.985 ? 0.15 : 1; for (const o of b.ojos) { o.scale.y = guino; o.material.color.setRGB(0.32 + 0.68 * ab, 0.22 + 0.33 * ab, 0.12 + 0.02 * ab); }
