@@ -17,7 +17,7 @@
   const pon = (x, z, giro, cabeceo) => { J.x = x; J.z = z; J.giro = giro; J.cabeceo = cabeceo; };
   const nivel = (o) => { for (const id in o) if (E.por[id]) E.nivel[id] = Math.min(o[id], E.por[id].tope); };
   const util = (id) => { E.tiene[id] = true; J.empuna(id); };
-  const abre = () => { M.puertas.forEach((p) => { p.abierta = true; p.giro = 1; }); C.EMBUDOS.forEach((q) => { q.abierto = true; if (q.tapa) q.tapa.visible = false; }); };
+  const abre = () => { M.puertas.forEach((p) => { p.abierta = true; p.giro = 1; }); C.EMBUDOS.forEach((q) => { q.abierto = true; }); };
   /** Deja vendidas las matas del campo c que cumplan f(x, z). */
   const siega = (c, f = () => true) => { const q = M.campos[c]; let n = 0; for (let i = q.primera; i < q.primera + q.total; i++) if (Q.estado[i] === Q.PLANTADA && f(Q.x[i], Q.z[i])) { Q.coge(i); n++; } Q.vende(c, n); E.ganadas += n; };
   const blandas = () => { for (const q of M.campos) q.dura = 1; }; // como con la fuerza ya mejorada
@@ -31,7 +31,7 @@
   // manos ya rápidas: matas a puñados
   L.punados = { dura: 5, hud: true, prepara() { abre(); nivel({ mantener: 1, cosecha: 5, rapidez: 14, mochila: 7, suerte: 9 }); E.monedas = 340; pon(41, 21.6, 0, -0.62); }, anda(t, dt) { I.usa = true; I.mz = 0.22; mira(dt, Math.sin(t * 1.3) * 0.35, -0.6, 4); } };
   // la mochila entera al tubo
-  L.vender = { dura: 4, hud: true, prepara() { abre(); nivel({ mochila: 6, valor: 4 }); bolsa(300, 1); E.monedas = 1260; pon(57.2, -1.5, Math.PI, -0.24); }, anda(t) { if (t > 0.5 && !this.ya) { this.ya = quiere.usar = true; } } };
+  L.vender = { dura: 4, hud: true, prepara() { abre(); nivel({ mochila: 6, valor: 4 }); bolsa(150, 1); E.monedas = 1260; pon(58.2, -2.6, Math.PI - 0.33, 0.1); }, anda(t) { if (t > 0.5 && !this.ya) { this.ya = quiere.usar = true; } } };
   L.guadana = { dura: 5, hud: true, prepara() { abre(); blandas(); nivel({ guaAncho: 6, guaRapidez: 7, mochila: 7 }); E.monedas = 5200; util('guadana'); siega(3, (x, z) => z < -9); pon(76, 19.6, 0, -0.42); }, anda(t, dt) { I.usa = true; I.mz = 0.5; mira(dt, Math.sin(t) * 0.18, -0.42, 4); } };
   L.rastrillo = { dura: 5, hud: true, prepara() { abre(); blandas(); nivel({ rasAncho: 7, rasRapidez: 6, mochila: 11 }); E.monedas = 21000; const q = M.campos[3]; const l = []; Q.cerca(76, 6, 9, Q.PLANTADA, (i) => l.push(i)); for (const i of l) Q.suelta(i, Q.x[i] + (Math.random() - 0.5), Q.z[i] + (Math.random() - 0.5), 0); util('rastrillo'); siega(3, (x, z) => z < -5); pon(76, 14, 0, -0.45); }, anda(t, dt) { I.usa = true; I.mz = 0.45; mira(dt, Math.sin(t * 0.9) * 0.2, -0.45, 4); } };
   L.tragahojas = { dura: 5, hud: true, prepara() { abre(); blandas(); nivel({ aspFuerza: 10, aspLejos: 8, mochila: 13 }); E.monedas = 88000; const l = []; Q.cerca(-12, -84, 12, Q.PLANTADA, (i) => l.push(i)); for (const i of l) Q.suelta(i, Q.x[i] + (Math.random() - 0.5) * 1.2, Q.z[i] + (Math.random() - 0.5) * 1.2, 0); util('aspiradora'); siega(6, (x, z) => z < -98); pon(-12, -73, 0, -0.34); }, anda(t, dt) { I.usa = t > 0.35; I.mz = 0.55; mira(dt, Math.sin(t * 1.5) * 0.4, -0.34, 5); } };
@@ -39,7 +39,7 @@
   L.cortacesped = { dura: 8, hud: true, prepara() { abre(); blandas(); nivel({ corAncho: 10, corVel: 8, correr: 6, mochila: 16 }); E.monedas = 1840000; util('cortacesped'); siega(11, (x, z) => x > 124 && x < 132.6); pon(134.6, -148.2, 0, -0.3); }, anda(t, dt) { I.usa = true; I.mz = 1; mira(dt, Math.sin(t * 0.5) * 0.03, -0.3 + 0.06 * suave(2, 6, t), 3); } };
   // el cortacésped visto de cerca, en pasada recta: para el vídeo que se repite
   L.pasada = { dura: 14, hud: false, prepara() { L.cortacesped.prepara(); J.cabeceo = -0.42; }, anda(t, dt) { I.usa = true; I.mz = 0.85; mira(dt, 0, -0.42, 3); } };
-  L.puerta = { dura: 4.5, hud: false, prepara() { M.campos[2].llave = 2; pon(-15.2, -15.4, 0.1, -0.05); }, anda(t, dt) { if (t > 0.6 && !this.ya) { this.ya = quiere.usar = true; } I.mz = suave(1.3, 2.2, t) * 0.75; mira(dt, 0, 0.0, 2); } };
+  L.puerta = { dura: 4.5, hud: false, prepara() { M.campos[2].llave = 2; pon(-15.8, -16.9, 0.05, 0.02); }, anda(t, dt) { if (t > 0.6 && !this.ya) { this.ya = quiere.usar = true; } I.mz = suave(1.3, 2.2, t) * 0.75; mira(dt, 0, 0.0, 2); } };
 
   // los robots, a la altura de sus ojos
   const repara = (region, precio = 1e12) => R.lista.forEach((r) => { if (r.region.id === region && r.precio < precio) { r.bien = true; r.bienVe = 1; E.tiene[r.tipo] = true; } });
@@ -66,7 +66,8 @@
   T.empieza = function (id) {
     toma = L[id]; if (!toma) throw new Error('No hay toma ' + id); document.getElementById('jugar').click(); toma.prepara();
     for (let i = 0; i < 90; i++) { E.anda(1 / 60); C.anda(1 / 60); } if (toma.prisa) for (let i = 0; i < toma.prisa * 60; i++) { R.anda(1 / 60); U.comun.uT.value = i / 60; }
-    K.Guardado.anda = () => {}; for (let i = 0; i < 40; i++) { K.escena().visible = i > 38; coloca(0); K.pinta(1 / 60); } K.jugando = true; // siembra el prado y monta los trozos sin gastar en dibujarlos
+    K.Guardado.anda = () => {}; if (K.Logros) K.Logros.oye = () => {}; // sin guardar y sin tarjetas de logros
+    for (let i = 0; i < 40; i++) { K.escena().visible = i > 38; coloca(0); K.pinta(1 / 60); } K.jugando = true; // siembra el prado y monta los trozos sin gastar en dibujarlos
     T.sonidos.length = 0; T.ultimo = null; return toma.dura;
   };
   function coloca(t) {

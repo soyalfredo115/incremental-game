@@ -16,7 +16,7 @@ const AZAR = `(() => { let s = 20270614; Math.random = () => { s = s + 0x6d2b79f
 
 async function pagina(nav) {
   const p = await nav.newPage({ viewport: ventana, deviceScaleFactor: escala, locale: op.idioma }); p.on('pageerror', (e) => console.log('  error en la página: ' + e.message));
-  await p.addInitScript(AZAR); await p.goto(`${PAGINA}?prueba=1&calidad=${op.calidad}&idioma=${op.idioma}`); await p.waitForFunction('window.K && K.listo', null, { timeout: 120000 }); return p;
+  await p.addInitScript(AZAR); await p.addInitScript((i) => { try { localStorage.setItem('cesped_ajustes', JSON.stringify({ idioma: i })); } catch (e) { /* sale en el idioma del navegador */ } }, op.idioma); await p.goto(`${PAGINA}?prueba=1&calidad=${op.calidad}`); await p.waitForFunction('window.K && K.listo', null, { timeout: 120000 }); return p;
 }
 const imagen = (d) => Buffer.from(d.slice(d.indexOf(',') + 1), 'base64');
 
@@ -24,9 +24,9 @@ async function graba(nav, pedida) {
   const [id, trozo] = pedida.split(':'), [desde, hasta] = trozo ? trozo.split('-').map(Number) : [0, 0];
   const p = await pagina(nav), t0 = Date.now(); await p.addScriptTag({ path: path.join(__dirname, 'tomas.js') });
   fs.writeFileSync(path.join(op.salida, 'datos.json'), JSON.stringify({ matas: await p.evaluate('K.Mapa.total') }));
-  const dura = await p.evaluate((q) => T.empieza(q), id), hud = await p.evaluate((q) => !!T.lista[q].hud, id), nombre = `${id}-${op.formato}`, tmp = path.join(op.salida, 'tmp-' + nombre); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
+  const dura = await p.evaluate((q) => T.empieza(q), id), hud = await p.evaluate((q) => !!T.lista[q].hud, id), nombre = `${id}-${op.formato}-${op.idioma}`, tmp = path.join(op.salida, 'tmp-' + nombre); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
   // el mundo sale del lienzo y el marcador de una captura aparte con fondo transparente
-  await p.addStyleTag({ content: '#mundo { visibility: hidden !important; } html, body { background: transparent !important; } #datos, #mira { display: none !important; }' + (hud ? '' : '#hud, #letreros { display: none !important; }') });
+  await p.addStyleTag({ content: '#mundo { visibility: hidden !important; } html, body { background: transparent !important; } #datos, #mira { display: none !important; }' + (hud ? '' : '#hud, #letreros { display: none !important; }') + (vertical ? '#abrir { display: none !important; }' : '') });
   const total = Math.round((hasta || dura) * fps), primero = Math.round(desde * fps), foto = op.foto === '' ? -1 : Math.min(total - 1, Math.round(+op.foto * fps));
   for (let i = 0; i < total; i++) {
     if (i < (foto >= 0 ? foto : primero)) { await p.evaluate(([dt]) => { const g = K.pinta; K.pinta = () => {}; const u = HTMLCanvasElement.prototype.toDataURL; HTMLCanvasElement.prototype.toDataURL = () => ''; T.fotograma(dt, 0.5); T.anima(dt); K.pinta = g; HTMLCanvasElement.prototype.toDataURL = u; }, [1 / fps]); continue; }

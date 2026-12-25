@@ -24,7 +24,7 @@
       "rotulos": [
         { "de": 4.5, "a": 7.7, "es": "Un millón de matas de césped.", "en": "A million tufts of grass." },
         { "de": 8.2, "a": 10, "es": "Dos manos.", "en": "Two hands." },
-        { "de": 28.3, "a": 31.2, "es": "Y luego, los robots.", "en": "And then, the robots." },
+        { "de": 28.3, "a": 31.2, "es": "Un ejército de bichos a cuerda.", "en": "An army of wind-up bugs." },
         { "de": 40, "a": 47.2, "logo": true },
         { "de": 42, "a": 47.2, "es": "Próximamente", "en": "Coming soon", "pie": true }
       ]

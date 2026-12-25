@@ -58,3 +58,7 @@ cambia en él, y los vuelos los calcula la tarjeta gráfica.
 
 `node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.
+
+## Tráiler
+
+`tools/trailer/` graba y monta el tráiler y los vídeos cortos con el juego real: ver su `README.md`.
