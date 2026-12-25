@@ -44,12 +44,24 @@
   // los robots, a la altura de sus ojos
   const repara = (region, precio = 1e12) => R.lista.forEach((r) => { if (r.region.id === region && r.precio < precio) { r.bien = true; r.bienVe = 1; E.tiene[r.tipo] = true; } });
   const grupo = () => R.lista.filter((r) => r.bien && r.tipo !== 'cargador' && r.region.id === 'huerto'), sigue = { x: 0, z: 0, ya: false };
-  L.robots = { dura: 6, hud: false, robots: 1, prisa: 12, prepara() { abre(); blandas(); nivel({ segRapidez: 8, segMatas: 6, segFuerza: 5, recRapidez: 9, recBala: 1, carRapidez: 5, carBalas: 3 }); repara('huerto'); R.lista.forEach((r, i) => { if (r.bien) { r.x = 45.5 + (i % 3) * 2.4; r.z = 10 + (i % 3) * 3.5; } }); siega(1, (x) => x > 44.5); pon(80, 26, 0, 0); },
+  L.robots = { dura: 6, hud: false, robots: 1, prisa: 12, prepara() { abre(); blandas(); nivel({ segRapidez: 8, segMatas: 6, segFuerza: 5, recRapidez: 9, recBala: 1, carRapidez: 5, carBalas: 3 }); repara('huerto'); R.lista.forEach((r, i) => { if (r.bien) { r.x = 46 + (i % 3) * 1.6; r.z = 13 + (i % 3); } }); siega(1, (x) => x > 44.5); pon(80, 26, 0, 0); },
     // la cámara va con ellos, desde el lado ya segado
-    camara() { const g = grupo(), x = g.reduce((a, r) => a + r.x, 0) / g.length, z = g.reduce((a, r) => a + r.z, 0) / g.length, k = sigue.ya ? 0.03 : 1; sigue.x += (x - sigue.x) * k; sigue.z += (z - sigue.z) * k; sigue.ya = true; return { de: [sigue.x + 3.4, 1.25, sigue.z + 2.6], a: [sigue.x - 0.4, 0.55, sigue.z], fov: 58 }; } };
+    camara() { const g = grupo(), x = g.reduce((a, r) => a + r.x, 0) / g.length, z = g.reduce((a, r) => a + r.z, 0) / g.length, k = sigue.ya ? 0.03 : 1; sigue.x += (x - sigue.x) * k; sigue.z += (z - sigue.z) * k; sigue.ya = true; return { de: [sigue.x + 3.7, 1.35, sigue.z + 2.9], a: [sigue.x - 0.4, 0.55, sigue.z], fov: 58 }; } };
   // un campo entero vaciándose a cámara rápida
   L.vacian = { dura: 8, hud: false, robots: 30, prepara() { abre(); blandas(); nivel({ segRapidez: 15, segMatas: 20, segFuerza: 7, recRapidez: 15, recBala: 5, carRapidez: 15, carBalas: 5 }); repara('huerto'); siega(1); siega(2); R.lista.forEach((r, i) => { if (r.bien) { r.x = 68 + (i % 3) * 5; r.z = 12; } }); pon(80, 26, 0, 0); },
-    camara(t) { return { de: [mez(79, 74, t / 8), mez(13, 17, t / 8), 31], a: [75, 0, 1], fov: 58 }; } };
+    camara(t) { return { de: [mez(79, 76, t / 8), mez(16, 31, suave(0, 8, t)), mez(31, 25, t / 8)], a: [76, 0, mez(1, 0, t / 8)], fov: 58 }; } };
+
+  // lo que pasa entre la hierba: la cadena de dientes de león y el topo
+  /** El grupo más largo de dientes de león que se prenden unos a otros. */
+  const racimo = () => { const l = K.Sorpresas.dientes.filter((o) => o.campo.i === 11 && o.x > 65 && o.x < 205), vistos = new Set(); let mejor = []; for (const o of l) { if (vistos.has(o)) continue; const g = [o]; vistos.add(o); for (let i = 0; i < g.length; i++) for (const b of l) if (!vistos.has(b) && Math.hypot(b.x - g[i].x, b.z - g[i].z) < 5.4) { vistos.add(b); g.push(b); } if (g.length > mejor.length) mejor = g; } return mejor; };
+  // la cadena viene hacia la cámara
+  L.cadena = { dura: 6, hud: false, prepara() { abre(); const l = racimo(), lejos = (o) => l.reduce((m, b) => (Math.hypot(b.x - o.x, b.z - o.z) > Math.hypot(m.x - o.x, m.z - o.z) ? b : m)), a = lejos(l[0]), b = lejos(a), [de, fin] = a.z < b.z ? [a, b] : [b, a], d = Math.hypot(fin.x - de.x, fin.z - de.z); Object.assign(this, { de, fin, ux: (fin.x - de.x) / d, uz: (fin.z - de.z) / d }); pon(fin.x + this.ux * 9, fin.z + this.uz * 9, 0, 0); },
+    anda(t) { if (t > 0.7 && !this.ya) { this.ya = true; K.Sorpresas.toca(this.de.x, this.de.z, 0.3); } }, camara(t) { const { fin, ux, uz } = this, r = 5.2 + t * 0.35; return { de: [fin.x + ux * r - uz * 2.2, 3 + t * 0.25, fin.z + uz * r + ux * 2.2], a: [fin.x - ux * 5, 0.7, fin.z - uz * 5], fov: 62 }; } };
+  L.topo = { dura: 4.4, hud: true, prepara() { abre(); blandas(); nivel({ mantener: 1, cosecha: 3, mochila: 6 }); E.monedas = 640; siega(1, (x, z) => z > 18.5); pon(40, 19.4, 0, -0.35); }, anda(t, dt) {
+    const p = K.Sorpresas.topo; if (!this.ya) { this.ya = true; for (let i = 0; i < 80 && !p.vivo; i++) K.Sorpresas.sueltaTopo(); p.x = 40.5; p.z = 16.4; p.y = M.alto(p.x, p.z); }
+    const d = Math.hypot(p.x - J.x, p.z - J.z); if (p.vivo) mira(dt, Math.atan2(J.x - p.x, J.z - p.z), U.lim(-Math.atan2(1.1, d), -0.6, -0.1), 5); else { I.gx = I.gy = 0; } if (p.arriba && t > 2.3 && !this.pilla) { this.pilla = true; I.usa = I.clic = true; K.Sorpresas.toca(p.x, p.z, 0.5); } else I.usa = I.clic = false; I.mz = d > 2.6 && p.vivo && !this.pilla ? 0.3 : 0; } };
+  // el mismo sitio en las cuatro estaciones, una por segundo
+  L.estaciones = { dura: 4.2, hud: false, prepara() { abre(); siega(1); siega(3, (x) => x < 70); pon(80, 26, 0, 0); }, anda(t) { const n = Math.min(3, Math.floor(t + 0.001)); if (n !== this.n) { this.n = n; E.temporada = 2 ** n; K.Estaciones.pon(true); } }, camara(t) { return { de: [52 - t * 0.3, 7.2, 20], a: [45.7, 0, 3], fov: 60 }; } };
 
   // paisaje: cuánto césped hay
   L.revela = { dura: 5, hud: false, prepara() { abre(); pon(108, -148, 0, 0); }, camara(t) { const k = suave(0.3, 4.9, t); return { de: [108 + 6 * k, mez(0.75, 24, k * k), -147 + 9 * k], a: [114, mez(0.95, -3, k), mez(-165, -205, k)], fov: 62 }; } };
@@ -66,7 +78,7 @@
   T.empieza = function (id) {
     toma = L[id]; if (!toma) throw new Error('No hay toma ' + id); document.getElementById('jugar').click(); toma.prepara();
     for (let i = 0; i < 90; i++) { E.anda(1 / 60); C.anda(1 / 60); K.UI.anda(1 / 60); } if (toma.prisa) for (let i = 0; i < toma.prisa * 60; i++) { R.anda(1 / 60); U.comun.uT.value = i / 60; }
-    K.Guardado.anda = () => {}; if (K.Logros) K.Logros.oye = () => {}; // sin guardar y sin tarjetas de logros
+    Q.plazo = 1e9; K.Guardado.anda = () => {}; if (K.Logros) K.Logros.oye = () => {}; // sin guardar y sin tarjetas de logros
     for (let i = 0; i < 40; i++) { K.escena().visible = i > 38; coloca(0); K.pinta(1 / 60); } K.jugando = true; // siembra el prado y monta los trozos sin gastar en dibujarlos
     T.sonidos.length = 0; T.ultimo = null; return toma.dura;
   };

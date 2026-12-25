@@ -14,17 +14,18 @@
         { "toma": "rastrillo", "desde": 1, "dura": 2 },
         { "toma": "puerta", "desde": 0.5, "dura": 2 },
         { "toma": "tragahojas", "desde": 1, "dura": 2 },
-        { "toma": "petardos", "desde": 0.6, "dura": 4 },
-        { "toma": "cortacesped", "desde": 1.5, "dura": 4 },
-        { "toma": "robots", "desde": 0.5, "dura": 4 },
-        { "toma": "vacian", "desde": 0.4, "dura": 5 },
-        { "toma": "vuelo", "desde": 1, "dura": 3 },
+        { "toma": "petardos", "desde": 0.6, "dura": 2 },
+        { "toma": "cortacesped", "desde": 1.5, "dura": 2 },
+        { "toma": "cadena", "desde": 0.2, "dura": 4 },
+        { "toma": "robots", "desde": 1, "dura": 3 },
+        { "toma": "vacian", "desde": 2, "dura": 5 },
+        { "toma": "estaciones", "desde": 0, "dura": 4 },
         { "toma": "brisa", "desde": 0, "dura": 8 }
       ],
       "rotulos": [
         { "de": 4.5, "a": 7.7, "es": "Un millón de matas de césped.", "en": "A million tufts of grass." },
         { "de": 8.2, "a": 10, "es": "Dos manos.", "en": "Two hands." },
-        { "de": 28.3, "a": 31.2, "es": "Un ejército de bichos a cuerda.", "en": "An army of wind-up bugs." },
+        { "de": 28.2, "a": 31, "es": "Un ejército de bichos a cuerda.", "en": "An army of wind-up bugs." },
         { "de": 40, "a": 47.2, "logo": true },
         { "de": 42, "a": 47.2, "es": "Próximamente", "en": "Coming soon", "pie": true }
       ]
@@ -81,6 +82,25 @@
       "rotulos": [
         { "de": 0, "a": 2.6, "es": "Jardinería.", "en": "Gardening." },
         { "de": 3.6, "a": 5.5, "logo": true }
+      ]
+    },
+    "corto-6-topo": {
+      "formato": "v", "musicaDesde": 24,
+      "planos": [{ "toma": "topo", "desde": 0.4, "dura": 4 }],
+      "rotulos": [
+        { "de": 0, "a": 1.6, "es": "¿Quién hizo ese agujero?", "en": "Who dug that hole?" },
+        { "de": 2.6, "a": 4, "logo": true }
+      ]
+    },
+    "corto-7-dientes": {
+      "formato": "v", "musicaDesde": 24,
+      "planos": [
+        { "toma": "cadena", "desde": 0, "dura": 5 },
+        { "toma": "estaciones", "desde": 0, "dura": 4 }
+      ],
+      "rotulos": [
+        { "de": 0, "a": 2.4, "es": "Un toque.", "en": "One touch." },
+        { "de": 5.6, "a": 9, "logo": true }
       ]
     }
   }
