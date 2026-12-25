@@ -189,6 +189,7 @@ func _usa() -> void:
 func _process(real: float) -> void:
 	paso(minf(real, 0.05))
 	dibuja(minf(real, 0.05))
+	Calidad.vigila(real, get_viewport())
 
 func paso(dt: float) -> void:
 	Luz.anda(dt)

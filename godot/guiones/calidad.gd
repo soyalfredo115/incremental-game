@@ -29,3 +29,23 @@ static func elige(c: String, vista: Viewport) -> void:
 	Matas.repasa()
 	Prado.radio(cal.prado)
 	Luz.calidad(cal)
+
+static var _t := 0.0
+static var _n := 0
+static var _lentos := 0
+
+## Con la calidad automática: si van dos tandas seguidas de 3 segundos por debajo de 50 imágenes, baja un nivel. No vuelve a
+## subir, para no ir y venir.
+static func vigila(real: float, vista: Viewport) -> void:
+	if Ajustes.a.calidad != "auto" or cual == "baja" or (Engine.max_fps > 0 and Engine.max_fps < 55) or real > 0.5:
+		return
+	_t += real
+	_n += 1
+	if _t < 3.0:
+		return
+	_lentos = _lentos + 1 if _n / _t < 50.0 else 0
+	_t = 0.0
+	_n = 0
+	if _lentos > 1:
+		_lentos = 0
+		elige(ORDEN[ORDEN.find(cual) - 1], vista)
