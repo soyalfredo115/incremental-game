@@ -103,5 +103,6 @@ func _momento(m: String) -> void:
 			Juego.mejoras(true)
 			j.tablero._abre_ficha("campos" if m == "plano" else "hallazgos")
 		"final": Juego.final()
+	j.dibuja(0.0)
 	for i in 3:
 		await get_tree().process_frame

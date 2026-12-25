@@ -31,10 +31,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Empaquetar
         run: |
-          curl -fsSL -o g.zip ${GODOT}_win64.exe.zip && unzip -q g.zip -d g
+          curl -fsSL -o g.zip ${GODOT}_win64.exe.zip && 7z x -y -og g.zip > /dev/null
           curl -fsSL -o p.tpz ${GODOT}_export_templates.tpz
           D="$APPDATA/Godot/export_templates/4.8.stable"; mkdir -p "$D" godot/salida/windows
-          unzip -q -j p.tpz 'templates/windows_*_x86_64*' -d "$D"
+          7z e -y -tzip -o"$(cygpath -w "$D")" p.tpz 'templates/windows_*_x86_64*' > /dev/null
           G=g/Godot_v4.8-stable_win64_console.exe
           $G --headless --import --path godot
           $G --headless --path godot --export-release Windows salida/windows/Lawnderland.exe

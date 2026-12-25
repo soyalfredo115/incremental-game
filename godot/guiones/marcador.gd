@@ -426,6 +426,7 @@ func carteles(cam: Camera3D) -> void:
 		v.add_child(h)
 		_letreros.add_child(p)
 		_carteles.append(p)
+	var puestos: Array[Rect2] = [_campo.get_rect()] # van del más cercano al más lejano, y el que pisaría a otro no sale
 	for i in _carteles.size():
 		var p := _carteles[i]
 		p.visible = false
@@ -456,6 +457,11 @@ func carteles(cam: Camera3D) -> void:
 		p.pivot_offset = Vector2(p.size.x / 2.0, p.size.y)
 		p.position = s - p.pivot_offset
 		p.scale = Vector2.ONE * clampf(9.0 / maxf(d, 1.0), 0.7, 1.0)
+		var caja := Rect2(s - p.pivot_offset * p.scale, p.size * p.scale)
+		if puestos.any(func(o: Rect2) -> bool: return o.intersects(caja)):
+			p.visible = false
+			continue
+		puestos.append(caja)
 		p.modulate.a = clampf((c.lejos - d) / 4.0, 0.0, 1.0)
 		p.z_index = 9 - i
 	_flecha.visible = _meta != Vector2.INF and _meta.distance_to(Vector2(Jugador.x, Jugador.z)) > 7.0

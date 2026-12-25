@@ -37,11 +37,15 @@ func _ready() -> void:
 		_adelanta(salida)
 	var tope := (float(a[0]) if a.size() else 60.0) * 60.0
 	var cero := Time.get_ticks_msec()
+	var caros := PackedFloat32Array()
 	while t < tope and not Eco.acabado():
+		var us := Time.get_ticks_usec()
 		_paso()
+		caros.append((Time.get_ticks_usec() - us) / 1000.0)
+	caros.sort()
 	di("FIN de %s: %d semillas" % [Juego.estacion(Eco.vuelta()), Eco.semillas_siguiente()] if Eco.acabado() else "se acabó el tiempo en x%.0f z%.0f con %s" % [Jugador.x, Jugador.z, Jugador.util.id])
 	print("figuritas ", Eco.cuenta.figuras.size(), "  topos ", Eco.cuenta.topos, "  dientes ", Eco.cuenta.dientes, "  logros ", Logros.ya.size(), "  gigantes ", Eco.cuenta.gigantes.size())
-	print("ms por paso: ", (Time.get_ticks_msec() - cero) / (t / DT))
+	print("ms por paso: media %.2f, 1 %% peor %.2f, peor %.1f" % [(Time.get_ticks_msec() - cero) / float(caros.size()), caros[int(caros.size() * 0.99)], caros[-1]])
 	_cuadra("al acabar")
 	_guarda()
 	if Eco.acabado():
