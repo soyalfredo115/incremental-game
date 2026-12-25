@@ -34,11 +34,11 @@
     if (dx && (a.tagName === 'SELECT' || a.type === 'range')) { cambia(a, dx); return; }
     const r = a.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; let m = null, md = 1e9; for (const e of l) { if (e === a) continue; const q = e.getBoundingClientRect(), ex = q.x + q.width / 2 - x, ey = q.y + q.height / 2 - y, f = dx ? ex * dx : ey * dy, s = Math.abs(dx ? ey : ex); if (f < 4) continue; const d = f + s * (dx ? 4 : 0.6); if (d < md) { md = d; m = e; } } if (m) m.focus(); else if (dy) desplaza(dy * 120);
   }
-  const desplaza = (v) => { const e = K.UI.panel ? $('filas') : $('menu'); e.scrollTop += v; };
+  const desplaza = (v) => { const e = K.UI.panel ? $('filas') : ['opciones', 'logros'].map($).find((q) => !q.hidden && q.scrollHeight > q.clientHeight + 2) || $('menu'); e.scrollTop += v; };
   function navega(p, izq, der, da, dt) {
     const UI = K.UI, dx = pulsado(p, 15) || izq[0] > 0.55 ? 1 : pulsado(p, 14) || izq[0] < -0.55 ? -1 : 0, dy = pulsado(p, 13) || izq[1] > 0.55 ? 1 : pulsado(p, 12) || izq[1] < -0.55 ? -1 : 0, q = dy ? '0' + dy : dx ? dx + '0' : null;
     if (q !== dir) { dir = q; sigue = 0.38; if (q) mueve(dy ? 0 : dx, dy); } else if (q && (sigue -= dt) <= 0) { sigue = 0.1; mueve(dy ? 0 : dx, dy); } if (der[1]) desplaza(der[1] * 900 * dt);
-    if (da[0]) { const a = document.activeElement; if (!sitios(caja()).includes(a)) mueve(0, 1); else if (a.tagName === 'SELECT') cambia(a, 1); else a.click(); }
+    if (da[0]) { const a = document.activeElement; if (!sitios(caja()).includes(a)) mueve(0, 1); else if (a.tagName === 'SELECT') cambia(a, 1); else { a.click(); const c = a.getAttribute('aria-controls'), l = c && !$(c).hidden ? sitios($(c)) : []; if (l.length) l[0].focus(); } }
     if (UI.panel) { if (da[1]) UI.mejoras(false); else if (da[4] || da[5]) UI.ficha(da[5] ? 1 : -1); return; }
     if (da[1] && !UI.vuelve() && UI.empezado) UI.juega(); else if (da[9] && !$('jugar').disabled) UI.juega();
   }

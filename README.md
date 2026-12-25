@@ -12,9 +12,10 @@ Abre `index.html` con doble clic. Si prefieres un servidor: `python -m http.serv
 
 | Acción | Teclado y ratón | Mando | Táctil |
 | --- | --- | --- | --- |
-| Andar, correr | W A S D, Mayús | Palanca izquierda, LT | Palanca (a fondo corre) |
+| Andar, correr | W A S D, Mayús | Palanca izquierda, LT o L3 | Palanca (a fondo corre) |
 | Mirar | Ratón | Palanca derecha | Arrastrar a la derecha |
 | Arrancar, usar la herramienta | Clic o F | RT | Arrancar |
+| Menús | Ratón | Cruceta o palanca, A y B; LB / RB cambian de pestaña | Tocar |
 | Vender, abrir, comprar, reparar | E | X | Usar |
 | Saltar | Espacio | A | Saltar |
 | Mejoras y plano | Tab o Q | Y | Mejoras |
@@ -32,6 +33,8 @@ La partida se guarda sola en el navegador cada 15 segundos, al comprar y al sali
    recogen (rastrillo, tragahojas) y el cortacésped hace las dos cosas.
 5. Los robots averiados se reparan: el segador corta, el recogedor hace balas y el cargador las lleva al tubo.
 6. Con todo vacío, la palanca del granero hace crecer el mapa entero y cada mata vale el doble.
+
+Las teclas se cambian en Ajustes. El programa de PC para Steam está en `desktop/` (ver `desktop/LEEME.md`).
 
 ## Archivos
 
@@ -52,14 +55,16 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
   `sonido.js` mezcla: el juego llama a `S.mata(n)`, `S.fiesta('llave')`…, y los pasos, motores, bichos y aves los mira
   él solo. Para una canción de una zona nueva basta con darle el mismo nombre que la región. `S.estado()` dice qué suena.
 - Los textos del juego, los justos: nada que explique lo que ya se ve (lo pidió Alfredo).
-- `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta` y ajuste automático.
+- `guardado.js`: la partida (`cesped_partida2`). `rendimiento.js`: niveles `minima|baja|media|alta|ultra` y ajuste automático.
+- `plataforma.js`: guardar, logros, vibrar, pantalla y salir, según dónde se juegue. `logros.js`: la lista.
+- `mando.js`: lee el mando, recorre los menús con él y vibra.
 - `entrada.js`, `interfaz.js`, `main.js`: controles, marcador y panel, cámara y bucle.
 
-Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Un trozo solo se rehace cuando algo
-cambia en él, y los vuelos los calcula la tarjeta gráfica.
+Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Más allá de `lejos` se
+juntan en cuadros de 48 m. Un trozo solo se rehace cuando algo cambia en él, con un tope de tiempo por fotograma, y los vuelos los calcula la tarjeta gráfica.
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [lleno]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

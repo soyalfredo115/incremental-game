@@ -1,0 +1,54 @@
+# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts si se lanza a mano o con una versión (v1.0.0).
+name: PC
+on:
+  pull_request:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  juego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        prueba: ['juego.js mano utiles robots', 'juego.js guardado lleno', 'juego.js dibujo bucle mando', 'sonido.js']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/${{ matrix.prueba }}
+  programa:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: desktop
+      - name: Empaquetar
+        run: |
+          V=0.0.1; [ "$GITHUB_REF_TYPE" = tag ] && V="${GITHUB_REF_NAME#v}"
+          node tools/empaquetar.js "$V"
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright
+      - name: Probar
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node tests/escritorio.js; else node tests/escritorio.js; fi
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' # pesan 275 MB por vez y en un repositorio privado el espacio incluido son 500 MB
+        with:
+          name: Lawnderland-${{ runner.os }}
+          path: dist/paquetes
+          retention-days: 3
