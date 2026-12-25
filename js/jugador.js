@@ -6,7 +6,7 @@
   J.oye = { arranca() {}, resiste() {}, golpe() {}, lleno() {}, echa() {}, oro() {}, estalla() {}, util() {} };
   const OJO = 1.55; let vx = 0, vz = 0, vy = 0, hecho = false, meta = -1, debe = 0, debeVuelo = 0, debeEcha = 0, pedido = 0;
   J.fx = () => -Math.sin(J.giro); J.fz = () => -Math.cos(J.giro);
-  J.cabe = () => E.val('mochila'); J.hueco = () => Math.max(0, J.cabe() - J.carga.n);
+  J.cabe = () => Math.round(E.val('mochila') * E.don('bolsillos')); J.hueco = () => Math.max(0, J.cabe() - J.carga.n);
   J.fuerza = () => ({ mano: E.val('fuerza'), guadana: E.val('guaFuerza'), petardos: 4, cortacesped: 5 }[J.def.id] || 0) + E.premio('fuerza');
   const ritmo = () => ({ mano: E.val('rapidez') * (1 + E.premio('rapidez')), guadana: E.val('guaRapidez'), rastrillo: E.val('rasRapidez'), petardos: E.val('petRapidez') }[J.def.id] || 1);
   J.lejos = () => J.def.lejos * (J.def.id === 'guadana' ? E.val('guaAncho') : J.def.id === 'aspiradora' ? E.val('aspLejos') : 1);
@@ -18,7 +18,7 @@
   /** Mete la mata en la mochila, con su vuelo. Si no cabe, una plantada se queda suelta donde estaba. */
   function gana(i, vuela = true) {
     const plantada = Q.estado[i] === Q.PLANTADA, x = Q.x[i], z = Q.z[i], y = Q.alturaDe(i);
-    if (plantada && J.def.id === 'mano' && Math.random() < E.val('suerte')) { const g = E.porMata() * M.campos[Q.campo[i]].vale * 10; E.monedas += g; E.ganadas += g; J.oye.oro(g, x, y + 0.7, z); }
+    if (plantada && J.def.id === 'mano' && Math.random() < E.val('suerte')) { const g = E.porMata() * M.campos[Q.campo[i]].vale * E.don('trebol'); E.cuenta.oro++; E.monedas += g; E.ganadas += g; J.oye.oro(g, x, y + 0.7, z); }
     if (J.hueco() < 1) { if (plantada) Q.suelta(i, x + (Math.random() - 0.5) * 0.5, z + (Math.random() - 0.5) * 0.5); if (J.lleno <= 0) { J.lleno = 1.6; J.oye.lleno(); } return false; }
     const c = Q.coge(i); J.carga.por[c]++; J.carga.n++; if (vuela) { const p = M.alto(J.x, J.z) + J.y; Q.vuela(x, y + 0.2, z, J.x + J.fx() * 0.35 + J.fz() * 0.1, p + (J.def.id === 'aspiradora' ? 1.15 : 0.85), J.z + J.fz() * 0.35, J.def.id === 'aspiradora' ? 0.22 : 0.42, J.def.id === 'aspiradora' ? 0.1 : 0.55, c, 0.15); } return true;
   }
@@ -58,7 +58,7 @@
   /** Echa la mochila al embudo, en un chorro de un segundo más o menos. */
   function echa(dt) {
     const q = J.echa; if (!q) return; if (!J.carga.n || Math.hypot(q.x - J.x, q.z - J.z) > 6.2) { J.echa = null; return; }
-    debeEcha += dt * Math.max(60, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = M.alto(q.x, q.z) + 1.2; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.x + (Math.random() - 0.5) * 0.5, by, q.z + (Math.random() - 0.5) * 0.5, 0.45, 1.5, c, 0.6);
+    debeEcha += dt * Math.max(60, J.echaba || (J.echaba = J.carga.n / 1.1)); const n = Math.min(J.carga.n, Math.floor(debeEcha)); if (!n) return; debeEcha -= n; debeVuelo += Math.min(n, 3); const c = J.carga.por.findIndex(Boolean), y = M.alto(J.x, J.z) + J.y + 1.1, by = q.by; for (; debeVuelo >= 1; debeVuelo--) Q.vuela(J.x + J.fx() * 0.5 + (Math.random() - 0.5) * 0.5, y, J.z + J.fz() * 0.5 + (Math.random() - 0.5) * 0.5, q.bx + (Math.random() - 0.5) * 0.4, by, q.bz + (Math.random() - 0.5) * 0.4, 0.45, 1.5, c, 0.6);
     const g = E.vende(J.carga, n); q.pulso = 1; J.oye.echa(n, g, q); if (!J.carga.n) { J.echa = null; J.echaba = 0; }
   }
   /** Bala de recogedor al alcance: se puede echar a la mochila. */
