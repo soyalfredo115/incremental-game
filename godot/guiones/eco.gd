@@ -21,9 +21,12 @@ static func carga() -> void:
 	for m in Datos.d.raices:
 		de_raiz[m.id] = m
 		raiz[m.id] = 0
-	cuenta = { "oro": 0, "topos": 0, "dientes": 0, "cadena": 0, "figuras": [], "segundos": 0.0, "gigantes": [], "arrancadas": 0, "antes": [0, 0.0] }
+	cuenta = cuenta_nueva()
 	for q in Mapa.campos:
 		q.dura0 = q.dura
+
+static func cuenta_nueva() -> Dictionary:
+	return { "oro": 0, "topos": 0, "dientes": 0, "cadena": 0, "figuras": [], "segundos": 0.0, "gigantes": [], "arrancadas": 0, "antes": [0, 0.0] }
 
 static func val(id: String) -> float:
 	return por[id].val[nivel[id]]

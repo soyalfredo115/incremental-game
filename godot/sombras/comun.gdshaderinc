@@ -28,6 +28,7 @@ float racha(vec2 p) { return smoothstep(0.35, 0.8, ruido(p * vec2(0.13, 0.075) -
 vec2 gira(vec2 p, float a) { float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 
 vec3 cielito(vec3 n) { return mix(uLuzSuelo.rgb, uLuzCielo.rgb, n.y * 0.5 + 0.5); }
+vec3 ilumina(vec3 c, vec3 n, float sol) { return c * (uLuzSol.rgb * max(dot(n, uSol.xyz), 0.0) * sol + cielito(n)); } // para lo pequeño que no recibe sombras
 vec4 lejania(float d, float tope) { return vec4(uNiebla.rgb, smoothstep(35.0, 520.0, d) * tope); }
 
 // lleva lo verde al tinte de la estación; b elige entre los dos tintes

@@ -40,6 +40,7 @@ function saca(CAMINOS) {
   d.bichos = R.lista.map((r) => ({ tipo: r.tipo, region: r.region.id, x: r.x0, z: r.z0, precio: r.precio, giro: r.giro })); d.nombreBicho = { segador: R.TIPOS.segador.nombre, recogedor: R.TIPOS.recogedor.nombre, cargador: R.TIPOS.cargador.nombre };
   d.gigantes = K.Gigantes.lista.map((g) => ({ region: g.region.id, x: g.x, z: g.z, vida: g.vida, paga: g.paga, talla: g.talla }));
   d.hallazgos = K.Hallazgos.lista.map((o) => [r4(o.x), r4(o.z), o.campo.i]); d.dientes = K.Sorpresas.dientes.map((o) => [r4(o.x), r4(o.z), o.campo.i, r4(o.alto), r4(o.gira)]);
+  K.escena().traverse((o) => { const at = o.geometry && o.geometry.attributes; if (at && at.iY) d.charcos = Array.from({ length: at.iA.count }, (_, i) => [0, 1, 2, 3].map((k) => r4(at.iA.array[i * 4 + k]))); }); // la luz del suelo de la cueva
   d.estaciones = K.Estaciones.lista.map((s) => ({ nombre: s.nombre, tinte: lin(s.tinte), tinte2: lin(s.tinte2), k: s.k, mata0: lin(s.mata[0]), mata1: lin(s.mata[1]), matak: s.mata[2], sol: lin(s.sol), fuerza: s.fuerza, cielo: lin(s.cielo), suelo: lin(s.suelo), luz: s.luz, cenit: lin(s.cenit), raso: lin(s.raso), nubes: s.nubes, cae: s.cae }));
   d.mosaicos = K.Mosaicos.datos; d.textos = K.Idioma.textos; d.logros = K.Logros.lista.map((l) => ({ id: l.id, nombre: l.nombre, que: l.que, meta: l.n() ? l.n()[1] : 0 }));
 

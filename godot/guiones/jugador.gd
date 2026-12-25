@@ -32,7 +32,14 @@ static var _aviso_lleno := 0.0
 
 static func empieza() -> void:
 	carga = Eco.Carga.new()
-	util = Datos.d.herramientas[0]
+	x = 0.0
+	z = 37.4
+	y = 0.0
+	giro = 0.0
+	cabeceo = -0.32
+	echa = {}
+	tiros.clear()
+	empuna("mano")
 
 static func frente() -> Vector2:
 	return Vector2(-sin(giro), -cos(giro))
@@ -192,7 +199,6 @@ static func _actua() -> void:
 				var d := Vector2(Matas.x[i] - x, Matas.z[i] - z)
 				if d.dot(f) > d.length() * 0.5 and Matas.tiron(i, fu):
 					var a := 0.35 + randf() * 0.7
-					Clima.dora(i)
 					Matas.suelta(i, Matas.x[i] + f.x * a * 0.6 + f.y * a, Matas.z[i] + f.y * a * 0.6 - f.x * a)
 					k += 1
 			Sonido.golpe("guadana")
@@ -246,7 +252,6 @@ static func explota(ax: float, az: float, r: float, f: float, suave := false) ->
 			var dz := Matas.z[i] - az
 			var a := atan2(dz, dx) + (randf() - 0.5) * 0.8
 			var e := sqrt(dx * dx + dz * dz) + r * (0.15 + randf() * 0.45)
-			Clima.dora(i)
 			Matas.suelta(i, ax + cos(a) * e, az + sin(a) * e)
 			k += 1
 	if not suave:

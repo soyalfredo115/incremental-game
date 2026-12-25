@@ -239,6 +239,8 @@ static func tiron(i: int, fuerza: float) -> bool:
 	dano[i] = v
 	var dura: float = Mapa.campos[campo[i]].dura
 	if v >= dura:
+		if Clima.sol.vivo:
+			Clima.dora(i)
 		return true
 	_apunta(i, 0.0, 0.0, 0.0, minf(0.98, v / dura))
 	return false

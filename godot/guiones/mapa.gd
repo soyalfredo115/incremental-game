@@ -36,6 +36,7 @@ static func carga() -> void:
 	for i in puertas.size():
 		var p: Dictionary = puertas[i]
 		p.i = i
+		p.llave = int(p.llave)
 		p.abierta = p.llave < 0
 		p.giro = 1.0 if p.abierta else 0.0
 	redondos.clear()
