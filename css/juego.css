@@ -187,4 +187,13 @@ body.con-mando :focus:not(#mundo) { outline: 3px solid var(--azul); outline-offs
 #final .premio { margin: 18px 0 16px; font: 900 22px Texto, sans-serif; color: var(--verde); }
 #final .aviso { margin: -6px 0 16px; font-size: 15px; color: var(--suave); }
 #final button { min-height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--oro); color: var(--tinta); font: 900 21px Texto, sans-serif; cursor: pointer; }
+/* la demo: la etiqueta del menú y la tarjeta que la cierra, a un lado para que se vea la pradera */
+.demo #menu h1::after { content: 'DEMO'; display: block; width: max-content; position: relative; margin: 8px auto 0; padding: 4px 16px 5px; border-radius: 10px; background: var(--oro); color: var(--tinta); font: 900 20px/1 Texto, sans-serif; letter-spacing: .12em; }
+.demo #verlogros { display: none; }
+#final:has(.fin) { justify-items: end; padding-right: clamp(16px, 7vw, 120px); background: linear-gradient(90deg, transparent 35%, rgb(14 40 42 / .5)); }
+#final .fin { width: min(440px, 100%); }
+#final .fin h2 { margin-top: 0; }
+#final .fin button { display: block; width: 100%; }
+#final .fin .otro { margin-top: 10px; background: var(--papel2); }
+body:has(#final:not([hidden]) .fin) :is(#hud, #letreros) { visibility: hidden; }
 @media (max-width: 720px) and (orientation: portrait) { #cuenta { left: auto; right: 12px; transform: none; width: 46vw; } }

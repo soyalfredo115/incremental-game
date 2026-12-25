@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prueba: ['juego.js mano utiles robots', 'juego.js guardado lleno', 'juego.js dibujo bucle mando', 'sonido.js']
+        prueba: ['juego.js mano utiles robots', 'juego.js guardado lleno', 'juego.js dibujo bucle mando demo', 'sonido.js']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,7 +41,7 @@ jobs:
       - name: Empaquetar
         run: |
           V=0.0.1; [ "$GITHUB_REF_TYPE" = tag ] && V="${GITHUB_REF_NAME#v}"
-          node tools/empaquetar.js "$V"
+          node tools/empaquetar.js "$V"; node tools/empaquetar.js "$V" --demo
       - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright
       - name: Probar
         run: |

@@ -3,7 +3,7 @@
    · El juego se sirve desde cesped://juego/, así su origen no cambia aunque se mueva la carpeta.
    · Steam es opcional (steam.js): sin él se juega igual.
    · F11 o Alt+Intro: pantalla completa. Se recuerda.
-   juego.json trae el nombre, la carpeta de datos y el número de aplicación de Steam. */
+   juego.json trae lo propio de cada versión (la demo lleva el suyo, ver tools/empaquetar.js): el nombre, la carpeta de datos y el número de aplicación de Steam. */
 'use strict';
 const { app, BrowserWindow, Menu, shell, ipcMain, net, protocol, powerSaveBlocker } = require('electron');
 const path = require('path'), fs = require('fs'), { pathToFileURL } = require('url');
@@ -13,6 +13,8 @@ const CONF = require('./juego.json'), JUEGO = path.join(__dirname, 'juego');
 app.setPath('userData', process.env.CESPED_DATOS || path.join(app.getPath('appData'), CONF.carpeta));
 const datos = require('./guardado')(path.join(app.getPath('userData'), 'partida')), steam = require('./steam')(CONF.steamAppId, app);
 if (steam.reinicia) app.exit(0); // se abrió fuera de Steam: Steam lo vuelve a abrir
+
+if (CONF.demo) datos.hereda(process.env.CESPED_DEMO || path.join(app.getPath('appData'), CONF.demo.carpeta, 'partida')); // quien viene de la demo sigue donde estaba
 
 const GPU = app.commandLine;
 GPU.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -48,11 +50,12 @@ function abre() {
 
 const cierra = () => { if (win) win.destroy(); };
 ipcMain.on('guardado', cierra);
-ipcMain.on('datos', (e) => { e.returnValue = { datos: datos.lee(), idioma: steam.idioma() || app.getLocale(), steam: steam.activo }; });
+ipcMain.on('datos', (e) => { e.returnValue = { datos: datos.lee(), idioma: steam.idioma() || app.getLocale(), steam: steam.activo, demo: !!CONF.esDemo, tienda: CONF.tienda > 0 }; });
 ipcMain.on('escribe', (e, clave, texto) => { datos.escribe(clave, texto); });
 ipcMain.on('escribe-ya', (e, clave, texto) => { e.returnValue = datos.escribeYa(clave, texto); });
 ipcMain.on('logro', (e, id) => steam.logro(id));
 ipcMain.on('pantalla', (e, si) => { if (win) win.setFullScreen(!!si); });
+ipcMain.on('tienda', () => { if (CONF.tienda > 0) shell.openExternal(steam.activo ? `steam://store/${CONF.tienda}` : `https://store.steampowered.com/app/${CONF.tienda}`); });
 ipcMain.on('salir', () => { if (win) win.close(); });
 // jugando con mando nadie toca el ratón: que no se apague la pantalla
 ipcMain.on('evento', (e, que) => { if (que === 'juega' && !despierta) despierta = powerSaveBlocker.start('prevent-display-sleep') + 1; else if (que === 'pausa' && despierta) { powerSaveBlocker.stop(despierta - 1); despierta = 0; } });
