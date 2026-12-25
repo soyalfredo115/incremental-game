@@ -10,9 +10,12 @@
   const campo = Q.campo = new Uint8Array(N), estado = Q.estado = new Uint8Array(N), dano = Q.dano = new Uint8Array(N);
 
   /* rejilla de 1 m con listas enlazadas: buscar cerca de un sitio no depende de cuántas matas haya */
-  const GX = M.LIM.x0, GZ = M.LIM.z0, GW = M.LIM.ancho, GH = M.LIM.fondo, TROZO = 12, TW = GW / TROZO, TH = GH / TROZO, cabeza = new Int32Array(GW * GH).fill(-1), sig = new Int32Array(N), ant = new Int32Array(N), celdaDe = new Int32Array(N), trozos = new Array(TW * TH).fill(null);
+  const GX = M.LIM.x0, GZ = M.LIM.z0, GW = M.LIM.ancho, GH = M.LIM.fondo, TROZO = 12, TW = GW / TROZO, TH = GH / TROZO, cabeza = new Int32Array(GW * GH).fill(-1), sig = new Int32Array(N), ant = new Int32Array(N), celdaDe = new Int32Array(N), trozos = new Array(TW * TH).fill(null), nuevos = [];
   const celda = (x, z) => U.lim(Math.floor(z - GZ), 0, GH - 1) * GW + U.lim(Math.floor(x - GX), 0, GW - 1);
-  const ensucia = (c) => { const i = Math.floor(Math.floor(c / GW) / TROZO) * TW + Math.floor((c % GW) / TROZO); (trozos[i] = trozos[i] || { i, sucio: true, p: null, s: null }).sucio = true; };
+  const ensucia = (c) => { const i = Math.floor(Math.floor(c / GW) / TROZO) * TW + Math.floor((c % GW) / TROZO); let t = trozos[i]; if (!t) { t = trozos[i] = { i, sucio: true, p: null, s: null, cuadro: null, np: 0, ns: 0 }; nuevos.push(t); } t.sucio = true; if (t.cuadro) t.cuadro.sucio = true; };
+  /* cuántas matas quedan en pie en cada metro: el terreno lo mira para enseñar el mosaico solo donde está segado */
+  const pies = new Uint8Array(GW * GH); let piesCambian = 0; Q.pies = null;
+  const pisa = (i, n) => { pies[celda(HX[i], HZ[i])] += n; piesCambian++; };
   function mete(i) { const c = celda(X[i], Z[i]); celdaDe[i] = c; ant[i] = -1; sig[i] = cabeza[c]; if (cabeza[c] >= 0) ant[cabeza[c]] = i; cabeza[c] = i; ensucia(c); }
   function saca(i) { const c = celdaDe[i]; if (ant[i] >= 0) sig[ant[i]] = sig[i]; else cabeza[c] = sig[i]; if (sig[i] >= 0) ant[sig[i]] = ant[i]; ensucia(c); }
 
@@ -26,7 +29,7 @@
 
   { let i = 0; const rnd = U.azar(77);
     for (const q of M.campos) { q.primera = i; q.plantadas = q.total; q.sueltas = 0; q.busca = [0, 0];
-      for (let b = 0; b < q.nz; b++) for (let a = 0; a < q.nx; a++) { if (!M.lleva(q, a, b)) continue; HX[i] = X[i] = q.x0 + (a + 0.5 + (b % 2 ? 0.2 : -0.2) + (rnd() - 0.5) * 0.3) * M.PASO; HZ[i] = Z[i] = q.z0 + (b + 0.5 + (rnd() - 0.5) * 0.24) * M.PASO; Y[i] = alto(X[i], Z[i]); giro[i] = rnd() * 6.283; talla[i] = U.mez(0.84, 1.2, rnd()); campo[i] = q.i; mete(i); i++; } } }
+      for (let b = 0; b < q.nz; b++) for (let a = 0; a < q.nx; a++) { if (!M.lleva(q, a, b)) continue; HX[i] = X[i] = q.x0 + (a + 0.5 + (b % 2 ? 0.2 : -0.2) + (rnd() - 0.5) * 0.3) * M.PASO; HZ[i] = Z[i] = q.z0 + (b + 0.5 + (rnd() - 0.5) * 0.24) * M.PASO; Y[i] = alto(X[i], Z[i]); giro[i] = rnd() * 6.283; talla[i] = U.mez(0.84, 1.2, rnd()); campo[i] = q.i; mete(i); pisa(i, 1); i++; } } }
 
   /** Llama a f(i, distancia²) por cada mata de ese estado a menos de r. No cambies nada dentro: apúntalas y luego. */
   Q.cerca = function (x, z, r, est, f) {
@@ -46,21 +49,22 @@
   /** Tira de una mata con esa fuerza. true si sale. */
   Q.tiron = function (i, fuerza) { if (estado[i] !== PLANTADA) return false; dano[i] = Math.min(255, dano[i] + fuerza); if (dano[i] >= M.campos[campo[i]].dura) return true; ensucia(celdaDe[i]); return false; };
   /** Quita la mata del suelo: ahora la lleva quien la ha cogido. Devuelve su campo. */
-  Q.coge = function (i) { const q = M.campos[campo[i]]; if (estado[i] === PLANTADA) { q.plantadas--; cuenta.cortadas++; } else if (estado[i] === SUELTA) q.sueltas--; saca(i); estado[i] = FUERA; q.llevan = (q.llevan || 0) + 1; return q.i; };
+  Q.coge = function (i) { const q = M.campos[campo[i]]; if (estado[i] === PLANTADA) { q.plantadas--; cuenta.cortadas++; pisa(i, -1); } else if (estado[i] === SUELTA) q.sueltas--; saca(i); estado[i] = FUERA; q.llevan = (q.llevan || 0) + 1; return q.i; };
   /** La deja suelta en (x, z), con un salto desde donde estaba. No sale de su región. */
   Q.suelta = function (i, x, z, salto = 1) {
-    const q = M.campos[campo[i]], r = q.r, de = estado[i]; if (de === PLANTADA) { q.plantadas--; cuenta.cortadas++; } if (de !== SUELTA) q.sueltas++; if (de !== FUERA) saca(i);
+    const q = M.campos[campo[i]], r = q.r, de = estado[i]; if (de === PLANTADA) { q.plantadas--; cuenta.cortadas++; pisa(i, -1); } if (de !== SUELTA) q.sueltas++; if (de !== FUERA) saca(i);
     if (r.id === 'laberinto') [x, z] = M.despega(x, z); CX[i] = X[i]; CY[i] = Y[i]; CZ[i] = Z[i]; X[i] = U.lim(x, r.x0 + 0.8, r.x1 - 0.8); Z[i] = U.lim(z, r.z0 + 0.8, r.z1 - 0.8); Y[i] = alto(X[i], Z[i]); T0[i] = salto ? U.comun.uT.value : -99; estado[i] = SUELTA; if (de === PLANTADA) giro[i] += 1.7; mete(i);
   };
   /** Se han vendido n matas del campo c. */
   Q.vende = (c, n) => { const q = M.campos[c]; q.llevan -= n; q.vendidas += n; };
   /** Vuelve a plantar un campo entero. */
-  Q.replanta = function (q) { for (let i = q.primera; i < q.primera + q.total; i++) { if (estado[i] !== FUERA) saca(i); X[i] = HX[i]; Z[i] = HZ[i]; Y[i] = alto(X[i], Z[i]); T0[i] = -99; estado[i] = PLANTADA; dano[i] = 0; mete(i); } q.plantadas = q.total; q.sueltas = q.llevan = q.vendidas = 0; q.hecho = false; };
+  Q.replanta = function (q) { for (let i = q.primera; i < q.primera + q.total; i++) { if (estado[i] !== FUERA) saca(i); if (estado[i] !== PLANTADA) pisa(i, 1); X[i] = HX[i]; Z[i] = HZ[i]; Y[i] = alto(X[i], Z[i]); T0[i] = -99; estado[i] = PLANTADA; dano[i] = 0; mete(i); } q.plantadas = q.total; q.sueltas = q.llevan = q.vendidas = 0; q.hecho = false; };
 
-  /* guardado: un bit por mata plantada, otro por suelta, y dónde está cada suelta, en centímetros */
-  Q.lee = function () { const b = new Uint8Array(N + 7 >> 3), f = new Uint8Array(N + 7 >> 3), s = []; for (let i = 0; i < N; i++) if (estado[i] === PLANTADA) b[i >> 3] |= 1 << (i & 7); else if (estado[i] === SUELTA) { f[i >> 3] |= 1 << (i & 7); s.push(Math.round((X[i] - GX) * 100), Math.round((Z[i] - GZ) * 100)); } return { b, f, s: new Uint8Array(new Uint16Array(s).buffer) }; };
+  /* guardado: un bit por mata plantada, otro por suelta, y dónde está cada suelta: dos bytes con lo que se ha
+     movido de su sitio, en decímetros; si no cabe, un 0 y su posición en centímetros en cuatro */
+  Q.lee = function () { const b = new Uint8Array(N + 7 >> 3), f = new Uint8Array(N + 7 >> 3), s = []; for (let i = 0; i < N; i++) if (estado[i] === PLANTADA) b[i >> 3] |= 1 << (i & 7); else if (estado[i] === SUELTA) { f[i >> 3] |= 1 << (i & 7); const dx = Math.round((X[i] - HX[i]) * 10), dz = Math.round((Z[i] - HZ[i]) * 10); if (Math.abs(dx) < 128 && Math.abs(dz) < 128) s.push(dx + 128, dz + 128); else { const x = Math.round((X[i] - GX) * 100), z = Math.round((Z[i] - GZ) * 100); s.push(0, x & 255, x >> 8, z & 255, z >> 8); } } return { b, f, s: Uint8Array.from(s) }; };
   /** Las que no estén plantadas ni sueltas quedan fuera: quien carga dice cuántas de ellas se vendieron. */
-  Q.pone = function (b, f, s) { const d = new Uint16Array(s.buffer, 0, s.length >> 1); let k = 0; for (let i = 0; i < N; i++) if (!(b[i >> 3] & 1 << (i & 7))) { Q.coge(i); if (f[i >> 3] & 1 << (i & 7)) { M.campos[campo[i]].llevan--; Q.suelta(i, GX + d[k] / 100, GZ + d[k + 1] / 100, 0); k += 2; } } };
+  Q.pone = function (b, f, s, v3) { const d = v3 ? new Uint16Array(s.buffer, 0, s.length >> 1) : null; let k = 0; for (let i = 0; i < N; i++) if (!(b[i >> 3] & 1 << (i & 7))) { Q.coge(i); if (f[i >> 3] & 1 << (i & 7)) { M.campos[campo[i]].llevan--; if (v3) { Q.suelta(i, GX + d[k] / 100, GZ + d[k + 1] / 100, 0); k += 2; } else if (s[k]) { Q.suelta(i, HX[i] + (s[k] - 128) / 10, HZ[i] + (s[k + 1] - 128) / 10, 0); k += 2; } else { Q.suelta(i, GX + (s[k + 1] | s[k + 2] << 8) / 100, GZ + (s[k + 3] | s[k + 4] << 8) / 100, 0); k += 5; } } } };
 
   /* =================================================================== dibujo */
   const ALTO = 0.56; let esc, matP, matS, formas, vuelos, vi = 0; const VUELOS = 700, cono = new THREE.Frustum(), m4 = new THREE.Matrix4();
@@ -118,8 +122,8 @@
   const inst = (v, k) => { const a = new THREE.InstancedBufferAttribute(v, k); a.setUsage(THREE.DynamicDrawUsage); return a; };
   const viste = (geo, f) => { geo.setAttribute('position', f.p); geo.setAttribute('normal', f.n); geo.setAttribute('aDato', f.d); geo.setIndex(f.i); return geo; };
   Q.monta = function (escena) {
-    esc = escena; { const h = {}, natural = (c, s, l) => { c.getHSL(h); return c.clone().setHSL(h.h, h.s * s, h.l * l); }; for (const q of M.campos) { q.base = natural(q.base, 1.1, 0.78); q.punta = natural(q.punta, 1.05, 0.86); } } U.comun.uBase.value = M.campos.map((q) => q.base); U.comun.uPunta.value = M.campos.map((q) => q.punta); matP = material(VPLANTADA); matS = material(VSUELTA);
-    formas = { p: [mata(11, 3, 0.0125, false, 0.13), mata(6, 1, 0.021, false, 0.13), mata(9, 0, 0.055, false, 0.24), mata(9, 0, 0.17, false, 0.5)], s: [mata(8, 2, 0.012, true), mata(5, 1, 0.021, true), mata(6, 0, 0.045, true), mata(5, 0, 0.12, true)] };
+    esc = escena; Q.pies = new THREE.DataTexture(pies, GW, GH, 1028); /* RedFormat */ Q.pies.magFilter = Q.pies.minFilter = THREE.LinearFilter; Q.pies.needsUpdate = true; { const h = {}, natural = (c, s, l) => { c.getHSL(h); return c.clone().setHSL(h.h, h.s * s, h.l * l); }; for (const q of M.campos) { q.base = natural(q.base, 1.1, 0.78); q.punta = natural(q.punta, 1.05, 0.86); } } U.comun.uBase.value = M.campos.map((q) => q.base); U.comun.uPunta.value = M.campos.map((q) => q.punta); matP = material(VPLANTADA); matS = material(VSUELTA);
+    formas = { p: [mata(11, 3, 0.0125, false, 0.13), mata(6, 1, 0.021, false, 0.13), mata(9, 0, 0.055, false, 0.24), mata(6, 0, 0.23, false, 0.5)], s: [mata(8, 2, 0.012, true), mata(5, 1, 0.021, true), mata(6, 0, 0.045, true), mata(5, 0, 0.12, true)] };
     const v = [mata(24, 2, 0.012, true)];
     const g = viste(new THREE.InstancedBufferGeometry(), v[0]); vuelos = ['iDe', 'iA', 'iB'].map((n) => { const a = inst(new Float32Array(VUELOS * 4), 4); g.setAttribute(n, a); return a; }); for (let i = 0; i < VUELOS; i++) vuelos[0].array[i * 4 + 3] = -99; g.instanceCount = VUELOS; const m = new THREE.Mesh(g, material(VVUELO)); m.frustumCulled = false; esc.add(m);
   };
@@ -132,23 +136,48 @@
     const geos = formas[cual].map((f) => { const g = viste(new THREE.InstancedBufferGeometry(), f); for (const [k, a] of at) g.setAttribute(k, a); g.instanceCount = 0; return g; });
     if (c) { c.geos = geos; c.at = at; c.cabe = cabe; c.malla.geometry = geos[0]; } else { const malla = new THREE.Mesh(geos[0], cual === 'p' ? matP : matS); malla.frustumCulled = false; malla.matrixAutoUpdate = false; esc.add(malla); c = t[cual] = { geos, at, cabe, malla }; } return c;
   }
+  /** Escribe la mata i en el hueco o de una capa. */
+  function apunta(c, o, i, s) { const A = c.at[0][1].array, B = c.at[1][1].array; A[o] = X[i]; A[o + 1] = Y[i]; A[o + 2] = Z[i]; A[o + 3] = giro[i]; B[o] = talla[i]; B[o + 1] = (i * 0.6180339) % 1; B[o + 2] = campo[i]; B[o + 3] = s ? 0 : dano[i] / M.campos[campo[i]].dura; if (s) { const C = c.at[2][1].array; C[o] = CX[i]; C[o + 1] = CY[i]; C[o + 2] = CZ[i]; C[o + 3] = T0[i]; } }
+  const sube = (c, n) => { for (const [, a] of c.at) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; } };
   function rehace(t) {
     t.sucio = false; const a0 = (t.i % TW) * TROZO, b0 = Math.floor(t.i / TW) * TROZO; let np = 0, ns = 0;
     for (let b = b0; b < b0 + TROZO; b++) for (let a = a0; a < a0 + TROZO; a++) for (let i = cabeza[b * GW + a]; i >= 0; i = sig[i]) if (estado[i]) ns++; else np++;
     t.np = np; t.ns = ns; const cuenta = [[0, 0, 0], [0, 0, 0]];
     for (let b = b0; b < b0 + TROZO; b++) for (let a = a0; a < a0 + TROZO; a++) for (let i = cabeza[b * GW + a]; i >= 0; i = sig[i]) cuenta[estado[i]][clase(i)]++;
-    const va = cuenta.map((q) => [0, q[0], q[0] + q[1]]); t.hasta = cuenta.map((q) => [q[0] + q[1] + q[2], q[0] + q[1] + q[2], q[0] + q[1], q[0]]); const P = np || t.p ? capa(t, 'p', np) : null, S = ns || t.s ? capa(t, 's', ns) : null, pa = P && P.at[0][1].array, pb = P && P.at[1][1].array, sa = S && S.at[0][1].array, sb = S && S.at[1][1].array, sc = S && S.at[2][1].array;
+    const va = cuenta.map((q) => [0, q[0], q[0] + q[1]]); t.hasta = cuenta.map((q) => [q[0] + q[1] + q[2], q[0] + q[1] + q[2], q[0] + q[1], q[0]]); const P = np || t.p ? capa(t, 'p', np) : null, S = ns || t.s ? capa(t, 's', ns) : null;
     for (let b = b0; b < b0 + TROZO; b++) for (let a = a0; a < a0 + TROZO; a++) for (let i = cabeza[b * GW + a]; i >= 0; i = sig[i]) {
-      const s = estado[i], A = s ? sa : pa, B = s ? sb : pb, o = va[s][clase(i)]++ * 4; A[o] = X[i]; A[o + 1] = Y[i]; A[o + 2] = Z[i]; A[o + 3] = giro[i]; B[o] = talla[i]; B[o + 1] = (i * 0.6180339) % 1; B[o + 2] = campo[i]; B[o + 3] = s ? 0 : dano[i] / M.campos[campo[i]].dura; if (s) { sc[o] = CX[i]; sc[o + 1] = CY[i]; sc[o + 2] = CZ[i]; sc[o + 3] = T0[i]; }
+      const s = estado[i]; apunta(s ? S : P, va[s][clase(i)]++ * 4, i, s === SUELTA);
     }
-    for (const [c, n, h] of [[P, np, t.hasta[0]], [S, ns, t.hasta[1]]]) if (c) { for (const [, a] of c.at) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; } c.geos.forEach((g, k) => { g.instanceCount = h[k]; }); }
+    for (const [c, n, h] of [[P, np, t.hasta[0]], [S, ns, t.hasta[1]]]) if (c) { sube(c, n); c.geos.forEach((g, k) => { g.instanceCount = h[k]; }); }
   }
-  const bola = new THREE.Sphere(new THREE.Vector3(), 10);
+  /* Más allá de cal.lejos se juntan 4 × 4 trozos en un cuadro que solo lleva las matas de clase 0:
+     el horizonte entero sale en unas pocas llamadas. Un cuadro cambiado se rehace, como mucho, una vez por segundo. */
+  const LADO = 4, CW = Math.ceil(TW / LADO), CH = Math.ceil(TH / LADO), cuadros = []; for (let i = 0; i < CW * CH; i++) cuadros.push({ i, trozos: [], sucio: true, rehecho: -9, p: null, s: null, np: 0, ns: 0, ve: false });
+  const cuadroDe = (i) => cuadros[Math.floor(Math.floor(i / TW) / LADO) * CW + Math.floor((i % TW) / LADO)];
+  function rehaceCuadro(q) {
+    q.sucio = false; q.rehecho = performance.now(); let np = 0, ns = 0; const l = [];
+    for (const t of q.trozos) { const a0 = (t.i % TW) * TROZO, b0 = Math.floor(t.i / TW) * TROZO; for (let b = b0; b < b0 + TROZO; b++) for (let a = a0; a < a0 + TROZO; a++) for (let i = cabeza[b * GW + a]; i >= 0; i = sig[i]) if (!clase(i)) { l.push(i); if (estado[i]) ns++; else np++; } }
+    q.np = np; q.ns = ns; const P = np || q.p ? capa(q, 'p', np) : null, S = ns || q.s ? capa(q, 's', ns) : null; let p = 0, s = 0; for (const i of l) { if (estado[i]) apunta(S, s++ * 4, i, true); else apunta(P, p++ * 4, i, false); }
+    if (P) sube(P, np); if (S) sube(S, ns); for (const c of [P, S]) if (c) c.geos[3].instanceCount = c === P ? np : ns;
+  }
+  const bola = new THREE.Sphere(new THREE.Vector3(), 10), bolon = new THREE.Sphere(new THREE.Vector3(), LADO * TROZO * 0.71 + 5), pendientes = [], porLejos = (a, b) => a.d - b.d;
+  const ensena = (t, ver, l) => { for (let k = 0; k < 2; k++) { const c = k ? t.s : t.p; if (c) { c.malla.visible = ver && (k ? t.ns : t.np) > 0; c.malla.geometry = c.geos[l]; } } };
+  /** Milisegundos por fotograma para rehacer trozos; lo que no quepa espera al siguiente, de cerca a lejos. */
+  Q.plazo = 4;
+  let piesT = 0;
   Q.dibuja = function (cam, cal) {
-    cono.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const c = cam.position;
-    for (const t of trozos) {
-      if (!t) continue; const x = GX + ((t.i % TW) + 0.5) * TROZO, z = GZ + (Math.floor(t.i / TW) + 0.5) * TROZO; if (t.y === undefined) t.y = M.alto(x, z) + 0.4; bola.center.set(x, t.y, z); const ver = cono.intersectsSphere(bola); if (ver && t.sucio) rehace(t);
-      const d = Math.max(0, bola.center.distanceTo(c) - 8), l = d < cal.cerca ? 0 : d < cal.medio ? 1 : d < cal.lejos ? 2 : 3; for (const [k, n] of [['p', t.np], ['s', t.ns]]) if (t[k]) { t[k].malla.visible = ver && n > 0; t[k].malla.geometry = t[k].geos[l]; }
+    if (piesCambian && Q.pies && performance.now() - piesT > 120) { piesT = performance.now(); piesCambian = 0; Q.pies.needsUpdate = true; }
+    cono.setFromProjectionMatrix(m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const c = cam.position, t0 = performance.now(); pendientes.length = 0;
+    if (nuevos.length) { for (const t of nuevos) { const q = cuadroDe(t.i); q.trozos.push(t); t.cuadro = q; t.x = GX + ((t.i % TW) + 0.5) * TROZO; t.z = GZ + (Math.floor(t.i / TW) + 0.5) * TROZO; t.y = M.alto(t.x, t.z) + 0.4; q.sucio = true; } nuevos.length = 0; }
+    for (const q of cuadros) {
+      if (!q.trozos.length) continue; const x = GX + ((q.i % CW) + 0.5) * LADO * TROZO, z = GZ + (Math.floor(q.i / CW) + 0.5) * LADO * TROZO, lado = LADO * TROZO / 2; if (q.y === undefined) q.y = M.alto(x, z); bolon.center.set(x, q.y, z);
+      const dist = Math.hypot(Math.max(0, Math.abs(x - c.x) - lado), Math.max(0, Math.abs(z - c.z) - lado)), lejos = dist > cal.lejos, ver = dist < cal.horizonte && cono.intersectsSphere(bolon);
+      if (ver && lejos) { if (q.sucio && (q.rehecho < 0 || (t0 - q.rehecho > 1000 && performance.now() - t0 < Q.plazo))) rehaceCuadro(q); ensena(q, true, 3); q.ve = true; } else if (q.ve) { ensena(q, false, 3); q.ve = false; }
+      for (const t of q.trozos) {
+        bola.center.set(t.x, t.y, t.z); const si = ver && !lejos && cono.intersectsSphere(bola), d = Math.max(0, bola.center.distanceTo(c) - 8); if (si && t.sucio) { t.d = d; pendientes.push(t); }
+        ensena(t, si, d < cal.cerca ? 0 : d < cal.medio ? 1 : d < cal.lejos ? 2 : 3); t.nivel = d < cal.cerca ? 0 : d < cal.medio ? 1 : d < cal.lejos ? 2 : 3;
+      }
     }
+    pendientes.sort(porLejos); for (const t of pendientes) { rehace(t); ensena(t, true, t.nivel); if (performance.now() - t0 > Q.plazo) break; }
   };
 })();

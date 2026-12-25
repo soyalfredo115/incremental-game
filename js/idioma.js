@@ -5,12 +5,13 @@
 (function () {
   const L = K.Idioma = { id: 'es', nombres: { es: 'Español', en: 'English' }, textos: {}, faltan: new Set() };
   L.pon = (id) => { if (id === 'auto' || !L.nombres[id]) { const s = String(K.Plat.idioma()).slice(0, 2).toLowerCase(); id = L.nombres[s] ? s : 'en'; } L.id = id; document.documentElement.lang = id; };
-  K.TITULO = 'Lawnderland'; // el nombre del juego: solo está aquí y en el <title> de index.html. Igual en todos los idiomas
+  K.TITULO = 'Lawnderland'; // el nombre del juego: está aquí, en el <title> de index.html y dibujado en imagenes/logo.webp. Igual en todos los idiomas
   K.tr = (t, ...v) => { if (L.id !== 'es') { const q = L.textos[L.id][t]; if (q !== undefined) t = q; else if (t && /\p{L}{2}/u.test(t)) L.faltan.add(t); } return v.length ? t.replace(/\{(\d)\}/g, (m, i) => v[i]) : t; };
   L.textos.en = {
     'Cargando…': 'Loading…', 'Continuar': 'Continue', 'Jugar': 'Play', 'Empezar de nuevo': 'New game', '¿Borrar la partida?': 'Erase your save?', 'Ajustes': 'Settings', 'Salir': 'Quit', 'Logros': 'Achievements', 'Cerrar': 'Close',
     'Calidad': 'Quality', 'Automática': 'Automatic', 'Mínima': 'Lowest', 'Baja': 'Low', 'Media': 'Medium', 'Alta': 'High', 'Música': 'Music', 'Sonido': 'Sound', 'Sensibilidad': 'Sensitivity', 'Ver FPS': 'Show FPS', 'Idioma': 'Language', 'Automático': 'Automatic', 'Mejoras': 'Upgrades',
     'mínima': 'lowest', 'baja': 'low', 'media': 'medium', 'alta': 'high',
+    'Límite de FPS': 'FPS limit', 'Campo de visión': 'Field of view', 'Pantalla completa': 'Full screen', 'Invertir vertical': 'Invert vertical', 'Vibración': 'Vibration', 'Teclas': 'Key bindings', 'Restablecer': 'Reset', 'Adelante': 'Forward', 'Atrás': 'Back', 'Izquierda': 'Left', 'Derecha': 'Right', 'Herramienta siguiente': 'Next tool', 'Herramienta anterior': 'Previous tool', 'Espacio': 'Space', 'Mayús': 'Shift', 'Mayús der.': 'Right Shift', 'Ctrl der.': 'Right Ctrl', 'Intro': 'Enter', 'Retroceso': 'Backspace',
     'Este equipo no puede mostrar 3D': 'This device cannot show 3D', 'Prueba a activar la aceleración de gráficos del navegador, o con otro navegador.': 'Try turning on graphics acceleration in your browser, or use another browser.',
     'Usar': 'Use', 'Arrancar': 'Pull', 'Cambiar': 'Switch', 'Saltar': 'Jump', 'Pausa': 'Pause', 'Vender': 'Sell', 'Arreglar': 'Fix', 'Abrir': 'Open', 'Coger': 'Take', 'Comprar': 'Buy', 'Beber': 'Drink', 'Reparar': 'Repair', 'Empezar': 'Begin', 'Poner': 'Place',
     'Tu navegador está dibujando sin la tarjeta gráfica y por eso irá muy lento. En Chrome o Edge abre Configuración, Sistema, activa la aceleración de gráficos y reinicia el navegador.': 'Your browser is drawing without the graphics card, so the game will be very slow. In Chrome or Edge open Settings, System, turn on graphics acceleration and restart the browser.',

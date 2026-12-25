@@ -40,6 +40,6 @@
       // cenefa de dientes por todo el borde
       const c1 = C[['coral', 'azul', 'rojo', 'verde'][i % 4]], c2 = C[['oro', 'coral', 'cielo', 'oro'][i % 4]]; g.fillStyle = c1; for (const [x, y, a, h] of [[0, 0, d.nx, b], [0, d.nz - b, d.nx, b], [0, 0, b, d.nz], [d.nx - b, 0, b, d.nz]]) g.fillRect(x, y, a, h); g.fillStyle = c2; for (let x = 0; x < d.nx; x += b * 4) { g.fillRect(x, b, b * 2, b); g.fillRect(x, d.nz - 2 * b, b * 2, b); } for (let y = 0; y < d.nz; y += b * 4) { g.fillRect(b, y, b, b * 2); g.fillRect(d.nx - 2 * b, y, b, b * 2); } g.restore();
     });
-    const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t;
+    const t = new THREE.CanvasTexture(cv); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = 1003 /* NearestFilter */; t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; return t;
   };
 })();

@@ -53,7 +53,7 @@
   R.monta = (escena) => { esc = escena; R.lista.forEach(haz); };
   R.dibuja = function (cam, dt) {
     const t = U.comun.uT.value; for (const r of R.lista) {
-      const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z); r.visto = d < 60; r.g.visible = d < 72; r.cosa.x = r.x; r.cosa.z = r.z; r.cosa.lejos = r.bien ? 6 : 24; if (!r.g.visible) continue;
+      const d = Math.hypot(r.x - cam.position.x, r.z - cam.position.z); r.visto = d < 60; r.g.visible = d < 72 * K.Rend.cal.cosas; r.cosa.x = r.x; r.cosa.z = r.z; r.cosa.lejos = r.bien ? 6 : 24; if (!r.g.visible) continue;
       r.bienVe = U.hacia(r.bienVe || 0, r.bien ? 1 : 0, dt / 0.6); const k = r.bienVe; r.g.position.set(r.x, M.alto(r.x, r.z), r.z); r.g.rotation.set(0, r.giro, r.bien ? 0 : 0.16); r.b.colores.forEach((q, i) => q.color.copy(r.sano[i]).lerp(roto, (1 - k) * 0.7));
       const anda = Math.min(1, (r.vel || 0) / 1.5), b = r.b, p = r.paso * 5; b.cuerpo.position.y = r.bien ? Math.abs(Math.sin(p)) * 0.025 * anda + Math.sin(t * 2.4 + r.i) * 0.008 : -0.1; b.cuerpo.rotation.set(r.trabaja > 0 ? Math.sin(t * 24) * 0.025 : 0, 0, Math.sin(p) * 0.05 * anda); b.cabeza.rotation.set(r.bien ? 0 : 0.4, r.bien ? Math.sin(t * 0.9 + r.i * 2) * 0.25 : 0.35, 0);
       for (const q of b.patas) { const u = q.userData, f = p + u.f; q.rotation.set(0, u.a + Math.sin(f) * 0.38 * anda, u.l * Math.max(0, Math.cos(f)) * 0.28 * anda + (r.bien ? 0 : u.l * 0.2)); } b.llave.rotation.y += dt * (r.bien ? 1.6 + 5 * anda + (r.trabaja > 0 ? 5 : 0) : 0);

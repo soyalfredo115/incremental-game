@@ -2,7 +2,7 @@
    Aspecto pintado: verdes vivos, luz cálida, tierra a pinceladas y madera con veta. Todo está hecho con geometría, sin imágenes. */
 'use strict';
 (function () {
-  const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = []; let cielo, sol;
+  const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = [], arboledas = []; let cielo, sol;
   const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6], [-19.5, -57, -44, -57, 1.4], [-44, -57, -53, -62, 1.4]];
 
   function hazCielo(esc) {
@@ -27,11 +27,11 @@
 
   function hazSuelo(esc) {
     const g = new THREE.PlaneGeometry(530, 500, 265, 250); g.rotateX(-Math.PI / 2); g.translate(M.LIM.cx, 0, M.LIM.cz); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, M.alto(p.getX(i), p.getZ(i)) - (M.campoEn(p.getX(i), p.getZ(i)) ? 0.02 : 0)); g.computeVertexNormals();
-    const m = new THREE.MeshLambertMaterial(); u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uMos = { value: K.Mosaicos.pinta() }; u.uHoja = { value: K.Mosaicos.datos.map((d) => new THREE.Vector4(d.x, d.y, d.nx, d.nz)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) };
+    const m = new THREE.MeshLambertMaterial(); u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uPies = { value: K.Matas.pies }; u.uMos = { value: K.Mosaicos.pinta() }; u.uHoja = { value: K.Mosaicos.datos.map((d) => new THREE.Vector4(d.x, d.y, d.nx, d.nz)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position.xz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec2 vP; uniform vec4 uCampo[${M.campos.length}], uHoja[${M.campos.length}], uCam[${CAMINOS.length}]; uniform sampler2D uMos; uniform float uAn[${CAMINOS.length}];
+        varying vec2 vP; uniform vec4 uCampo[${M.campos.length}], uHoja[${M.campos.length}], uCam[${CAMINOS.length}]; uniform sampler2D uMos, uPies; uniform float uAn[${CAMINOS.length}];
         float dado(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dado(i), dado(i + vec2(1.0, 0.0)), f.x), mix(dado(i + vec2(0.0, 1.0)), dado(i + vec2(1.0, 1.0)), f.x), f.y); }
         ${U.CESPED}
@@ -53,7 +53,7 @@
           d = min(d, length((p - vec2(0.0, -2.0)) * vec2(0.8, 1.0)) - 7.0) + on; c = mix(c, tierra(p, vec3(0.30, 0.165, 0.085), vec3(0.50, 0.315, 0.18), 0.55), smoothstep(0.35, -0.35, d) * 0.96);
           float q = 9.0; for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = abs(p - uCampo[i].xy) - uCampo[i].zw + 0.5; q = min(q, length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.5); }
           c = mix(c, tierra(p + 40.0, vec3(0.165, 0.070, 0.032), vec3(0.330, 0.160, 0.078), 0.34), smoothstep(0.12, -0.28, q + on * 0.6));
-          for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = p - uCampo[i].xy, h = uCampo[i].zw - 0.45; if (abs(e.x) < h.x && abs(e.y) < h.y) return baldosas((e + h) / (2.0 * h), 2.0 * h, uHoja[i], c, p); }
+          for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = p - uCampo[i].xy, h = uCampo[i].zw - 0.45; if (abs(e.x) < h.x && abs(e.y) < h.y) { float pie = texture2D(uPies, (p - vec2(${M.LIM.x0}.0, ${M.LIM.z0}.0)) / vec2(${M.LIM.ancho}.0, ${M.LIM.fondo}.0)).r * 10.2; return pie > 0.62 ? c : mix(baldosas((e + h) / (2.0 * h), 2.0 * h, uHoja[i], c, p), c, smoothstep(0.25, 0.62, pie + (ruido(p * 3.0) - 0.5) * 0.3)); } }
           return c;
         }`).replace('#include <color_fragment>', 'diffuseColor.rgb = terreno(vP);');
     };
@@ -80,10 +80,10 @@
   }
 
   /** Reparte copias por cuadros de `lado` metros: así solo se dibujan las que se ven. sitios: [x, z, …]; coloca(sitio, objeto, color, azar).
-      lejos: metros a partir de los que ya no se dibuja. */
-  function esparce(esc, geo, mat, sitios, coloca, sombra, lejos, lado = 48) {
+      lejos: metros a partir de los que ya no se dibuja. sencilla: figura que se pone más allá de cal.arboles. */
+  function esparce(esc, geo, mat, sitios, coloca, sombra, lejos, lado = 48, sencilla = null) {
     const cuadros = new Map(), o = new THREE.Object3D(), c = new THREE.Color(), rnd = U.azar(sitios.length); for (const s of sitios) { const k = Math.floor(s[0] / lado) + ',' + Math.floor(s[1] / lado); (cuadros.get(k) || cuadros.set(k, []).get(k)).push(s); }
-    for (const l of cuadros.values()) { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((s, i) => { coloca(s, o, c, rnd); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); }); m.castShadow = m.receiveShadow = sombra; m.computeBoundingSphere(); esc.add(m); if (lejos) menudos.push([m, lejos]); }
+    for (const l of cuadros.values()) { const m = new THREE.InstancedMesh(geo, mat, l.length); l.forEach((s, i) => { coloca(s, o, c, rnd); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c); }); m.castShadow = m.receiveShadow = sombra; m.computeBoundingSphere(); esc.add(m); if (lejos) menudos.push([m, lejos]); if (sencilla) arboledas.push([m, geo, sencilla]); }
   }
 
   /** Valla de troncos redondos por el borde de cada región, con hueco en las puertas. */
@@ -92,8 +92,9 @@
     const tramo = (x0, z0, x1, z1) => { const c = (x0 + x1) + ',' + (z0 + z1); if (vistos.has(c) || hueco((x0 + x1) / 2, (z0 + z1) / 2)) return; vistos.add(c); for (const [x, z] of [[x0, z0], [x1, z1]]) if (!vistos.has(x + '_' + z)) { vistos.add(x + '_' + z); postes.push([x, z]); } largos.push([x0, z0, x1, z1]); };
     for (const r of M.regiones) { for (let x = r.x0; x < r.x1; x += 2) { tramo(x, r.z0, x + 2, r.z0); tramo(x, r.z1, x + 2, r.z1); } for (let z = r.z0; z < r.z1; z += 2) { tramo(r.x0, z, r.x0, z + 2); tramo(r.x1, z, r.x1, z + 2); } }
     const madera = U.mate(0xffffff, { veta: true }), a = U.color(0.66, 0.42, 0.25), b = U.color(0.48, 0.30, 0.18), rieles = []; for (const [x0, z0, x1, z1] of largos) for (const k of [0, 1, 2]) rieles.push([(x0 + x1) / 2, (z0 + z1) / 2, x0, z0, x1, z1, k]);
-    esparce(esc, U.veta(U.caja(0.17, 1.35, 0.17, 0.03, 1)), madera, postes, ([x, z], o, c, rnd) => { o.position.set(x, M.alto(x, z) + 0.5, z); o.rotation.set((rnd() - 0.5) * 0.06, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.1); c.copy(a).lerp(b, rnd() * 0.6); }, true);
-    esparce(esc, U.veta(U.caja(1, 0.13, 0.05, 0.015, 1)), madera, rieles, ([x, z, x0, z0, x1, z1, k], o, c, rnd) => { const h0 = M.alto(x0, z0), h1 = M.alto(x1, z1); o.position.set(x, (h0 + h1) / 2 + 0.32 + k * 0.34, z); o.rotation.set(0, -Math.atan2(z1 - z0, x1 - x0), Math.atan2(h1 - h0, 2) + (rnd() - 0.5) * 0.05, 'YZX'); o.scale.set(2.05, 1, 1); c.copy(a).lerp(b, rnd() * 0.7); }, true);
+    const lisa = (x, y, z) => U.veta(new THREE.BoxGeometry(x, y, z)); // de lejos, sin cantos redondos
+    esparce(esc, U.veta(U.caja(0.17, 1.35, 0.17, 0.03, 1)), madera, postes, ([x, z], o, c, rnd) => { o.position.set(x, M.alto(x, z) + 0.5, z); o.rotation.set((rnd() - 0.5) * 0.06, (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.1); c.copy(a).lerp(b, rnd() * 0.6); }, true, 0, 48, lisa(0.17, 1.35, 0.17));
+    esparce(esc, U.veta(U.caja(1, 0.13, 0.05, 0.015, 1)), madera, rieles, ([x, z, x0, z0, x1, z1, k], o, c, rnd) => { const h0 = M.alto(x0, z0), h1 = M.alto(x1, z1); o.position.set(x, (h0 + h1) / 2 + 0.32 + k * 0.34, z); o.rotation.set(0, -Math.atan2(z1 - z0, x1 - x0), Math.atan2(h1 - h0, 2) + (rnd() - 0.5) * 0.05, 'YZX'); o.scale.set(2.05, 1, 1); c.copy(a).lerp(b, rnd() * 0.7); }, true, 0, 48, lisa(1, 0.13, 0.05));
   }
 
   /** Reparte sitios fuera de las regiones (o dentro, lejos de campos y caminos). */
@@ -155,8 +156,8 @@
     const cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7), q = U.comun; sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
     const c = sol.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   };
-  E.calidad = (cal) => { if (!sol) return; sol.castShadow = cal.sombra > 0; if (cal.sombra && sol.shadow.mapSize.x !== cal.sombra) { sol.shadow.mapSize.set(cal.sombra, cal.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } };
+  E.calidad = (cal) => { if (!sol) return; const o = sol.shadow.camera; if (o.right !== cal.radio) { o.left = o.bottom = -cal.radio; o.right = o.top = cal.radio; o.updateProjectionMatrix(); } sol.castShadow = cal.sombra > 0; if (cal.sombra && sol.shadow.mapSize.x !== cal.sombra) { sol.shadow.mapSize.set(cal.sombra, cal.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } };
   /** El sol va con la cámara, a saltos, para que las sombras no tiemblen. */
   const frente = new THREE.Vector3();
-  E.dibuja = function (cam) { for (const [m, l] of menudos) m.visible = m.boundingSphere.center.distanceTo(cam.position) < l + 20; cielo.position.copy(cam.position); const q = U.comun, mapa = sol.castShadow && sol.shadow.map; q.uSomK.value = mapa ? 1 : 0; if (mapa) { q.uSom.value = mapa.texture; q.uSomM.value = sol.shadow.matrix; } cam.getWorldDirection(frente); const x = Math.round((cam.position.x + frente.x * 14) / 2) * 2, z = Math.round((cam.position.z + frente.z * 14) / 2) * 2, y = M.alto(x, z); sol.target.position.set(x, y, z); sol.position.set(x, y, z).addScaledVector(U.comun.uSol.value, 60); };
+  E.dibuja = function (cam) { for (const [m, a, b] of arboledas) m.geometry = m.boundingSphere.center.distanceTo(cam.position) - m.boundingSphere.radius > K.Rend.cal.arboles ? b : a; for (const [m, l] of menudos) m.visible = m.boundingSphere.center.distanceTo(cam.position) < l + 20; cielo.position.copy(cam.position); const q = U.comun, mapa = sol.castShadow && sol.shadow.map; q.uSomK.value = mapa ? 1 : 0; if (mapa) { q.uSom.value = mapa.texture; q.uSomM.value = sol.shadow.matrix; } cam.getWorldDirection(frente); const x = Math.round((cam.position.x + frente.x * 14) / 2) * 2, z = Math.round((cam.position.z + frente.z * 14) / 2) * 2, y = M.alto(x, z); sol.target.position.set(x, y, z); sol.position.set(x, y, z).addScaledVector(U.comun.uSol.value, 60); };
 })();
