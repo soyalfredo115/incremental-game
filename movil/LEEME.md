@@ -4,7 +4,7 @@ Capacitor envuelve el mismo juego de la raíz del repositorio; aquí no hay copi
 
 - `prepara.js` copia el juego a `www/` y hace que `nativo.js` cargue la partida del teléfono antes que el resto.
 - `nativo.js` define `window.PLATAFORMA`: partida en un archivo de la aplicación, vibración y botón de atrás.
-- `icono.js` dibuja los iconos y las pantallas de carga.
+- `icono.js` saca de `arte/` los iconos y las pantallas de carga.
 - `../js/tactil.js` y `../css/tactil.css`: controles y pantalla pequeña. Sirven también en el navegador del teléfono.
 
 El identificador `com.cortarcesped.juego` no se puede cambiar después de publicar. El nombre visible sí: `capacitor.config.json`,
