@@ -3,12 +3,19 @@
 set -euo pipefail
 apk=$1; sal=$2; mkdir -p "$sal"; id=com.cortarcesped.juego.pruebas
 export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+# en GitHub, avdmanager y emulator no miran por su cuenta la misma carpeta
+export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 imagen='system-images;android-35;google_apis;x86_64'
 (yes || true) 2> /dev/null | sdkmanager --install "$imagen" emulator platform-tools > /dev/null
 echo no | avdmanager create avd -n prueba -k "$imagen" -d pixel_6 --force
 emulator -avd prueba -no-window -no-audio -no-boot-anim -no-snapshot -memory 4096 -gpu swiftshader_indirect > "$sal/emulador.txt" 2>&1 &
-trap 'timeout 20 adb logcat -d > "$sal/registro.txt" 2>/dev/null || true; adb emu kill > /dev/null 2>&1 || true' EXIT
-timeout 400 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+emu=$!
+trap 'tail -n 40 "$sal/emulador.txt"; timeout 20 adb logcat -d > "$sal/registro.txt" 2>/dev/null || true; adb emu kill > /dev/null 2>&1 || true' EXIT
+for ((i = 0; i < 200; i++)); do
+  kill -0 $emu 2> /dev/null || { echo 'El emulador se cerró al arrancar'; exit 1; }
+  [ "$(timeout 10 adb shell getprop sys.boot_completed 2> /dev/null | tr -d '\r')" = 1 ] && break; sleep 2
+done
+[ $i -lt 200 ] || { echo 'El emulador no terminó de arrancar'; exit 1; }
 timeout 120 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
