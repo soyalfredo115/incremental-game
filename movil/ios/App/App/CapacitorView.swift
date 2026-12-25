@@ -3,7 +3,6 @@ import Capacitor
 
 /// Pantalla completa: los gestos del borde piden dos pasadas para no salir del juego sin querer.
 class PantallaJuego: CAPBridgeViewController {
-    override var prefersHomeIndicatorAutoHidden: Bool { false }
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { .all }
 
     override func viewWillAppear(_ animated: Bool) {
