@@ -70,6 +70,6 @@ Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa nivele
 
 ## Pruebas
 
-`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle]` (necesita Playwright con Chromium).
+`node tests/juego.js [mano] [utiles] [robots] [guardado] [dibujo] [bucle] [mando] [lleno] [tactil]` (necesita Playwright con Chromium).
 `node tests/sonido.js` prueba el sonido, y `node tools/sonido/exporta.js <carpeta> [canción | canciones | trailer | efectos]` lo saca a WAV.
 Con `index.html?prueba=1` el bucle no arranca: `K.paso(dt)` avanza y `K.pinta()` dibuja. Para ver un nivel: `?calidad=media`.

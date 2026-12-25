@@ -12,8 +12,8 @@ node ../tools/empaquetar.js 1.0.0 --plataforma=win32   # el de Windows desde otr
 node ../tests/escritorio.js                   # prueba el ejecutable
 ```
 
-`.github/workflows/pc.yml` hace y prueba los de Windows y Linux en cada pull request y al subir una etiqueta
-`v1.0.0`; quedan en Actions, en Artifacts.
+`.github/workflows/pc.yml` hace y prueba los de Windows y Linux en cada pull request. Al subir una etiqueta
+`v1.0.0` o lanzarlo a mano, además quedan guardados 3 días en Actions, en Artifacts.
 
 ## Dónde se guarda
 

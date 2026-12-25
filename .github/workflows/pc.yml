@@ -1,10 +1,13 @@
-# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts.
+# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts si se lanza a mano o con una versión (v1.0.0).
 name: PC
 on:
   pull_request:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -14,13 +17,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partes: ['mano utiles robots', 'guardado lleno', 'dibujo bucle mando']
+        prueba: ['juego.js mano utiles robots', 'juego.js guardado lleno', 'juego.js dibujo bucle mando', 'sonido.js']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
-      - run: node tests/juego.js ${{ matrix.partes }}
+      - run: node tests/${{ matrix.prueba }}
   programa:
     strategy:
       fail-fast: false
@@ -44,7 +47,8 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node tests/escritorio.js; else node tests/escritorio.js; fi
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' # pesan 275 MB por vez y en un repositorio privado el espacio incluido son 500 MB
         with:
           name: Lawnderland-${{ runner.os }}
           path: dist/paquetes
-          retention-days: 14
+          retention-days: 3

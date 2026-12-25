@@ -5,13 +5,11 @@ on:
   push:
     branches: [claude/project-thread-p5lukq, claude/project-thread-kalgj2]
     paths: ['index.html', 'css/**', 'js/**', 'fuentes/**', 'sonidos/**', 'imagenes/**', 'movil/**', '.github/workflows/movil.yml']
-concurrency:
-  group: app-movil-${{ github.ref }}
-  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
   android:
+    concurrency: { group: 'android-${{ github.ref }}', cancel-in-progress: true }
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -33,7 +31,7 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab ../../salida/lawnderland-sin-firmar.aab
           ls -la ../../salida
       - uses: actions/upload-artifact@v4
-        with: { name: android, path: salida }
+        with: { name: android, path: salida, retention-days: 3 }
   emulador:
     needs: [android]
     runs-on: ubuntu-latest
@@ -49,14 +47,17 @@ jobs:
           bash movil/pruebas/emulador-android.sh salida/lawnderland-pruebas.apk capturas
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: capturas-android, path: capturas }
+        with: { name: capturas-android, path: capturas, retention-days: 3 }
       - if: always()
         run: |
           python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pillow
           /tmp/py/bin/python movil/pruebas/al-registro.py capturas
+  # un minuto de Mac cuesta diez veces más que uno de Linux: solo a mano o si el mensaje del commit lleva [iphone]
   iphone:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[iphone]')
+    concurrency: { group: 'iphone-${{ github.ref }}', cancel-in-progress: true }
     runs-on: macos-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -73,7 +74,7 @@ jobs:
         run: bash movil/pruebas/simulador-iphone.sh movil/ios/App/build/Build/Products/Debug-iphonesimulator/App.app capturas
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: capturas-iphone, path: capturas }
+        with: { name: capturas-iphone, path: capturas, retention-days: 3 }
       - if: always()
         run: |
           python3 -m venv /tmp/py && /tmp/py/bin/pip -q install pillow

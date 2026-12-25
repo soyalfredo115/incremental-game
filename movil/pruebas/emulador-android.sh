@@ -20,10 +20,21 @@ timeout 120 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 timeout 60 adb shell am start -n "$id/com.cortarcesped.juego.MainActivity"
-echo 'Aplicación abierta'; sleep 45; timeout 60 adb exec-out screencap -p > "$sal/1-menu.png"
-# el botón de jugar, en proporción a la pantalla tumbada (2400 × 1080)
-adb shell input tap 864 988; sleep 25; timeout 60 adb exec-out screencap -p > "$sal/2-jugando.png"
-adb shell input keyevent KEYCODE_BACK; sleep 10; timeout 60 adb exec-out screencap -p > "$sal/3-atras.png"
+echo 'Aplicación abierta'; sleep 20; timeout 60 adb exec-out screencap -p > "$sal/1-menu.png"
+adb forward tcp:9222 "localabstract:webview_devtools_remote_$(adb shell pidof "$id" | tr -d '\r')"
+mira() { node "$(dirname "$0")/mira.js" "$1"; }
+# espera a que una condición del juego se cumpla: el emulador dibuja sin tarjeta gráfica y va muy despacio
+hasta() { for ((n = 0; n < 20; n++)); do [ "$(mira "!!($1)" || true)" = true ] && return; sleep 3; done; echo "No se cumple: $1"; timeout 60 adb exec-out screencap -p > "$sal/9-fallo.png"; exit 1; }
+toque() { adb shell input tap $(mira "(() => { const r = document.querySelector('$1').getBoundingClientRect(), k = devicePixelRatio; return Math.round((r.left + r.width / 2) * k) + ' ' + Math.round((r.top + r.height / 2) * k); })()"); }
+hasta 'window.K && K.listo && !document.getElementById("jugar").disabled'
+echo "Pantalla: $(mira 'innerWidth + "x" + innerHeight + " @" + devicePixelRatio + " " + navigator.userAgent')"
+echo "Fotogramas en 10 s: $(mira 'new Promise((r) => { let n = 0; const f = () => { n++; requestAnimationFrame(f); }; f(); setTimeout(() => r(n), 10000); })')"
+mira 'window.toques = []; for (const t of ["pointerdown", "pointerup", "pointercancel", "click", "contextmenu"]) addEventListener(t, (e) => toques.push(t + " " + (e.target.id || e.target.tagName) + " " + Math.round(e.timeStamp)), true); 1' > /dev/null
+toque '#jugar'; sleep 5; echo "Toques: $(mira 'toques')"
+hasta 'K.jugando'; sleep 5; timeout 60 adb exec-out screencap -p > "$sal/2-jugando.png"
+antes=$(mira 'K.Jugador.x + "," + K.Jugador.z'); adb shell input swipe 400 800 400 500 6000; sleep 2
+echo "Andar: $antes → $(mira 'K.Jugador.x + "," + K.Jugador.z')"; timeout 60 adb exec-out screencap -p > "$sal/3-andando.png"
+adb shell input keyevent KEYCODE_BACK; hasta '!K.jugando'; timeout 60 adb exec-out screencap -p > "$sal/4-atras.png"
 adb shell pidof "$id" > /dev/null || { echo 'La aplicación se cerró sola'; exit 1; }
 if adb logcat -d | grep -E 'FATAL EXCEPTION|Uncaught '; then echo 'Hubo errores'; exit 1; fi
 adb shell dumpsys package "$id" | grep -E 'versionCode|targetSdk' | head -2
