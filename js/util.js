@@ -10,8 +10,8 @@
   U.hacia = (a, b, paso) => (Math.abs(b - a) <= paso ? b : a + Math.sign(b - a) * paso);
   U.suave = (a, b, x) => { const t = U.lim((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   /** Monedas para leer de un vistazo: 950, 12.400, 1,25 M. */
-  U.monedas = (n) => { n = Math.floor(n + 1e-6); for (const [d, s] of [[1e12, ' B'], [1e6, ' M']]) if (n >= d) return (Math.floor(n / d * 100) / 100).toLocaleString('es', { maximumFractionDigits: 2 }) + s; return U.puntos(n); };
-  U.puntos = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.');
+  U.monedas = (n) => { n = Math.floor(n + 1e-6); for (const [d, s] of [[1e12, ' B'], [1e9, ' G'], [1e6, ' M']]) if (n >= d) return (Math.floor(n / d * 100) / 100).toLocaleString(K.Idioma.id, { maximumFractionDigits: 2 }) + s; return U.puntos(n); };
+  U.puntos = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, K.Idioma.id === 'es' ? '.' : ',');
   /** Azar con semilla: el mapa sale siempre igual. */
   U.azar = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   U.color = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);

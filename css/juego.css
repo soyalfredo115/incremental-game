@@ -19,7 +19,7 @@ b, strong, kbd { font-weight: 900; }
 #campo header b { display: grid; place-items: center; flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--tinta); color: var(--papel); font-size: 13px; }
 #campo p { margin: 0; color: var(--suave); font-size: 13px; font-variant-numeric: tabular-nums; }
 #campo .barra { height: 5px; margin: 4px 0 6px; }
-#campo small, #arriba { position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+#arriba { position: absolute; right: 18px; top: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 #banco { display: flex; align-items: center; gap: 9px; min-width: 128px; padding: 4px 14px 4px 5px; border-radius: 20px; background: var(--papel); box-shadow: var(--sombra); transform-origin: 100% 50%; }
 #banco svg { width: 29px; height: 29px; }
 #banco b { flex: 1; text-align: right; font-size: 20px; line-height: 1.2; font-variant-numeric: tabular-nums; }
@@ -141,3 +141,15 @@ body.tactil #abrir { padding-left: 14px; min-height: 44px; }
 @media (max-height: 480px) { #cuenta { top: 10px; gap: 6px; } #campo { padding: 6px 10px; font-size: 13px; } #campo header { font-size: 15px; margin-bottom: 2px; } #usar { bottom: 30%; font-size: 16px; } #menu { justify-content: flex-start; gap: 9px; } #menu > button { min-height: 46px; } }
 @media (max-width: 700px) { #menu::before { mask-image: none; -webkit-mask-image: none; } .fila { grid-template-columns: minmax(0, 1fr) 104px; gap: 10px; } .fila .nivel { display: none; } .fila.campo .nivel { display: inline; } #caja header { flex-wrap: wrap; padding: 10px; } #filas { padding: 4px 14px 14px; } }
 @media (prefers-reduced-motion: reduce) { #bolsa.llena, .flecha b, .fila .compra, .fila .no { animation: none; } #numeros span, #porque span { animation-duration: .5s; } }
+
+/* logros: la lista del menú y la tarjeta que asoma al ganar uno */
+#logros { display: grid; gap: 8px; width: min(420px, 86vw); max-height: 46vh; overflow-y: auto; padding: 12px 16px; border-radius: 16px; background: var(--papel); box-shadow: var(--sombra); touch-action: pan-y; flex: none; }
+#logros p { margin: 0; text-align: right; color: var(--suave); }
+#logros > div { display: flex; align-items: center; gap: 12px; }
+#logros i, .medalla i { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: #dfe2cd; color: #b4b8a2; font-style: normal; }
+#logros .si i, .medalla i { background: var(--moneda); color: #fff; }
+#logros strong, #logros small { display: block; line-height: 1.25; }
+#logros small { color: var(--suave); }
+#medallas { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); display: grid; gap: 8px; }
+.medalla { display: flex; align-items: center; gap: 12px; padding: 7px 22px 7px 8px; border-radius: 25px; background: var(--papel); box-shadow: var(--sombra); font: 900 18px Texto, sans-serif; white-space: nowrap; animation: asoma 4.5s both; }
+@keyframes asoma { from { opacity: 0; translate: 0 30px; } 8%, 88% { opacity: 1; translate: 0 0; } to { opacity: 0; translate: 0 -10px; } }

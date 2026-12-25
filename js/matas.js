@@ -4,7 +4,7 @@
    matas en la tarjeta y solo se rehace cuando cambia algo en él. Los vuelos los calcula la tarjeta. */
 'use strict';
 (function () {
-  const U = K.U, M = K.Mapa, Q = K.Matas = {}, N = M.total;
+  const U = K.U, M = K.Mapa, Q = K.Matas = {}, N = M.total, cuenta = Q.cuenta = { cortadas: 0 }; // cuenta: matas que ha dejado de haber en pie (la usa economia.js)
   const PLANTADA = Q.PLANTADA = 0, SUELTA = Q.SUELTA = 1, FUERA = Q.FUERA = 2;
   const X = Q.x = new Float32Array(N), Y = new Float32Array(N), Z = Q.z = new Float32Array(N), HX = new Float32Array(N), HZ = new Float32Array(N), giro = new Float32Array(N), talla = new Float32Array(N), CX = new Float32Array(N), CY = new Float32Array(N), CZ = new Float32Array(N), T0 = new Float32Array(N).fill(-99);
   const campo = Q.campo = new Uint8Array(N), estado = Q.estado = new Uint8Array(N), dano = Q.dano = new Uint8Array(N);
@@ -46,10 +46,10 @@
   /** Tira de una mata con esa fuerza. true si sale. */
   Q.tiron = function (i, fuerza) { if (estado[i] !== PLANTADA) return false; dano[i] = Math.min(255, dano[i] + fuerza); if (dano[i] >= M.campos[campo[i]].dura) return true; ensucia(celdaDe[i]); return false; };
   /** Quita la mata del suelo: ahora la lleva quien la ha cogido. Devuelve su campo. */
-  Q.coge = function (i) { const q = M.campos[campo[i]]; if (estado[i] === PLANTADA) q.plantadas--; else if (estado[i] === SUELTA) q.sueltas--; saca(i); estado[i] = FUERA; q.llevan = (q.llevan || 0) + 1; return q.i; };
+  Q.coge = function (i) { const q = M.campos[campo[i]]; if (estado[i] === PLANTADA) { q.plantadas--; cuenta.cortadas++; } else if (estado[i] === SUELTA) q.sueltas--; saca(i); estado[i] = FUERA; q.llevan = (q.llevan || 0) + 1; return q.i; };
   /** La deja suelta en (x, z), con un salto desde donde estaba. No sale de su región. */
   Q.suelta = function (i, x, z, salto = 1) {
-    const q = M.campos[campo[i]], r = q.r, de = estado[i]; if (de === PLANTADA) q.plantadas--; if (de !== SUELTA) q.sueltas++; if (de !== FUERA) saca(i);
+    const q = M.campos[campo[i]], r = q.r, de = estado[i]; if (de === PLANTADA) { q.plantadas--; cuenta.cortadas++; } if (de !== SUELTA) q.sueltas++; if (de !== FUERA) saca(i);
     CX[i] = X[i]; CY[i] = Y[i]; CZ[i] = Z[i]; X[i] = U.lim(x, r.x0 + 0.8, r.x1 - 0.8); Z[i] = U.lim(z, r.z0 + 0.8, r.z1 - 0.8); Y[i] = alto(X[i], Z[i]); T0[i] = salto ? U.comun.uT.value : -99; estado[i] = SUELTA; if (de === PLANTADA) giro[i] += 1.7; mete(i);
   };
   /** Se han vendido n matas del campo c. */

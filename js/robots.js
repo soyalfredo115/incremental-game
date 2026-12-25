@@ -6,7 +6,7 @@
 (function () {
   const U = K.U, M = K.Mapa, Q = K.Matas, E = K.Eco, C = K.Cosas, R = K.Robots = {}, pon = U.pon; let esc;
   R.oye = { repara() {}, vende() {} };
-  R.TIPOS = { segador: { nombre: 'Segador', color: 0x5f6b2c }, recogedor: { nombre: 'Recogedor', color: 0x47663a }, cargador: { nombre: 'Cargador', color: 0x75692f } };
+  R.TIPOS = { segador: { nombre: 'Escarabajo', color: 0x5f6b2c }, recogedor: { nombre: 'Caracol', color: 0x47663a }, cargador: { nombre: 'Hormiga', color: 0x75692f } };
   R.lista = [
     ['segador', 'huerto', 54, 6, 1800], ['recogedor', 'huerto', 56.5, 7.5, 1800], ['cargador', 'huerto', 59.5, 6, 4000],
     ['recogedor', 'claro', -20.5, -54, 10000], ['segador', 'claro', -20, -61, 10000], ['cargador', 'claro', -11, -60.5, 14000], ['segador', 'claro', 13, -61, 24000],
@@ -55,7 +55,7 @@
     else if (r.tipo === 'recogedor') { pon(cu, U.caja(0.62, 0.3, 0.74, 0.04, 2), c, 0, 0.46, 0.03); caja(0.62, 0.2, 0.5, 0.3); cara(0.86, -0.2, 0.86); for (const x of [-0.25, 0.25]) tuerca(x, 0.5, -0.35); const b = new THREE.LatheGeometry([[0.1, 0], [0.12, 0.1], [0.22, 0.24], [0.25, 0.3], [0.22, 0.32], [0.17, 0.24], [0.04, 0.06]].map((q) => new THREE.Vector2(...q)), 6); pon(cu, b, oro, 0, 0.38, -0.32, -Math.PI / 2 - 0.45).scale.set(1.35, 1, 0.8); }
     else { pon(cu, U.caja(0.66, 0.24, 0.96, 0.03, 2), c, 0, 0.44, 0.05); cara(0.84, -0.34, 0.84); caja(0.56, 0.28, 0.66, 0.26); for (const x of [-0.27, 0.27]) tuerca(x, 0.44, -0.44); r.pila = [0, 1, 2, 3, 4, 5].map((i) => { const b = C.mallaBala(); b.scale.setScalar(0.72); b.position.set(0, 0.6 + i * 0.52, 0.28); b.visible = false; cu.add(b); return b; }); }
     r.humo = [0, 1, 2].map(() => pon(g, U.bola(0.13, 12), new THREE.MeshBasicMaterial({ color: 0x8a8f98, transparent: true, opacity: 0.6 }))); U.sombrea(g); U.funde(g, [...r.ruedas, ...r.ojos, r.luz, ...r.humo]); for (const h of r.humo) h.castShadow = false; esc.add(g);
-    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [T.nombre, num(r.precio), E.monedas >= r.precio ? 'puede' : 'no']), accion: () => (r.bien ? null : 'Reparar'), usa: () => { if (r.bien || !E.paga(r.precio)) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
+    r.cosa = { x: r.x, z: r.z, r: 2.6, y: 1.75, lejos: 24, robot: r, cartel: () => (r.bien ? null : [K.tr(T.nombre), num(r.precio), E.monedas >= r.precio ? 'puede' : 'no']), accion: () => (r.bien ? null : K.tr('Reparar')), usa: () => { if (r.bien || !E.paga(r.precio)) return false; r.bien = true; E.tiene[r.tipo] = true; R.oye.repara(r); return true; } }; C.lista.push(r.cosa);
   }
   const roto = new THREE.Color(0x8b8f8c);
   R.monta = (escena) => { esc = escena; R.lista.forEach(haz); };
