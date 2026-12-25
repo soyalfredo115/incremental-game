@@ -60,5 +60,5 @@
       V.calcula(); cambia(); espera = 0.6;
     }
   };
-  V.consejo = () => (V.programa ? 'Tu navegador está dibujando sin la tarjeta gráfica y por eso irá muy lento. En Chrome o Edge abre Configuración, Sistema, activa la aceleración de gráficos y reinicia el navegador.' : '');
+  V.consejo = () => (V.programa && K.Plat.nombre === 'web' ? 'Tu navegador está dibujando sin la tarjeta gráfica y por eso irá muy lento. En Chrome o Edge abre Configuración, Sistema, activa la aceleración de gráficos y reinicia el navegador.' : '');
 })();

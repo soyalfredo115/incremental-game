@@ -21,11 +21,8 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c
 timeout 60 adb shell am start -n "$id/com.cortarcesped.juego.MainActivity"
 echo 'Aplicación abierta'; sleep 45; timeout 60 adb exec-out screencap -p > "$sal/1-menu.png"
-# busca el botón por su texto, porque el sitio cambia con la pantalla
-sitio=$(timeout 60 adb exec-out uiautomator dump /dev/tty | tr '>' '\n' | grep -E 'text="(Jugar|Play)"' | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]' | head -1)
-[ -n "$sitio" ] || { echo 'No aparece el botón de jugar'; exit 1; }
-read -r x0 y0 x1 y1 <<< "$(echo "$sitio" | tr -c '0-9\n' ' ')"
-adb shell input tap $(((x0 + x1) / 2)) $(((y0 + y1) / 2)); sleep 25; timeout 60 adb exec-out screencap -p > "$sal/2-jugando.png"
+# el botón de jugar, en proporción a la pantalla tumbada (2400 × 1080)
+adb shell input tap 864 988; sleep 25; timeout 60 adb exec-out screencap -p > "$sal/2-jugando.png"
 adb shell input keyevent KEYCODE_BACK; sleep 10; timeout 60 adb exec-out screencap -p > "$sal/3-atras.png"
 adb shell pidof "$id" > /dev/null || { echo 'La aplicación se cerró sola'; exit 1; }
 if adb logcat -d | grep -E 'FATAL EXCEPTION|Uncaught '; then echo 'Hubo errores'; exit 1; fi

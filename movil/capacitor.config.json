@@ -14,7 +14,7 @@
   "plugins": {
     "SystemBars": {
       "hidden": true,
-      "initialViewportFitValueHint": "cover"
+      "insetsHandling": "disable"
     }
   }
 }
