@@ -1,10 +1,13 @@
-# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts.
+# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts si se lanza a mano o con una versión (v1.0.0).
 name: PC
 on:
   pull_request:
   push:
     tags: ['v*.*.*']
   workflow_dispatch:
+concurrency:
+  group: pc-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -44,7 +47,8 @@ jobs:
         run: |
           if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node tests/escritorio.js; else node tests/escritorio.js; fi
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' # pesan 275 MB por vez y en un repositorio privado el espacio incluido son 500 MB
         with:
           name: Lawnderland-${{ runner.os }}
           path: dist/paquetes
-          retention-days: 14
+          retention-days: 3
