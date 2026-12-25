@@ -20,6 +20,12 @@
     const giran = new Map(); // dedo → { x, y, x0, y0, t, toque }
     for (const b of caja.querySelectorAll('button')) botones[b.dataset.a] = b;
 
+    // si el dedo tarda en levantarse, Android lo toma por una pulsación larga y se calla el clic: lo damos nosotros
+    let largo = null; const boton = (e) => { const b = e.target.closest && e.target.closest('button'); return b && !caja.contains(b) ? b : null; };
+    addEventListener('contextmenu', (e) => { if (e.pointerType !== 'mouse') largo = boton(e); });
+    addEventListener('pointerup', (e) => { const b = largo; largo = null; if (b && e.pointerType === 'touch' && !b.disabled && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); });
+    for (const t of ['pointerdown', 'pointercancel']) addEventListener(t, () => { largo = null; }, true);
+
     const mueve = (x, y) => { const dx = x - ox, dy = y - oy, l = Math.hypot(dx, dy), k = l > RADIO ? RADIO / l : 1, f = l < 5 ? 0 : 1; bola.style.transform = `translate(${dx * k}px, ${dy * k}px)`; pal.classList.toggle('corre', l > RADIO * 0.97); m.anda(dx * k / RADIO * f, -dy * k / RADIO * f); };
     const quieta = () => { palanca = null; m.anda(0, 0); bola.style.transform = pal.style.left = pal.style.top = pal.style.bottom = ''; pal.classList.remove('viva', 'corre'); };
     const apoya = (e, toque) => giran.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: e.timeStamp, toque });
