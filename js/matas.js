@@ -99,6 +99,7 @@
       vec3 p = position * iB.x, n = normal; p.xz = gira(p.xz, iA.w); n.xz = gira(n.xz, iA.w); float h = aDato.x, b = h * h; vec2 r = iA.xz;
       float v = racha(r), onda = sin(uT * 2.2 + r.x * 0.9 + r.y * 0.6); p.xz += (vec2(0.8, 0.35) * v * 0.13 + vec2(0.7, 0.3) * onda * 0.03) * b;
       vec2 l = r - uJug.xy; float d = max(length(l), 0.001), e = smoothstep(0.75, 0.2, d) * uJug.z; p.xz += l / d * e * 0.3 * b; p.y *= 1.0 - e * 0.35;
+      vec2 lt = r - uTopo.xy; float et = smoothstep(0.95, 0.1, length(lt)) * uTopo.z; p.xz += (normalize(lt + 0.001) * 0.22 + vec2(sin(uT * 43.0 + r.x * 9.0), cos(uT * 37.0 + r.y * 9.0)) * 0.09) * et * b; p.y *= 1.0 + et * 0.12 * sin(uT * 31.0 + r.x * 7.0);
       float t = distance(r, uTira.xy) < uTira.w ? uTira.z : 0.0; p.y *= 1.0 + 0.5 * t; p.xz *= 1.0 - 0.45 * t * (0.4 + h); p.xz += gira(vec2(sin(uT * 60.0) * 0.015 * t, 0.0), iA.w);
       p.xz += vec2(0.10, -0.06) * iB.w * b; p.y *= 1.0 - 0.15 * iB.w; // a medio arrancar queda torcida
       vec3 w = iA.xyz + p; vD = distance(cameraPosition, w); vC = tono(int(iB.z + 0.5), aDato, n, iB.y, iA.xyz, w - cameraPosition);

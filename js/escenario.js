@@ -2,22 +2,22 @@
    Aspecto pintado: verdes vivos, luz cálida, tierra a pinceladas y madera con veta. Todo está hecho con geometría, sin imágenes. */
 'use strict';
 (function () {
-  const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = [], arboledas = []; let cielo, sol;
+  const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = [], arboledas = []; let cielo, sol, cielito;
   const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6], [-19.5, -57, -44, -57, 1.4], [-44, -57, -53, -62, 1.4]];
 
   function hazCielo(esc) {
     cielo = new THREE.Mesh(new THREE.SphereGeometry(680, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U.comun, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: `varying vec3 d; ${U.GLSL}
+      fragmentShader: `varying vec3 d; uniform vec3 uCenit, uRaso; uniform float uNubes; ${U.GLSL}
         float dado3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
         float ruido3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec2 e = vec2(1.0, 0.0); return mix(mix(mix(dado3(i), dado3(i + e.xyy), f.x), mix(dado3(i + e.yxy), dado3(i + e.xxy), f.x), f.y), mix(mix(dado3(i + e.yyx), dado3(i + e.xyx), f.x), mix(dado3(i + e.yxx), dado3(i + e.xxx), f.x), f.y), f.z); }
         // el valor absoluto de cada capa hace bultos redondos, de algodón
         float copo(vec3 p){ return 0.60 * ruido3(p) + 0.24 * abs(2.0 * ruido3(p * 2.7 + 5.0) - 1.0) + 0.11 * abs(2.0 * ruido3(p * 6.3 + 2.0) - 1.0) + 0.05 * ruido3(p * 17.0); }
         void main(){
-          vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(vec3(0.26, 0.72, 0.90), vec3(0.004, 0.30, 0.66), pow(smoothstep(0.0, 0.62, h), 0.62)); c = mix(c, uNiebla, smoothstep(0.10, 0.0, h) * 0.8);
+          vec3 n = normalize(d); float h = max(n.y, 0.0); vec3 c = mix(uRaso, uCenit, pow(smoothstep(0.0, 0.62, h), 0.62)); c = mix(c, uNiebla, smoothstep(0.10, 0.0, h) * 0.8);
           float s = max(dot(n, uSol), 0.0); c += vec3(1.0, 0.86, 0.55) * (pow(s, 30.0) * 0.28 + smoothstep(0.9970, 0.9985, s) * 2.0);
           // nubes pintadas: bordes redondos arriba, panza azulada y jirones
           vec3 q = vec3(n.x * 2.3, h * 5.2, n.z * 2.3) + vec3(uT * 0.0012 + 4.3, 2.0, 1.7); float m = copo(q) + 0.07 * smoothstep(0.50, 0.14, h), m2 = copo(q + vec3(uSol.x * 0.16, 0.26, uSol.z * 0.16));
-          float nube = smoothstep(0.475, 0.555, m) * smoothstep(0.03, 0.12, h) * smoothstep(0.95, 0.70, h), claro = smoothstep(-0.10, 0.10, m - m2), jiron = smoothstep(0.60, 0.80, ruido3(vec3(n.x * 3.0 + 9.0, h * 26.0, n.z * 3.0))) * smoothstep(0.34, 0.52, m) * smoothstep(0.08, 0.2, h) * 0.35;
+          float nube = smoothstep(0.475, 0.555, m + (uNubes - 1.0) * 0.12) * smoothstep(0.03, 0.12, h) * smoothstep(0.95, 0.70, h), claro = smoothstep(-0.10, 0.10, m - m2), jiron = smoothstep(0.60, 0.80, ruido3(vec3(n.x * 3.0 + 9.0, h * 26.0, n.z * 3.0))) * smoothstep(0.34, 0.52, m) * smoothstep(0.08, 0.2, h) * 0.35;
           c = mix(c, vec3(0.86, 0.95, 1.0), jiron); c = mix(c, mix(vec3(0.50, 0.74, 0.92), vec3(1.0, 0.985, 0.95), claro), nube * 0.97);
           gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -27,7 +27,7 @@
 
   function hazSuelo(esc) {
     const g = new THREE.PlaneGeometry(530, 500, 265, 250); g.rotateX(-Math.PI / 2); g.translate(M.LIM.cx, 0, M.LIM.cz); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, M.alto(p.getX(i), p.getZ(i)) - (M.campoEn(p.getX(i), p.getZ(i)) ? 0.02 : 0)); g.computeVertexNormals();
-    const m = new THREE.MeshLambertMaterial(); u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uPies = { value: K.Matas.pies }; u.uMos = { value: K.Mosaicos.pinta() }; u.uHoja = { value: K.Mosaicos.datos.map((d) => new THREE.Vector4(d.x, d.y, d.nx, d.nz)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) }; u.uHorizonte = { value: 1e9 }; u.uBase = U.comun.uBase; u.uPunta = U.comun.uPunta;
+    const m = new THREE.MeshLambertMaterial(); for (const k of ['uEst', 'uEst2', 'uEstK']) u[k] = U.comun[k]; u.uCampo = { value: M.campos.map((q) => new THREE.Vector4(q.cx, q.cz, (q.x1 - q.x0) / 2 + 0.45, (q.z1 - q.z0) / 2 + 0.45)) }; u.uPies = { value: K.Matas.pies }; u.uMos = { value: K.Mosaicos.pinta() }; u.uHoja = { value: K.Mosaicos.datos.map((d) => new THREE.Vector4(d.x, d.y, d.nx, d.nz)) }; u.uCam = { value: CAMINOS.map((c) => new THREE.Vector4(c[0], c[1], c[2], c[3])) }; u.uAn = { value: CAMINOS.map((c) => c[4]) }; u.uHorizonte = { value: 1e9 }; u.uBase = U.comun.uBase; u.uPunta = U.comun.uPunta;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position.xz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
@@ -84,7 +84,7 @@
       if (i % 5 === 1) CASCADAS.push([an, d - radio(an + Math.PI) * r * 1.12, r * 0.34, alto * 0.86]);
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(l), 3)); g.computeVertexNormals(); const m = g.attributes.normal, c = new Float32Array(l.length); for (let k = 0; k < m.count; k++) { const q = Math.floor(k / 3), y = m.getY(k), t = gris.clone().lerp(gris2, 0.35 + 0.5 * Math.abs(Math.sin(Math.floor(q / 2) * 12.9))); if (y > 0.6) t.copy(verde).multiplyScalar(0.9 + 0.2 * Math.sin(q)); c.set([t.r, t.g, t.b], k * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.translate(Math.cos(an) * d + M.LIM.cx, 0, Math.sin(an) * d + M.LIM.cz); partes.push(g);
     }
-    const m = new THREE.Mesh(THREE.mergeGeometries(partes), new THREE.MeshLambertMaterial({ vertexColors: true })); m.frustumCulled = false; esc.add(m);
+    const mt = new THREE.MeshLambertMaterial({ vertexColors: true }), m = new THREE.Mesh(THREE.mergeGeometries(partes), mt); mt.onBeforeCompile = (s) => { for (const k of ['uEst', 'uEst2', 'uEstK']) s.uniforms[k] = U.comun[k]; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + U.ESTACION).replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = estacion(diffuseColor.rgb, 0.5);'); }; m.frustumCulled = false; esc.add(m);
   }
 
   /** Reparte copias por cuadros de `lado` metros: así solo se dibujan las que se ven. sitios: [x, z, …]; coloca(sitio, objeto, color, azar).
@@ -161,9 +161,10 @@
 
   E.monta = function (esc) {
     hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc); K.Plantas.setos(esc);
-    const cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7), q = U.comun; sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
+    const q = U.comun; cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7); sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
     const c = sol.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   };
+  E.luces = () => ({ sol, cielito });
   E.calidad = (cal) => { if (!sol) return; const o = sol.shadow.camera; if (o.right !== cal.radio) { o.left = o.bottom = -cal.radio; o.right = o.top = cal.radio; o.updateProjectionMatrix(); } sol.castShadow = cal.sombra > 0; if (cal.sombra && sol.shadow.mapSize.x !== cal.sombra) { sol.shadow.mapSize.set(cal.sombra, cal.sombra); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } } };
   /** El sol va con la cámara, a saltos, para que las sombras no tiemblen. */
   const frente = new THREE.Vector3();

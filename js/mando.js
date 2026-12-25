@@ -27,7 +27,7 @@
   for (const e of ['keydown', 'mousedown', 'mousemove']) addEventListener(e, (v) => { if (I.modo === 'mando' && (e !== 'mousemove' || Math.abs(v.movementX) + Math.abs(v.movementY) > 4)) I.modo = 'teclado'; });
 
   /* ----------------------------------------------------------------- menús */
-  const caja = () => (K.UI.panel ? $('caja') : $('menu')), sitios = (c) => [...c.querySelectorAll('button, select, input')].filter((e) => !e.disabled && e.getClientRects().length);
+  const caja = () => (!$('final').hidden ? $('final') : K.UI.panel ? $('caja') : $('menu')), sitios = (c) => [...c.querySelectorAll('button, select, input')].filter((e) => !e.disabled && e.getClientRects().length);
   const cambia = (e, d) => { if (e.tagName === 'SELECT') { e.selectedIndex = (e.selectedIndex + d + e.options.length) % e.options.length; e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.value = +e.value + d * Math.max(+e.step, (e.max - e.min) / 20); e.dispatchEvent(new Event('input', { bubbles: true })); } };
   function mueve(dx, dy) {
     const c = caja(), l = sitios(c), a = document.activeElement; if (!l.includes(a)) { const e = (K.UI.panel && l.find((q) => q.closest('.fila'))) || l[0]; if (e) e.focus(); return; }
