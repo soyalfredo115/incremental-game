@@ -3,6 +3,9 @@
 'use strict';
 (function () {
   const U = K.U = {};
+  U.movil = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  /** Vueltas de una curva: en el teléfono, algo más de la mitad. */
+  const vueltas = (n, menos = 6) => (U.movil ? Math.max(Math.min(n, menos), Math.round(n * 0.55)) : n);
   U.lim = (v, a, b) => Math.max(a, Math.min(b, v));
   U.mez = (a, b, t) => a + (b - a) * t;
   /** Acerca a → b de forma suave, igual a cualquier número de fotogramas por segundo. */
@@ -17,8 +20,8 @@
   U.color = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 
   U.metal = (color, brillo = 40, op) => U.gasta(new THREE.MeshPhongMaterial(Object.assign({ color, shininess: Math.min(brillo, 60), specular: brillo > 60 ? 0x4a4a4a : 0x141414 }, op)));
-  U.cil = (r, h, r2 = r, n = 24) => new THREE.CylinderGeometry(r, r2, h, n);
-  U.tubo = (p, r, n = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)), false, 'catmullrom', 0.25), n, r, 8);
+  U.cil = (r, h, r2 = r, n = 24) => new THREE.CylinderGeometry(r, r2, h, vueltas(n));
+  U.tubo = (p, r, n = 40) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)), false, 'catmullrom', 0.25), vueltas(n, 10), r, U.movil ? 5 : 8);
   /** Pone una pieza dentro de un grupo. */
   U.pon = (g, geo, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const q = new THREE.Mesh(U.veta(geo), m); q.position.set(x, y, z); q.rotation.set(rx, ry, rz); g.add(q); return q; };
 
@@ -52,8 +55,8 @@
     for (const [m, l] of por) { if (l.length < 2) continue; const ge = l.map((h) => { h.updateMatrix(); const q = h.geometry.index ? h.geometry.toNonIndexed() : h.geometry.clone(); for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'aV') q.deleteAttribute(k); U.veta(q); q.applyMatrix4(h.matrix); return q; }), u = new THREE.Mesh(THREE.mergeGeometries(ge), m); u.castShadow = l[0].castShadow; u.receiveShadow = l[0].receiveShadow; for (const h of l) g.remove(h); g.add(u); }
     return g;
   };
-  U.caja = (x, y, z, r = 0.05, n = 3) => new THREE.RoundedBoxGeometry(x, y, z, n, Math.min(r, x / 2, y / 2, z / 2));
-  U.bola = (r, n = 24) => new THREE.SphereGeometry(r, n, Math.max(8, n >> 1));
+  U.caja = (x, y, z, r = 0.05, n = 3) => new THREE.RoundedBoxGeometry(x, y, z, U.movil ? 1 : n, Math.min(r, x / 2, y / 2, z / 2));
+  U.bola = (r, n = 24) => new THREE.SphereGeometry(r, vueltas(n, 8), Math.max(U.movil ? 5 : 8, vueltas(n, 8) >> 1));
   /** Todo lo que cuelga de `g` da y recibe sombra. */
   U.sombrea = (g) => { g.traverse((q) => { if (q.isMesh) { q.castShadow = true; q.receiveShadow = true; } }); return g; };
   /** Tiñe una geometría entera (o según la altura, si `f` es una función) para poder fundir varias en una. */

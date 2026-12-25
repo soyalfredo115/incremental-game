@@ -14,7 +14,7 @@ Abre `index.html` con doble clic. Si prefieres un servidor: `python -m http.serv
 | --- | --- | --- | --- |
 | Andar, correr | W A S D, Mayús | Palanca izquierda, LT | Palanca (a fondo corre) |
 | Mirar | Ratón | Palanca derecha | Arrastrar a la derecha |
-| Arrancar, usar la herramienta | Clic o F | RT | Arrancar |
+| Arrancar, usar la herramienta | Clic o F | RT | Botón grande (al arrastrarlo también apunta) o toque corto |
 | Vender, abrir, comprar, reparar | E | X | Usar |
 | Saltar | Espacio | A | Saltar |
 | Mejoras y plano | Tab o Q | Y | Mejoras |
@@ -53,6 +53,11 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
 
 Las matas se dibujan por trozos de 12 × 12 m, con cuatro figuras según la distancia (de lejos, una de cada 4 o de cada 16, más gordas). Un trozo solo se rehace cuando algo
 cambia en él, y los vuelos los calcula la tarjeta gráfica.
+
+## En el teléfono
+
+`js/tactil.js` y `css/tactil.css` llevan los controles y la pantalla pequeña; `movil/` es la aplicación de Android y iPhone (ver `movil/LEEME.md`).
+Con `U.movil` las figuras se hacen con menos caras y `rendimiento.js` usa niveles propios.
 
 ## Pruebas
 

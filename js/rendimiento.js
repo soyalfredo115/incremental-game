@@ -4,7 +4,7 @@
 'use strict';
 (function () {
   const U = K.U, V = K.Rend = {};
-  V.movil = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
+  V.movil = U.movil;
   V.ORDEN = ['minima', 'baja', 'media', 'alta', 'ultra']; // la automática no pasa de alta
   /* px: puntos por punto de pantalla, como mucho; mp: millones de puntos por imagen, como mucho;
      cerca y medio: metros hasta los que las matas llevan todas las hojas, y la mitad; lejos: hasta donde se dibuja una de cada 4, y luego una de cada 16; sombra: tamaño del mapa de sombras (0, sin sombras);
@@ -18,6 +18,13 @@
     alta: { px: 2, mp: 3.7, cerca: 13, medio: 42, lejos: 120, sombra: 2048, prado: 32, horizonte: 1e9, arboles: 75, cosas: 1, radio: 26 },
     ultra: { px: 2, mp: 8.3, cerca: 26, medio: 75, lejos: 190, sombra: 4096, prado: 46, horizonte: 1e9, arboles: 140, cosas: 1.5, radio: 40 },
   };
+  // en el teléfono los mismos nombres piden menos: pantalla pequeña, batería y calor
+  if (V.movil) for (const [q, c] of Object.entries({
+    minima: { px: 1, mp: 0.45, medio: 5, lejos: 26, prado: 7, horizonte: 90, cosas: 0.45 },
+    baja: { px: 1.25, mp: 0.8, medio: 9, lejos: 38, prado: 11, horizonte: 130, arboles: 0, cosas: 0.55, radio: 16 },
+    media: { px: 1.6, mp: 1.3, cerca: 4, medio: 16, lejos: 55, sombra: 1024, prado: 16, horizonte: 190, arboles: 20, cosas: 0.8, radio: 20 },
+    alta: { px: 2, mp: 2, cerca: 7, medio: 26, lejos: 85, prado: 23, arboles: 45 },
+  })) Object.assign(NIV[q], c);
   const cal = V.cal = {};
   V.fps = 0; V.escala = 1; V.nivel = V.movil ? 1 : 2; V.elegida = 'auto'; V.programa = V.integrada = false; V.tope = 0; // tope: fotogramas por segundo como mucho (0, los de la pantalla)
   const pedida = new URLSearchParams(location.search).get('calidad');

@@ -10,10 +10,10 @@ html, body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap
 #tactil [data-a=cortar].dentro { scale: .92; background: var(--verde2); }
 #tactil [data-a=saltar] { right: calc(var(--der) + 4px); bottom: calc(var(--inf) + 124px); width: 56px; height: 56px; }
 #tactil [data-a=saltar] svg { width: 28px; height: 28px; }
-#tactil [data-a=usar] { right: calc(var(--der) + 72px); bottom: calc(var(--inf) + 124px); width: auto; min-width: 104px; height: 56px; padding: 0 22px; border-radius: 28px; background: var(--oro); color: #fff; font: 900 19px Texto, sans-serif; animation: sale .18s ease-out; }
-#tactil [data-a=usar].pobre { background: rgb(246 245 232 / .92); color: #a2493a; }
-#tactil [data-a=pausa] { right: var(--der); top: var(--sup); width: 44px; height: 44px; }
-#tactil [data-a=pausa] svg { width: 22px; height: 22px; }
+#tactil [data-a=usar] { right: calc(var(--der) + 72px); bottom: calc(var(--inf) + 124px); width: auto; min-width: 104px; height: 56px; padding: 0 22px; border-radius: 28px; background: var(--oro); color: var(--tinta); font: 900 19px Texto, sans-serif; animation: sale .18s ease-out; }
+#tactil [data-a=usar].pobre { background: var(--noche); color: #ffb29c; }
+#tactil [data-a=pausa] { right: var(--der); top: var(--sup); width: 46px; height: 46px; border-radius: 8px; background: var(--noche); }
+#tactil [data-a=pausa] svg { width: 22px; height: 22px; fill: var(--crema); }
 @keyframes sale { from { scale: .7; opacity: 0; } }
 
 #palanca { position: fixed; left: calc(var(--izq) + 14px); bottom: calc(var(--inf) + 10px); width: 112px; height: 112px; border-radius: 50%; background: rgb(47 58 48 / .2); border: 3px solid rgb(246 245 232 / .55); pointer-events: none; opacity: .75; }
@@ -22,19 +22,17 @@ html, body { overscroll-behavior: none; -webkit-touch-callout: none; -webkit-tap
 #palanca.corre { border-color: var(--moneda); }
 
 body.tactil #usar, body.tactil #cinto kbd, body.tactil #abrir kbd { display: none; }
-body.tactil #cuenta { left: var(--izq); top: var(--sup); width: min(210px, 32vw); }
-body.tactil #campo { padding: 6px 11px 7px; font-size: 13px; }
-body.tactil #campo header { margin-bottom: 2px; font-size: 16px; }
-body.tactil #campo p { font-size: 12px; }
-body.tactil #arriba { right: calc(var(--der) + 54px); top: calc(var(--sup) + 2px); flex-direction: row-reverse; align-items: center; }
-body.tactil #porque { position: absolute; right: 0; top: 46px; }
-body.tactil #abrir { min-height: 44px; padding: 4px 16px; border-radius: 22px; }
-body.tactil #banco { min-width: 112px; height: 40px; }
-body.tactil #llaves, body.tactil #doble { position: absolute; right: 0; top: 48px; white-space: nowrap; }
-body.tactil #doble { top: 80px; }
-body.tactil #datos { left: var(--izq); right: auto; bottom: 4px; }
-body.tactil #abajo { left: 50%; bottom: var(--inf); transform: translateX(-50%); justify-items: center; gap: 7px; }
-body.tactil #cinto { gap: 5px; }
+body.tactil #cuenta { top: var(--sup); width: min(230px, 32vw); }
+body.tactil #campo { padding: 5px 14px 7px; border-radius: 6px 6px 16px 16px; }
+body.tactil #campo header { font-size: 15px; }
+body.tactil #campo .barra { height: 5px; margin: 3px 0 2px; }
+body.tactil #arriba { left: var(--izq); top: var(--sup); gap: 7px; }
+body.tactil #banco svg { width: 34px; height: 34px; }
+body.tactil #banco b { font-size: 26px; }
+body.tactil #abrir { min-height: 44px; padding: 5px 16px; }
+body.tactil #datos { right: calc(var(--der) + 56px); bottom: auto; top: calc(var(--sup) + 12px); }
+body.tactil #abajo { bottom: var(--inf); gap: 10px; align-items: center; }
+body.tactil #bolsa { width: 72px; height: 72px; border-width: 3px; }
 body.tactil #cinto button { width: 44px; height: 44px; }
 body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
 
@@ -43,7 +41,12 @@ body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
   #panel { padding: max(8px, env(safe-area-inset-top)) var(--der) max(8px, env(safe-area-inset-bottom)) var(--izq); }
   #filas { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
   .fila button { min-height: 48px; }
-  #menu { padding-left: max(clamp(22px, 6.5vw, 110px), env(safe-area-inset-left)); padding-bottom: max(16px, env(safe-area-inset-bottom)); touch-action: pan-y; }
+  #menu { justify-content: stretch; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  #menu, #paneles { touch-action: pan-y; overscroll-behavior: contain; }
+  #opciones { width: min(420px, 90vw); }
+  #opciones label { min-height: 46px; }
+  /* lo que en un teléfono no pinta nada */
+  #opciones label:has(#pantalla), #abreteclas { display: none !important; }
 }
 @media (pointer: coarse) and (max-height: 480px) {
   #caja header { padding: 8px 12px 7px 14px; }
@@ -51,13 +54,14 @@ body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
   .fila { padding: 7px 0; }
   .fila strong { font-size: 17px; }
   .fila small { font-size: 14px; }
-  #menu h1 { margin-bottom: 10px; font-size: clamp(40px, 13vh, 64px); -webkit-text-stroke-width: 12px; }
+  #botones { flex-wrap: nowrap; }
+  #botones button { min-width: 0; padding: 6px 20px; font-size: 16px; }
+  #botones #jugar { min-width: 190px; }
 }
 /* de pie: los pulgares quedan abajo y la mochila sube por encima de ellos */
 @media (orientation: portrait) {
-  body.tactil #cuenta { width: 46vw; top: calc(var(--sup) + 52px); }
-  body.tactil #abajo { bottom: calc(var(--inf) + 200px); }
-  body.tactil #cinto { flex-wrap: wrap; justify-content: center; max-width: 92vw; }
-  body.tactil #aviso { top: 25%; }
+  body.tactil #cuenta { top: calc(var(--sup) + 98px); width: min(230px, 60vw); }
+  body.tactil #abajo { bottom: calc(var(--inf) + 200px); flex-direction: column; }
+  body.tactil #aviso { top: 27%; }
   #palanca { bottom: calc(var(--inf) + 24px); }
 }
