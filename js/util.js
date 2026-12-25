@@ -64,6 +64,7 @@
     uT: { value: 0 },
     uJug: { value: new THREE.Vector3() }, // x, z y cuánto aparta las matas
     uTira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z de la mata agarrada y cuánto se estira
+    uTopo: { value: new THREE.Vector3() }, // x, z y cuánto agita la hierba el topo
     uMira: { value: new THREE.Vector4(0, 0, 0, 0) }, // x, z, radio de lo que se va a coger; w: 1 si son sueltas
     uNiebla: { value: new THREE.Color(0.50, 0.78, 0.92) }, uLejos: { value: new THREE.Vector2(35, 520) }, uSol: { value: new THREE.Vector3(0.62, 0.56, 0.42).normalize() },
     // la misma luz que las lámparas de la escena (escenario.js), para que la hierba y el resto casen
@@ -75,7 +76,7 @@
   U.CESPED = `vec3 cesped(vec2 p){ float a = ruido(p * 0.07), b = ruido(p * 0.4 + 9.0); vec3 c = mix(vec3(0.052, 0.250, 0.006), vec3(0.200, 0.460, 0.012), smoothstep(0.2, 0.8, 0.5 * a + 0.5 * b)); return mix(c, vec3(0.330, 0.480, 0.020), smoothstep(0.55, 0.85, ruido(p * 0.17 + 30.0)) * 0.6); }`;
   U.GLSL = `
     #include <packing>
-    uniform float uT; uniform vec2 uLejos; uniform vec3 uJug; uniform vec4 uTira, uMira; uniform vec3 uNiebla, uSol, uLuzSol, uLuzCielo, uLuzSuelo; uniform sampler2D uSom; uniform mat4 uSomM; uniform float uSomK;
+    uniform float uT; uniform vec2 uLejos; uniform vec3 uJug, uTopo; uniform vec4 uTira, uMira; uniform vec3 uNiebla, uSol, uLuzSol, uLuzCielo, uLuzSuelo; uniform sampler2D uSom; uniform mat4 uSomM; uniform float uSomK;
     float dado(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
     float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(dado(i), dado(i + vec2(1.0, 0.0)), f.x), mix(dado(i + vec2(0.0, 1.0)), dado(i + vec2(1.0, 1.0)), f.x), f.y); }
     float racha(vec2 p){ return smoothstep(0.35, 0.8, ruido(p * vec2(0.13, 0.075) - vec2(uT * 0.75, uT * 0.28))); }

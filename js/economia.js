@@ -66,7 +66,7 @@
   E.compra = (id) => { if (!E.visible(por[id]) || !E.paga(E.precio(id))) return false; E.nivel[id]++; E.oye.compra(id); return true; };
 
   /** Suma de los premios de ese tipo ganados al vaciar campos. */
-  E.premio = (que) => M.campos.reduce((s, q) => s + (q.premiado && q.premio[0] === que ? q.premio[1] : 0), 0) + (que === 'fuerza' ? E.don('raigon') : que === 'robots' ? E.don('cuerda') : que === 'correr' ? E.don('viento') : 0);
+  E.premio = (que) => M.campos.reduce((s, q) => s + (q.premiado && q.premio[0] === que ? q.premio[1] : 0), 0) + (que === 'valor' ? 0.02 * E.cuenta.figuras.length : que === 'fuerza' ? E.don('raigon') : que === 'robots' ? E.don('cuerda') : que === 'correr' ? E.don('viento') : 0);
   const cien = (v) => Math.round(v * 100);
   E.PREMIOS = { valor: (v) => K.tr('+{0} % de monedas', cien(v)), rapidez: (v) => K.tr('+{0} % de rapidez', cien(v)), fuerza: (v) => K.tr('+{0} de fuerza', v), correr: (v) => K.tr('+{0} % de velocidad', cien(v)), robots: (v) => K.tr('Bichos +{0} %', cien(v)) };
   /** Por cuánto se multiplica lo que vale cada mata. */
