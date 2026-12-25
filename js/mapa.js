@@ -14,6 +14,7 @@
     { id: 'cantera', nombre: 'La Cantera', x0: -100, z0: -20, x1: -26, z1: 50 },
     { id: 'pradera', nombre: 'La Gran Pradera', x0: 26, z0: -246, x1: 226, z1: -34 },
     { id: 'laberinto', nombre: 'El Laberinto', x0: -102, z0: -108, x1: -50, z1: -24 },
+    { id: 'cueva', nombre: 'La Cueva', x0: -94, z0: 50, x1: -30, z1: 106 },
   ];
   M.region = (id) => M.regiones.find((r) => r.id === id);
 
@@ -35,8 +36,9 @@
     { nombre: 'La Gran Pradera', region: 'pradera', cx: 136, cz: -194, nx: 840, nz: 460, h: 3, dura: 8, vale: 9, premio: ['valor', 1], base: c(0.06, 0.45, 0.16), punta: c(0.55, 0.95, 0.38) },
     { nombre: 'Loma del Viento', region: 'pradera', cx: 92.5, cz: -105, nx: 405, nz: 370, h: 4, dura: 7, vale: 8, premio: ['robots', 0.5], base: c(0.16, 0.48, 0.08), punta: c(0.76, 0.95, 0.30) },
     { nombre: 'Pradera Honda', region: 'pradera', cx: 179.5, cz: -105, nx: 405, nz: 370, h: 0.8, dura: 7, vale: 8, premio: ['valor', 0.5], base: c(0.05, 0.42, 0.24), punta: c(0.44, 0.90, 0.52) },
-    { nombre: 'Corazón del Laberinto', region: 'laberinto', cx: -76, cz: -66, nx: 60, nz: 60, h: 0.6, dura: 5, vale: 60, premio: ['valor', 1], base: c(0.62, 0.34, 0.02), punta: c(1, 0.84, 0.22), sitio: [-69.2, -71.6, -69.2, -73] },
+    { nombre: 'Corazón del Laberinto', region: 'laberinto', cx: -76, cz: -66, nx: 60, nz: 60, h: 0.6, dura: 5, vale: 60, premio: ['valor', 1], base: c(0.62, 0.34, 0.02), punta: c(1, 0.84, 0.22), sitio: [-69.2, -71.6, -69.2, -73], fijo: true },
     { nombre: 'El Laberinto', region: 'laberinto', cx: -76, cz: -66, nx: 252, nz: 412, h: 0.6, dura: 4, vale: 6, premio: ['fuerza', 3], base: c(0.03, 0.40, 0.22), punta: c(0.38, 0.86, 0.44), sitio: [-47.6, -59.2, -47.6, -58], hay: (x, z) => M.pasillo(x, z) },
+    { nombre: 'Hierba de Luna', region: 'cueva', cx: -62, cz: 80, nx: 260, nz: 170, h: 0.2, dura: 6, vale: 14, premio: ['valor', 0.75], base: c(0.01, 0.10, 0.24), punta: c(0.10, 0.92, 0.88), luce: true },
   ];
   /* cada puerta pide la llave que da un campo; x, z: centro; dir: por dónde corre la valla */
   M.puertas = [
@@ -47,6 +49,7 @@
     { nombre: 'Puerta de la Pradera', x: 26, z: -62, dir: 'z', llave: 6, a: 'pradera' },
     { nombre: 'Atajo de la Pradera', x: 60, z: -34, dir: 'x', llave: 8, a: 'pradera' },
     { nombre: 'Puerta del Laberinto', x: -50, z: -62, dir: 'z', llave: 5, a: 'laberinto' },
+    { nombre: 'Puerta de la Cueva', x: -74.5, z: 50, dir: 'x', llave: 9, a: 'cueva' },
   ];
   M.puertas.forEach((p, i) => { p.i = i; p.abierta = p.llave === null; p.giro = p.abierta ? 1 : 0; });
 
@@ -67,7 +70,7 @@
   }
   /** ¿Lleva mata esa casilla del campo? Casi todos están llenos; los del laberinto solo tienen los pasillos. */
   M.lleva = (q, a, b) => !q.hay || q.hay(q.cx + (a + 0.5 - q.nx / 2) * M.PASO, q.cz + (b + 0.5 - q.nz / 2) * M.PASO);
-  M.LIM = { x0: -106, z0: -252, ancho: 348, fondo: 312, cx: 63, cz: -95 }; // lo que ocupa todo, y su centro
+  M.LIM = { x0: -106, z0: -252, ancho: 348, fondo: 360, cx: 63, cz: -72 }; // lo que ocupa todo, y su centro
   M.total = 0;
   M.campos.forEach((q, i) => {
     q.i = i; q.total = q.nx * q.nz; if (q.hay) { q.total = 0; for (let b = 0; b < q.nz; b++) for (let a = 0; a < q.nx; a++) if (M.lleva(q, a, b)) q.total++; } M.total += q.total; q.r = M.region(q.region); (q.r.campos = q.r.campos || []).push(q); q.color = q.punta;
@@ -75,7 +78,7 @@
   });
   M.regiones.forEach((r) => { r.campos = r.campos || []; });
   // el letrero y el pedestal van en la esquina más cercana a la entrada de su región
-  const entrada = { jardin: [-9, 44], huerto: [26, 6], claro: [-16, -20], cantera: [-26, 10], pradera: [26, -62], laberinto: [-50, -62] };
+  const entrada = { jardin: [-9, 44], huerto: [26, 6], claro: [-16, -20], cantera: [-26, 10], pradera: [26, -62], laberinto: [-50, -62], cueva: [-74.5, 50] };
   for (const q of M.campos) { const [ex, ez] = entrada[q.region], sx = ex > q.cx ? 1 : -1, sz = ez > q.cz ? 1 : -1; q.lx = (sx > 0 ? q.x1 : q.x0) + sx * 0.5; q.lz = (sz > 0 ? q.z1 : q.z0) + sz * 1; q.px = q.lx - sx * 2.6; q.pz = q.lz + sz * 0.3; if (q.sitio) [q.lx, q.lz, q.px, q.pz] = q.sitio; }
 
   const lejosDe = (r, x, z) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
@@ -90,6 +93,7 @@
     return h;
   };
   M.lejosDeTodo = (x, z) => { let d = 1e9; for (const r of M.regiones) d = Math.min(d, lejosDe(r, x, z)); return d; };
+  M.enCueva = (x, z, m = 0) => x > -94 - m && x < -30 + m && z > 50 && z < 106 + m;
   M.regionEn = (x, z) => M.regiones.find((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) || null;
   M.campoEn = (x, z, borde = 0) => M.campos.find((q) => x > q.x0 - borde && x < q.x1 + borde && z > q.z0 - borde && z < q.z1 + borde) || null;
 

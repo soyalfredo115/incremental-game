@@ -8,8 +8,8 @@
   function tam() { G.setPixelRatio(V.razon(innerWidth, innerHeight)); G.setSize(innerWidth, innerHeight, false); G.shadowMap.enabled = V.cal.sombra > 0; K.Escenario.calidad(V.cal); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 80 : UI.ajustes.fov; cam.updateProjectionMatrix(); }
   function monta() {
     try { G = new THREE.WebGLRenderer({ canvas: cv, antialias: !V.movil, powerPreference: 'high-performance' }); } catch (e) { document.getElementById('jugar').textContent = K.tr('Este equipo no puede mostrar 3D'); document.getElementById('consejo').textContent = K.tr('Prueba a activar la aceleración de gráficos del navegador, o con otro navegador.'); return false; }
-    V.elegida = UI.ajustes.calidad; V.conoce(G.getContext()); G.toneMapping = THREE.NeutralToneMapping; G.shadowMap.type = THREE.PCFSoftShadowMap; esc = new THREE.Scene(); esc.fog = new THREE.Fog(U.comun.uNiebla.value, U.comun.uLejos.value.x, U.comun.uLejos.value.y); cam = new THREE.PerspectiveCamera(68, 1, 0.06, 1100); esc.add(cam);
-    Q.monta(esc); K.Herramientas.monta(cam, esc); C.monta(esc); R.monta(esc); K.Escenario.monta(esc); K.Prado.monta(esc); K.Ambiente.monta(esc); K.Hallazgos.monta(esc); K.Estaciones.monta(esc); K.Sorpresas.monta(esc); I.monta(cv); K.Mando.monta(); UI.monta(tam); tam(); addEventListener('resize', tam); montado = true; return true;
+    V.elegida = UI.ajustes.calidad; V.conoce(G.getContext()); G.toneMapping = THREE.NeutralToneMapping; K.Brillo.monta(G); G.shadowMap.type = THREE.PCFSoftShadowMap; esc = new THREE.Scene(); esc.fog = new THREE.Fog(U.comun.uNiebla.value, U.comun.uLejos.value.x, U.comun.uLejos.value.y); cam = new THREE.PerspectiveCamera(68, 1, 0.06, 1100); esc.add(cam);
+    Q.monta(esc); K.Herramientas.monta(cam, esc); C.monta(esc); R.monta(esc); K.Escenario.monta(esc); K.Prado.monta(esc); K.Ambiente.monta(esc); K.Hallazgos.monta(esc); K.Estaciones.monta(esc); K.Sorpresas.monta(esc); K.Clima.monta(esc); I.monta(cv); K.Mando.monta(); UI.monta(tam); tam(); addEventListener('resize', tam); montado = true; return true;
   }
 
   const p3 = new THREE.Vector3(), en = (x, y, z) => { p3.set(x, y, z).project(cam); return [U.lim((p3.x + 1) / 2, 0.08, 0.92) * innerWidth, U.lim((1 - p3.y) / 2, 0.12, 0.85) * innerHeight]; }, numero = (s, x, z, cl, h = 0.8) => { const [a, b] = en(x, M.alto(x, z) + h, z); UI.numero(s, a, b, cl); };
@@ -24,6 +24,12 @@
   const suena = (f, ...a) => { if (S[f]) S[f](...a); else if (f !== 'topo') S.fiesta(); };
   K.Hallazgos.oye = (o, g) => { suena('hallazgo'); UI.gana(g); UI.hallazgo(o); K.Guardado.guarda(); };
   Object.assign(K.Sorpresas.oye, { revienta: (d, n) => { if (S.estallido) S.estallido(n, d.x, d.z); else S.bum(); if (n > 1) numero('×' + n, d.x, d.z, 'oro', 2.4); }, topo: (que, T) => { if (que === 'pillado') { UI.gana(T.dio); numero('+' + U.monedas(T.dio), T.x, T.z, 'oro', 1.4); if (!S.topo) S.fiesta(); } if (S.topo) S.topo(que, T.x, T.z); } });
+  Object.assign(K.Gigantes.oye, { tiron: (g, k) => { if (S.gigante) S.gigante('tiron', k, g.x, g.z); else S.resiste(); K.Ambiente.trozos(g.x, g.z, 6, g.region.campos.length ? g.region.campos[0].i : 0); tiembla = Math.max(tiembla, 0.12); }, sale: (g) => { if (S.gigante) S.gigante('sale', 1, g.x, g.z); else { S.bum(g.x, g.z); S.fiesta('cofre'); } tiembla = 0.6; K.Ambiente.trozos(g.x, g.z, 300, g.region.campos.length ? g.region.campos[0].i : 0); K.Herramientas.estalla(g.x, M.alto(g.x, g.z), g.z, 1.8 * g.talla); UI.gana(g.dio); numero('+' + U.monedas(g.dio), g.x, g.z, 'oro', 3); setTimeout(() => numero('+' + K.tr('{0} semillas', 2), g.x, g.z, 'suelta', 2.2), 450); K.Guardado.guarda(); } });
+  Object.assign(K.Clima.oye, {
+    sol: (que, o, g) => { if (S.clima) S.clima('sol', que, o.x, o.z); else if (que === 'sale') S.fiesta('fuente'); if (que === 'paga') { UI.gana(g); numero('+' + U.monedas(g), o.x + (Math.random() - 0.5) * 2, o.z + (Math.random() - 0.5) * 2, 'oro', 1.2); } },
+    remolino: (que, o, n) => { if (S.clima) S.clima('remolino', que, o.x, o.z); if (que === 'siega') { K.Ambiente.trozos(o.x, o.z, Math.min(n, 40), J.golpeC(o.x, o.z)); if (!S.clima) S.mata(4); } },
+    hielo: (que, o, n, c) => { if (S.clima) S.clima('hielo', que, o.x, o.z, c); else if (que === 'rompe') S.estallido(c + 3, o.x, o.z); if (que === 'rompe') { tiembla = Math.max(tiembla, 0.15); if (c > 1) numero('×' + c, o.x, o.z, 'suelta', 1.6); } },
+  });
   UI.retrato = (i) => (G.retrato = G.retrato || K.Hallazgos.retratos(G))(i);
   function camara(dt) {
     if (!K.jugando) { const a = t * 0.02 + 0.55; if (!montado || UI.empezado) return; const [x, z] = C.MOLINO, y = M.alto(x, z); cam.position.set(x + 13 + Math.sin(a) * 0.6, y + 1.5, z + 14.5); cam.lookAt(x + 3.6 + Math.sin(a) * 0.2, y + 6.6, z); return; }
@@ -34,13 +40,13 @@
     K.Mando.anda(dt); t += dt; U.comun.uT.value = t; if (K.jugando) {
       I.lee(dt); if (I.pulsa('pausa')) { if (UI.panel) UI.mejoras(false); else UI.pausa(); } if (I.pulsa('mejoras')) UI.mejoras(!UI.panel); if (UI.panel) { I.mx = I.mz = I.gx = I.gy = 0; I.usa = I.clic = false; }
       if (I.pulsa('mas')) J.cambia(1); if (I.pulsa('menos')) J.cambia(-1); for (const h of K.Herramientas.lista) if (I.pulsa('util' + h.tecla)) J.empuna(h.id); if (I.pulsa('usar')) usa();
-      J.anda(dt); R.anda(dt); E.anda(dt); C.anda(dt); K.Sorpresas.anda(dt); K.Hallazgos.anda(dt); UI.anda(dt); K.Guardado.anda(dt); K.Logros.anda(dt);
+      J.anda(dt); R.anda(dt); E.anda(dt); C.anda(dt); K.Sorpresas.anda(dt); K.Hallazgos.anda(dt); K.Gigantes.anda(dt); K.Clima.anda(dt); UI.anda(dt); K.Guardado.anda(dt); K.Logros.anda(dt);
     } else C.anda(dt);
     S.anda(dt, K.jugando && !UI.panel);
   }
   function pinta(dt) {
     K.Estaciones.anda(dt);
-    J.fuera = !K.jugando; camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); C.dibuja(cam); R.dibuja(cam, dt); K.Escenario.dibuja(cam); K.Hallazgos.dibuja(cam); K.Sorpresas.dibuja(); K.Prado.dibuja(cam, V.cal); Q.dibuja(cam, V.cal); if (K.jugando) UI.carteles(cam); G.render(esc, cam);
+    J.fuera = !K.jugando; camara(dt); cam.updateMatrixWorld(); K.Herramientas.dibuja(J, dt, t); C.dibuja(cam); R.dibuja(cam, dt); K.Escenario.dibuja(cam); K.Cueva.dibuja(cam); K.Gigantes.dibuja(cam); K.Hallazgos.dibuja(cam); K.Sorpresas.dibuja(); K.Clima.dibuja(); K.Prado.dibuja(cam, V.cal); Q.dibuja(cam, V.cal); if (K.jugando) UI.carteles(cam); K.Brillo.pinta(esc, cam, V.cal.brillo, K.Estaciones.dentro());
   }
   let toca = 0;
   function bucle(ms) { requestAnimationFrame(bucle); if (V.tope) { const c = 1000 / V.tope; if (ms < toca - 1.5) return; toca = ms - toca > c ? ms + c : toca + c; } const real = ms - antes, dt = U.lim(real / 1000, 0, 0.05); antes = ms; if (document.hidden || dt <= 0) return; paso(dt); pinta(dt); V.anota(real, tam); }

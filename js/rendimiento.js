@@ -10,13 +10,14 @@
      cerca y medio: metros hasta los que las matas llevan todas las hojas, y la mitad; lejos: hasta donde se dibuja una de cada 4, y luego una de cada 16; sombra: tamaño del mapa de sombras (0, sin sombras);
      prado: metros hasta los que se ve la hierba corta del suelo; horizonte: hasta donde se dibuja alguna mata;
      arboles: a partir de dónde llevan la copa sencilla; cosas: por cuánto se multiplica la distancia a la que se ven
-     las piezas sueltas (puertas, puestos, robots…); radio: metros de sombra a cada lado */
+     las piezas sueltas (puertas, puestos, robots…); radio: metros de sombra a cada lado;
+     brillo: con el resplandor de brillo.js */
   const NIV = {
     minima: { px: 0.8, mp: 0.6, cerca: 0.01, medio: 7, lejos: 34, sombra: 0, prado: 9, horizonte: 1e9, arboles: 0, cosas: 0.65, radio: 26 },
     baja: { px: 1, mp: 1, cerca: 2, medio: 14, lejos: 55, sombra: 1024, prado: 15, horizonte: 1e9, arboles: 20, cosas: 0.8, radio: 26 },
-    media: { px: 1.25, mp: 2, cerca: 7, medio: 26, lejos: 85, sombra: 2048, prado: 23, horizonte: 1e9, arboles: 45, cosas: 1, radio: 26 },
-    alta: { px: 2, mp: 3.7, cerca: 13, medio: 42, lejos: 120, sombra: 2048, prado: 32, horizonte: 1e9, arboles: 75, cosas: 1, radio: 26 },
-    ultra: { px: 2, mp: 8.3, cerca: 26, medio: 75, lejos: 190, sombra: 4096, prado: 46, horizonte: 1e9, arboles: 140, cosas: 1.5, radio: 40 },
+    media: { px: 1.25, mp: 2, cerca: 7, medio: 26, lejos: 85, sombra: 2048, prado: 23, horizonte: 1e9, arboles: 45, cosas: 1, radio: 26, brillo: true },
+    alta: { px: 2, mp: 3.7, cerca: 13, medio: 42, lejos: 120, sombra: 2048, prado: 32, horizonte: 1e9, arboles: 75, cosas: 1, radio: 26, brillo: true },
+    ultra: { px: 2, mp: 8.3, cerca: 26, medio: 75, lejos: 190, sombra: 4096, prado: 46, horizonte: 1e9, arboles: 140, cosas: 1.5, radio: 40, brillo: true },
   };
   // en el teléfono los mismos nombres piden menos: pantalla pequeña, batería y calor
   if (V.movil) for (const [q, c] of Object.entries({
@@ -24,7 +25,7 @@
     baja: { px: 1.25, mp: 0.8, medio: 9, lejos: 28, prado: 11, horizonte: 130, arboles: 0, cosas: 0.55, radio: 16 },
     media: { px: 1.6, mp: 1.3, cerca: 4, medio: 16, lejos: 44, sombra: 1024, prado: 16, horizonte: 190, arboles: 20, cosas: 0.8, radio: 20 },
     alta: { px: 2, mp: 2, cerca: 7, medio: 26, lejos: 85, prado: 23, arboles: 45 },
-  })) Object.assign(NIV[q], c);
+  })) Object.assign(NIV[q], c, { brillo: q === 'alta' });
   const cal = V.cal = {};
   V.fps = 0; V.escala = 1; V.nivel = V.movil ? 1 : 2; V.elegida = 'auto'; V.programa = V.integrada = false; V.tope = 0; // tope: fotogramas por segundo como mucho (0, los de la pantalla)
   const pedida = new URLSearchParams(location.search).get('calidad');

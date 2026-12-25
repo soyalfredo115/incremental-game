@@ -2,7 +2,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, Q = K.Matas, E = K.Eco, C = K.Cosas, I = K.Entrada, H = K.Herramientas;
-  const J = K.Jugador = { x: 0, z: 42, y: 0, giro: 0, cabeceo: -0.32, vel: 0, px: 0, pz: 40, def: H.lista[0], carga: E.carga(), pasada: 0, golpeando: false, usando: false, turno: 0, fuera: false, echa: null, tiros: [], lleno: 0 };
+  const J = K.Jugador = { x: 0, z: 37.4, y: 0, giro: 0, cabeceo: -0.32, vel: 0, px: 0, pz: 36, def: H.lista[0], carga: E.carga(), pasada: 0, golpeando: false, usando: false, turno: 0, fuera: false, echa: null, tiros: [], lleno: 0 };
   J.oye = { arranca() {}, resiste() {}, golpe() {}, lleno() {}, echa() {}, oro() {}, estalla() {}, util() {} };
   const OJO = 1.55; let vx = 0, vz = 0, vy = 0, hecho = false, meta = -1, debe = 0, debeVuelo = 0, debeEcha = 0, pedido = 0;
   J.fx = () => -Math.sin(J.giro); J.fz = () => -Math.cos(J.giro);

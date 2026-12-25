@@ -85,7 +85,7 @@
       los bichos; quedan las semillas, las herramientas, los premios de los campos y los hallazgos. */
   E.acabado = () => M.campos.every((q) => q.hecho);
   E.nuevaTemporada = () => { if (!E.acabado()) return false; E.cuenta.antes = [E.cuenta.cortadas, E.cuenta.segundos]; for (const c of K.Cosas.COFRES) c.abierto = false; E.semillas += E.semillasSiguiente(); for (const q of M.campos) K.Matas.replanta(q); E.temporada *= 2; E.monedas = 0; for (const m of E.lista) if (m.id !== 'mantener') E.nivel[m.id] = 0;
-    for (const q of M.campos) q.llave = 0; for (const p of M.puertas) p.abierta = p.llave === null || p.llave === 0; for (const q of K.Cosas.EMBUDOS) q.abierto = !q.precio; for (const r of K.Robots.lista) Object.assign(r, { bien: false, x: r.x0, z: r.z0, meta: null });  E.pide(); return true; };
+    for (const q of M.campos) q.llave = 0; for (const p of M.puertas) p.abierta = p.llave === null || p.llave === 0; for (const q of K.Cosas.EMBUDOS) q.abierto = !q.precio; for (const r of K.Robots.lista) Object.assign(r, { bien: false, x: r.x0, z: r.z0, meta: null }); K.Gigantes.replanta(); K.Clima.quita(); E.pide(); return true; };
   /** Con cada estación la hierba agarra más. */
   E.pide = () => { for (const q of M.campos) { q.dura0 = q.dura0 || q.dura; q.dura = Math.min(250, Math.ceil(q.dura0 * (1 + 0.9 * E.vuelta()))); } };
   E.anda = (dt) => { E.cuenta.segundos += dt; if (E.fuente > 0) E.fuente = Math.max(0, E.fuente - dt); };

@@ -8,11 +8,12 @@
   R.oye = { repara() {}, vende() {} };
   R.TIPOS = { segador: { nombre: 'Escarabajo' }, recogedor: { nombre: 'Caracol' }, cargador: { nombre: 'Hormiga' } };
   R.lista = [
-    ['segador', 'huerto', 54, 6, 1800], ['recogedor', 'huerto', 56.5, 7.5, 1800], ['cargador', 'huerto', 59.5, 6, 4000],
+    ['segador', 'huerto', 54, 6, 1400], ['recogedor', 'huerto', 56.5, 7.5, 1600], ['cargador', 'huerto', 59.5, 6, 3200],
     ['recogedor', 'claro', -20.5, -54, 10000], ['segador', 'claro', -20, -61, 10000], ['cargador', 'claro', -11, -60.5, 14000], ['segador', 'claro', 13, -61, 24000],
     ['segador', 'cantera', -76, 4, 36000], ['recogedor', 'cantera', -73.8, 14, 36000], ['cargador', 'cantera', -77, 13, 48000], ['segador', 'cantera', -30, 12, 60000],
     ['segador', 'pradera', 47.4, -57, 160000], ['recogedor', 'pradera', 47.4, -61.5, 160000], ['cargador', 'pradera', 40, -57, 200000], ['segador', 'pradera', 47.6, -80, 240000], ['recogedor', 'pradera', 47.6, -84, 240000], ['cargador', 'pradera', 40.5, -66, 280000],
     ['segador', 'pradera', 134.4, -138, 400000], ['recogedor', 'pradera', 137.6, -138, 400000], ['cargador', 'pradera', 134.4, -134, 480000], ['segador', 'pradera', 137.6, -134, 600000], ['recogedor', 'pradera', 134.4, -130, 600000], ['cargador', 'pradera', 137.6, -130, 720000], ['segador', 'pradera', 134.4, -126, 900000], ['segador', 'pradera', 137.6, -126, 1200000],
+    ['segador', 'cueva', -58, 60, 90000], ['recogedor', 'cueva', -46, 60.5, 90000], ['cargador', 'cueva', -47.5, 56, 120000],
   ].map(([tipo, region, x, z, precio], i) => ({ i, tipo, region: M.region(region), x, z, x0: x, z0: z, precio, bien: false, giro: i * 1.3, carga: E.carga(), meta: null, t: 0, trabaja: 0, atasco: 0, rodeo: 0, lado: 1, paso: 0 }));
 
   /* ------------------------------------------------------------------ reglas */

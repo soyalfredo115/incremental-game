@@ -17,7 +17,7 @@
       }` });
   };
   function siembra(a, b) {
-    const x0 = a * L, z0 = b * L, rnd = U.azar(a * 7919 + b * 104729), d = [], E = K.Escenario; for (let i = 0; i < L / PASO; i++) for (let j = 0; j < L / PASO; j++) { const x = x0 + (i + rnd()) * PASO, z = z0 + (j + rnd()) * PASO, alta = rnd(), mancha = Math.sin(x * 0.7 + 1.3) * Math.sin(z * 0.8) > 0.55; if (M.campoEn(x, z, 0.35) || E.cercaCamino(x, z, 0.05) || (Math.abs(x) < 8.2 && z > -17.2 && z < -7.8) || Math.hypot(x * 0.8, z + 2) < 7.2) continue; d.push(x, M.alto(x, z) - 0.015, z, Math.floor(U.mez(22, mancha ? 62 : 40, alta)) + rnd() * 0.99); }
+    const x0 = a * L, z0 = b * L, rnd = U.azar(a * 7919 + b * 104729), d = [], E = K.Escenario; for (let i = 0; i < L / PASO; i++) for (let j = 0; j < L / PASO; j++) { const x = x0 + (i + rnd()) * PASO, z = z0 + (j + rnd()) * PASO, alta = rnd(), mancha = Math.sin(x * 0.7 + 1.3) * Math.sin(z * 0.8) > 0.55; if (M.campoEn(x, z, 0.35) || M.enCueva(x, z, 3) || E.cercaCamino(x, z, 0.05) || (Math.abs(x) < 8.2 && z > -17.2 && z < -7.8) || Math.hypot(x * 0.8, z + 2) < 7.2) continue; d.push(x, M.alto(x, z) - 0.015, z, Math.floor(U.mez(22, mancha ? 62 : 40, alta)) + rnd() * 0.99); }
     const n = d.length / 4, at = new THREE.InstancedBufferAttribute(new Float32Array(d), 4), geos = formas.map((f) => { const g = f(); g.setAttribute('iA', at); g.instanceCount = n; return g; }), m = new THREE.Mesh(geos[0], mat); m.frustumCulled = false; m.matrixAutoUpdate = false; m.visible = false; if (n) esc.add(m); return { m, geos, n, x: x0 + L / 2, z: z0 + L / 2, y: M.alto(x0 + L / 2, z0 + L / 2) };
   }
   P.dibuja = function (cam, cal) {

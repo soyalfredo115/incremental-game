@@ -3,7 +3,7 @@
 'use strict';
 (function () {
   const U = K.U, M = K.Mapa, E = K.Escenario = {}, u = {}, menudos = [], arboledas = []; let cielo, sol, cielito;
-  const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6], [-19.5, -57, -44, -57, 1.4], [-44, -57, -53, -62, 1.4]];
+  const CAMINOS = [[0, 44, 0, 38, 1.4], [10, 36, 10, 24, 1.3], [10, 24, 0, 20, 1.3], [0, 20, 0, -8, 1.8], [0, 6, 26, 6, 1.7], [0, 2, -26, 10, 1.7], [0, 0, -16, -8, 1.6], [-16, -8, -16, -24, 1.6], [26, 6, 32, 2, 1.7], [32, 2, 56, 0, 1.7], [57, 0, 57, -24, 1.5], [57, -24, 60, -34, 1.6], [60, -34, 46, -37, 1.5], [46, -37, 44, -62, 1.6], [26, -62, 44, -62, 1.7], [-16, -24, -19.5, -28, 1.5], [-19.5, -28, -19.5, -57, 1.4], [-19.5, -57, 18, -60, 1.5], [18, -60, 26, -62, 1.6], [-26, 10, -74.5, 11, 1.6], [44, -62, 48, -65, 1.5], [48, -65, 222, -65, 1.6], [136, -65, 136, -145, 1.5], [48, -65, 48, -145, 1.5], [48, -145, 222, -145, 1.6], [-19.5, -57, -44, -57, 1.4], [-44, -57, -53, -62, 1.4], [-74.5, 11, -74.5, 58, 1.5], [-74.5, 58, -44, 58, 1.4]];
 
   function hazCielo(esc) {
     cielo = new THREE.Mesh(new THREE.SphereGeometry(680, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U.comun, vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -43,7 +43,7 @@
         /* el mosaico que tapa la hierba: una baldosa por punto del dibujo, con su junta, su bisel y su desgaste */
         vec3 baldosas(vec2 v, vec2 lado, vec4 h, vec3 suelo, vec2 p){
           vec2 g = v * h.zw, i = floor(g), f = fract(g) - 0.5; float az = dado(i + h.xy), giro = (az - 0.5) * 0.14, px = max(fwidth(g.x), fwidth(g.y)); vec2 w = vec2(f.x - f.y * giro, f.y + f.x * giro); float b = max(abs(w.x), abs(w.y)), junta = 1.0 - smoothstep(0.41, 0.47, b);
-          vec3 c = textureLod(uMos, (h.xy + (px > 1.0 ? g : i + 0.5)) / ${'1024.0'}, 0.0).rgb; c *= 0.80 + 0.32 * az; c *= 1.0 + 0.22 * smoothstep(0.30, 0.42, max(-w.x, -w.y)) - 0.22 * smoothstep(0.30, 0.42, max(w.x, w.y)); c *= 0.9 + 0.2 * ruido(p * 31.0);
+          vec3 c = textureLod(uMos, (h.xy + (px > 1.0 ? g : i + 0.5)) / ${K.Mosaicos.ancho}.0, 0.0).rgb; c *= 0.80 + 0.32 * az; c *= 1.0 + 0.22 * smoothstep(0.30, 0.42, max(-w.x, -w.y)) - 0.22 * smoothstep(0.30, 0.42, max(w.x, w.y)); c *= 0.9 + 0.2 * ruido(p * 31.0);
           c = mix(vec3(0.105, 0.075, 0.05), c, mix(junta, 0.86, smoothstep(0.35, 1.1, px))); float polvo = smoothstep(0.62, 0.86, ruido(p * 0.8 + 7.0) * 0.65 + ruido(p * 4.3) * 0.35); c = mix(c, suelo, polvo * 0.75);
           return mix(c, suelo, step(0.985, dado(i + 91.7 + h.xy)));
         }
@@ -53,6 +53,7 @@
           d = min(d, length((p - vec2(0.0, -2.0)) * vec2(0.8, 1.0)) - 7.0) + on; c = mix(c, tierra(p, vec3(0.30, 0.165, 0.085), vec3(0.50, 0.315, 0.18), 0.55), smoothstep(0.35, -0.35, d) * 0.96);
           float q = 9.0; for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = abs(p - uCampo[i].xy) - uCampo[i].zw + 0.5; q = min(q, length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.5); }
           c = mix(c, tierra(p + 40.0, vec3(0.165, 0.070, 0.032), vec3(0.330, 0.160, 0.078), 0.34), smoothstep(0.12, -0.28, q + on * 0.6));
+          if (p.x > -96.0 && p.x < -28.0 && p.y > 50.0 && p.y < 108.0) c = mix(c, tierra(p + 9.0, vec3(0.075, 0.075, 0.115), vec3(0.20, 0.19, 0.26), 0.7), smoothstep(-0.5, 0.6, min(min(p.x + 96.0, -28.0 - p.x), min(p.y - 50.0, 108.0 - p.y)) - 0.5));
           for (int i = 0; i < ${M.campos.length}; i++) { vec2 e = p - uCampo[i].xy, h = uCampo[i].zw - 0.45; if (abs(e.x) < h.x && abs(e.y) < h.y) { float pie = texture2D(uPies, (p - vec2(${M.LIM.x0}.0, ${M.LIM.z0}.0)) / vec2(${M.LIM.ancho}.0, ${M.LIM.fondo}.0)).r * 10.2;
             // más allá de donde se dibujan matas, lo plantado se pinta de su color
             float le = smoothstep(uHorizonte * 0.86, uHorizonte, distance(p, cameraPosition.xz)); if (le > 0.0) c = mix(c, mix(uBase[i], uPunta[i], 0.55 + 0.35 * ruido(p * vec2(1.1, 0.7))), le * smoothstep(0.25, 0.62, pie));
@@ -97,7 +98,7 @@
   /** Valla de troncos redondos por el borde de cada región, con hueco en las puertas. */
   function hazVallas(esc) {
     const vistos = new Set(), postes = [], largos = [], hueco = (x, z) => M.puertas.some((p) => Math.abs(x - p.x) < (p.dir === 'x' ? 2.4 : 0.5) && Math.abs(z - p.z) < (p.dir === 'x' ? 0.5 : 2.4));
-    const tramo = (x0, z0, x1, z1) => { const c = (x0 + x1) + ',' + (z0 + z1); if (vistos.has(c) || hueco((x0 + x1) / 2, (z0 + z1) / 2)) return; vistos.add(c); for (const [x, z] of [[x0, z0], [x1, z1]]) if (!vistos.has(x + '_' + z)) { vistos.add(x + '_' + z); postes.push([x, z]); } largos.push([x0, z0, x1, z1]); };
+    const tramo = (x0, z0, x1, z1) => { const c = (x0 + x1) + ',' + (z0 + z1), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; if (vistos.has(c) || (M.enCueva(cx, cz, 0.5) || (cz === 50 && cx > -94 && cx < -30)) || hueco((x0 + x1) / 2, (z0 + z1) / 2)) return; vistos.add(c); for (const [x, z] of [[x0, z0], [x1, z1]]) if (!vistos.has(x + '_' + z)) { vistos.add(x + '_' + z); postes.push([x, z]); } largos.push([x0, z0, x1, z1]); };
     for (const r of M.regiones) { for (let x = r.x0; x < r.x1; x += 2) { tramo(x, r.z0, x + 2, r.z0); tramo(x, r.z1, x + 2, r.z1); } for (let z = r.z0; z < r.z1; z += 2) { tramo(r.x0, z, r.x0, z + 2); tramo(r.x1, z, r.x1, z + 2); } }
     const madera = U.mate(0xffffff, { veta: true }), a = U.color(0.66, 0.42, 0.25), b = U.color(0.48, 0.30, 0.18), rieles = []; for (const [x0, z0, x1, z1] of largos) for (const k of [0, 1, 2]) rieles.push([(x0 + x1) / 2, (z0 + z1) / 2, x0, z0, x1, z1, k]);
     const lisa = (x, y, z) => U.veta(new THREE.BoxGeometry(x, y, z)); // de lejos, sin cantos redondos
@@ -107,7 +108,7 @@
 
   /** Reparte sitios fuera de las regiones (o dentro, lejos de campos y caminos). */
   const cercaCamino = (x, z, m) => CAMINOS.some(([a, b, c, d, w]) => { const vx = c - a, vz = d - b, t = U.lim(((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz), 0, 1); return Math.hypot(x - a - vx * t, z - b - vz * t) < w + m; });
-  const estorba = (x, z, m) => M.campoEn(x, z, m) || cercaCamino(x, z, m) || (Math.abs(x) < 12 && z > -20 && z < 8) || Math.hypot(x - K.Cosas.MOLINO[0], z - K.Cosas.MOLINO[1]) < 4 + m || M.redondos.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + m) || M.campos.some((q) => Math.hypot(q.lx - x, q.lz - z) < 3 + m || Math.hypot(q.px - x, q.pz - z) < 2 + m) || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + m);
+  const estorba = (x, z, m) => M.campoEn(x, z, m) || M.enCueva(x, z) || K.Gigantes.lista.some((g) => Math.hypot(g.x - x, g.z - z) < 2.6 + m) || cercaCamino(x, z, m) || (Math.abs(x) < 12 && z > -20 && z < 8) || Math.hypot(x - K.Cosas.MOLINO[0], z - K.Cosas.MOLINO[1]) < 4 + m || M.redondos.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + m) || M.campos.some((q) => Math.hypot(q.lx - x, q.lz - z) < 3 + m || Math.hypot(q.px - x, q.pz - z) < 2 + m) || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + m);
   Object.assign(E, { esparce, estorba, cercaCamino });
 
   function hazGranero(esc) {
@@ -160,7 +161,7 @@
   }
 
   E.monta = function (esc) {
-    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc); K.Plantas.setos(esc);
+    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc); K.Plantas.setos(esc); K.Cueva.monta(esc); K.Gigantes.monta(esc);
     const q = U.comun; cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7); sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
     const c = sol.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   };
