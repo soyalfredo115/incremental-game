@@ -1,0 +1,50 @@
+# Hace el programa de Windows y de Linux y lo prueba abierto. Los ejecutables quedan en Artifacts.
+name: PC
+on:
+  pull_request:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  juego:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        partes: ['mano utiles robots', 'guardado lleno', 'dibujo bucle mando']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: node tests/juego.js ${{ matrix.partes }}
+  programa:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+        working-directory: desktop
+      - name: Empaquetar
+        run: |
+          V=0.0.1; [ "$GITHUB_REF_TYPE" = tag ] && V="${GITHUB_REF_NAME#v}"
+          node tools/empaquetar.js "$V"
+      - run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-save playwright
+      - name: Probar
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a node tests/escritorio.js; else node tests/escritorio.js; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lawnderland-${{ runner.os }}
+          path: dist/paquetes
+          retention-days: 14

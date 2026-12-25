@@ -1,0 +1,16 @@
+{
+  "name": "cortar-cesped-escritorio",
+  "private": true,
+  "description": "Herramientas para empaquetar el juego como programa de escritorio (Electron). Ver desktop/LEEME.md.",
+  "scripts": {
+    "jugar": "node ../tools/empaquetar.js dev && electron ../dist/app",
+    "paquete": "node ../tools/empaquetar.js"
+  },
+  "dependencies": {
+    "steamworks-ffi-node": "0.13.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2"
+  }
+}
