@@ -90,14 +90,15 @@
 
   /** Reparte sitios fuera de las regiones (o dentro, lejos de campos y caminos). */
   const cercaCamino = (x, z, m) => CAMINOS.some(([a, b, c, d, w]) => { const vx = c - a, vz = d - b, t = U.lim(((x - a) * vx + (z - b) * vz) / (vx * vx + vz * vz), 0, 1); return Math.hypot(x - a - vx * t, z - b - vz * t) < w + m; });
-  const estorba = (x, z, m) => M.campoEn(x, z, m) || cercaCamino(x, z, m) || (Math.abs(x) < 12 && z > -20 && z < 8) || Math.hypot(x - E.RINCON[0], z - E.RINCON[1]) < 3 + m || M.redondos.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + m) || M.campos.some((q) => Math.hypot(q.lx - x, q.lz - z) < 3 + m || Math.hypot(q.px - x, q.pz - z) < 2 + m) || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + m);
+  const estorba = (x, z, m) => M.campoEn(x, z, m) || cercaCamino(x, z, m) || (Math.abs(x) < 12 && z > -20 && z < 8) || Math.hypot(x - K.Cosas.MOLINO[0], z - K.Cosas.MOLINO[1]) < 4 + m || M.redondos.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + m) || M.campos.some((q) => Math.hypot(q.lx - x, q.lz - z) < 3 + m || Math.hypot(q.px - x, q.pz - z) < 2 + m) || M.puertas.some((p) => Math.hypot(p.x - x, p.z - z) < 4 + m);
   Object.assign(E, { esparce, estorba, cercaCamino });
 
   function hazGranero(esc) {
-    const luz = (c, e) => U.mate(c, { emissive: e, veta: true }), g = new THREE.Group(), rojo = luz(0x9a2a22, 0x200806), rojo2 = luz(0x84231d, 0x1c0705), crema = luz(0x9fa9a4, 0x141616), teja = luz(0xcfc6bd, 0x161413), madera = luz(0xc07c42, 0x20120a), oscuro = luz(0xa8713f, 0x20130a); // con algo de luz propia: dentro no se queda a oscuras
+    const luz = (c, e) => U.mate(c, { emissive: e, veta: true }), g = new THREE.Group(), rojo = luz(0xdca545, 0x4a3414), rojo2 = luz(0xcc9438, 0x422e10), crema = luz(0xeee6d2, 0x1c1b18), teja = luz(0x2b7a7c, 0x061416), madera = luz(0xc07c42, 0x20120a), oscuro = luz(0xa8713f, 0x20130a); // con algo de luz propia: dentro no se queda a oscuras
     g.position.set(0, 0, -12.5); g.scale.y = 1.22;
-    const tablas = (w, h, x, z, ry) => { const n = Math.round(w / 0.62), p = new THREE.Group(); for (let i = 0; i < n; i++) U.pon(p, U.caja(w / n - 0.02, h, 0.16, 0.03, 2), i % 2 ? rojo : rojo2, -w / 2 + (i + 0.5) * w / n, h / 2, 0); p.position.set(x, 0, z); p.rotation.y = ry; g.add(p); };
+    const eje = Math.PI / 2, tablas = (w, h, x, z, ry) => { const n = Math.round(w / 0.62), p = new THREE.Group(); for (let i = 0; i < n; i++) U.pon(p, U.caja(w / n - 0.02, h, 0.16, 0.03, 2), i % 2 ? rojo : rojo2, -w / 2 + (i + 0.5) * w / n, h / 2, 0); p.position.set(x, 0, z); p.rotation.y = ry; g.add(p); };
     tablas(16, 4.2, 0, -4.5, 0); tablas(9, 4.2, -8, 0, Math.PI / 2); tablas(9, 4.2, 8, 0, Math.PI / 2); tablas(4, 4.2, -6, 4.5, 0); tablas(4, 4.2, 6, 4.5, 0);
+    for (const [w, x, z, ry] of [[16, 0, -4.6, 0], [9, -8.1, 0, eje], [9, 8.1, 0, eje], [4, -6, 4.4, 0], [4, 6, 4.4, 0]]) U.pon(g, U.caja(w, 4.2, 0.03, 0.01, 1), rojo2, x, 2.1, z, 0, ry, 0); // forro: que no se vea el cielo por las rendijas
     for (const x of [-8, 8]) for (const z of [-4.5, 4.5]) U.pon(g, U.caja(0.42, 4.4, 0.42, 0.06), crema, x, 2.2, z); for (const x of [-4, 4]) U.pon(g, U.caja(0.36, 4.3, 0.36, 0.06), crema, x, 2.15, 4.5); U.pon(g, U.caja(8.36, 0.42, 0.42, 0.06), crema, 0, 4.3, 4.5); U.pon(g, U.caja(16.4, 0.3, 0.3, 0.05), crema, 0, 4.25, -4.5);
     // tejado a cuatro aguas quebradas y los dos triángulos de los lados
     const perfil = [[-4.9, 4.1], [-3.6, 6.5], [0, 8], [3.6, 6.5], [4.9, 4.1]]; for (let i = 0; i < 4; i++) { const [a, b] = perfil[i], [c, d] = perfil[i + 1], l = Math.hypot(c - a, d - b); const an = -Math.atan2(d - b, c - a), nf = 5, sube = i < 2 ? 1 : -1; for (let f = 0; f < nf; f++) for (let j = 0; j < 12; j++) { const t = (f + 0.5) / nf; U.pon(g, U.caja(17.4 / 12 - 0.02, 0.1, l / nf + 0.16, 0.02, 1), teja, -8.7 + (j + 0.5) * 17.4 / 12, U.mez(b, d, t) + 0.1 + ((j * 7 + f * 3) % 5) * 0.008, U.mez(a, c, t), an + sube * 0.09, 0, 0); } }
@@ -117,13 +118,8 @@
     const f = new THREE.Group(), ma = U.madera(0xb06a34), mb = U.madera(0x7c4a28), hi = U.mate(0x3b3436), luz = new THREE.MeshBasicMaterial({ color: 0xffb03a }), pon = U.pon; f.position.set(x, M.alto(x, z) - 0.05, z); f.rotation.y = giro; pon(f, U.caja(0.17, 2.7, 0.17, 0.025, 1), ma, 0, 1.3, 0, 0, 0, 0.02); pon(f, U.caja(1.15, 0.14, 0.13, 0.025, 1), ma, 0.42, 2.52, 0, 0, 0, 0.07); pon(f, U.caja(0.6, 0.1, 0.1, 0.02, 1), mb, 0.25, 2.27, 0, 0, 0, 0.8); pon(f, U.cil(0.016, 0.2, 0.016, 6), hi, 0.86, 2.4, 0);
     pon(f, U.cil(0.03, 0.17, 0.19, 6), hi, 0.86, 2.23, 0); pon(f, U.cil(0.17, 0.03, 0.17, 6), hi, 0.86, 2.13, 0); pon(f, U.cil(0.13, 0.25, 0.09, 6), luz, 0.86, 2.0, 0); for (let i = 0; i < 6; i++) { const a = i * 1.047 + 0.52; pon(f, U.caja(0.022, 0.27, 0.022, 0.004, 1), hi, 0.86 + Math.cos(a) * 0.115, 2.0, Math.sin(a) * 0.115, Math.sin(a) * 0.15, 0, -Math.cos(a) * -0.15); } pon(f, U.cil(0.1, 0.05, 0.05, 6), hi, 0.86, 1.86, 0); g.add(f); M.redondos.push({ x, z, r: 0.18 });
   }
-  /** El árbol grande del patio, en su corro de piedra, y los faroles de las puertas. */
-  E.RINCON = [-7.2, 2.6];
-  function hazRincon(esc) {
-    const [x, z] = E.RINCON, y = M.alto(x, z), g = new THREE.Group(), rnd = U.azar(77), tonos = [0x9a958f, 0x86827f, 0xaba49a].map((c) => U.mate(c)); for (let k = 0; k < 3; k++) { const n = k < 2 ? 20 : 15; for (let i = 0; i < n; i++) { const a = (i + k * 0.5) / n * 6.283, r = 2.35 + (rnd() - 0.5) * 0.05, l = 6.283 * r / n; const q = U.pon(g, U.caja(l * (k < 2 ? 0.97 : 0.99), k < 2 ? 0.25 : 0.13, k < 2 ? 0.36 : 0.52, 0.04, 2), tonos[rnd() * 3 | 0], x + Math.cos(a) * r, y + 0.1 + k * 0.24 - (k === 2 ? 0.05 : 0), z + Math.sin(a) * r, (rnd() - 0.5) * 0.04, Math.PI / 2 - a, (rnd() - 0.5) * 0.04); q.name = 'p'; } }
-    const t = U.pon(g, U.bola(2.2, 28), U.mate(0x6aa81a), x, y + 0.42, z); t.scale.y = 0.16; for (const p of M.puertas) { const l = p.dir === 'x' ? [p.x + 2.9, p.z + 1.1] : [p.x + 1.1, p.z + 2.9]; farol(g, l[0], l[1], p.dir === 'x' ? Math.PI : Math.PI / 2); }
-    for (const c of g.children.filter((q) => q.isGroup)) U.funde(c); U.sombrea(g); U.funde(g); esc.add(g); M.redondos.push({ x, z, r: 2.6 }); K.Plantas.corro(esc, x, y + 0.72, z, 1.9);
-  }
+  /** Los faroles de las puertas. */
+  function hazFaroles(esc) { const g = new THREE.Group(); for (const p of M.puertas) { const l = p.dir === 'x' ? [p.x + 2.9, p.z + 1.1] : [p.x + 1.1, p.z + 2.9]; farol(g, l[0], l[1], p.dir === 'x' ? Math.PI : Math.PI / 2); } for (const c of [...g.children]) U.funde(c); U.sombrea(g); U.funde(g); esc.add(g); }
 
   /** Vía de vagonetas por la Cantera: traviesas, raíles y dos vagonetas cargadas de hierba. */
   function hazVia(esc) {
@@ -147,7 +143,7 @@
   }
 
   E.monta = function (esc) {
-    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazRincon(esc); hazVia(esc); hazCascadas(esc);
+    hazCielo(esc); hazSuelo(esc); hazMontes(esc); hazVallas(esc); K.Plantas.monta(esc); hazGranero(esc); hazFaroles(esc); hazVia(esc); hazCascadas(esc);
     const cielito = new THREE.HemisphereLight(0xbfe4ff, 0x8a8f3a, 1.7), q = U.comun; sol = new THREE.DirectionalLight(0xffe3a8, 4.6); esc.add(cielito, sol, sol.target); q.uLuzSol.value.copy(sol.color).multiplyScalar(sol.intensity / Math.PI); q.uLuzCielo.value.copy(cielito.color).multiplyScalar(cielito.intensity / Math.PI); q.uLuzSuelo.value.copy(cielito.groundColor).multiplyScalar(cielito.intensity / Math.PI);
     const c = sol.shadow.camera; c.left = c.bottom = -26; c.right = c.top = 26; c.near = 1; c.far = 130; sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.04; sol.shadow.radius = 3;
   };
