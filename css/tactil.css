@@ -60,7 +60,7 @@ body.tactil #aviso { top: 21%; padding: 9px 22px 10px; font-size: 18px; }
 }
 /* de pie: los pulgares quedan abajo y la mochila sube por encima de ellos */
 @media (orientation: portrait) {
-  body.tactil #cuenta { top: calc(var(--sup) + 98px); width: min(230px, 60vw); }
+  body.tactil #cuenta { top: calc(var(--sup) + 98px); left: 50%; right: auto; transform: translateX(-50%); width: min(230px, 60vw); }
   body.tactil #abajo { bottom: calc(var(--inf) + 200px); flex-direction: column; }
   body.tactil #aviso { top: 27%; }
   #palanca { bottom: calc(var(--inf) + 24px); }
