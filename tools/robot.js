@@ -1,8 +1,8 @@
-/* Robot que juega solo y sin dibujar, para medir cuánto dura la partida: node tools/robot.js [horas de juego] [estación de salida, 0 a 9].
+/* Robot que juega solo y sin dibujar, para medir cuánto dura la partida: node tools/robot.js [horas de juego] [estación de salida, 0 a 9] [demo].
    No descansa ni apunta mal, así que sus tiempos son un mínimo. Escribe cada compra y cada campo vacío con su minuto. */
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const g=await b.newPage({viewport:{width:160,height:90}});g.on('pageerror',e=>console.log('ERR',e.message));
-await g.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?prueba=1&calidad=minima');await g.waitForFunction('K.listo',null,{timeout:60000});
+await g.goto('file://'+require('path').resolve(__dirname,'../index.html')+'?prueba=1&calidad=minima'+(process.argv.includes('demo')?'&demo=1':''));await g.waitForFunction('K.listo',null,{timeout:60000});
 console.log(await g.evaluate((HORAS)=>{document.getElementById('jugar').click();const J=K.Jugador,I=K.Entrada,C=K.Cosas,E=K.Eco,Q=K.Matas,M=K.Mapa,R=K.Robots;I.lee=()=>{};for(const o of[J.oye,C.oye,R.oye])for(const k in o)o[k]=()=>{};E.oye.compra=()=>{};
 const out=[],T0=performance.now();let t=0,ro=0,ganR=0;const min=()=>(t/60).toFixed(1);const di=s=>out.push(min()+' '+s+'  ['+Math.floor(E.monedas)+' mon, '+E.porMata().toFixed(1)+'/mata, moch '+J.cabe()+', cos '+E.val('cosecha')+']');
 E.oye.campo=q=>di('VACIO '+q.nombre);const v=E.vende;let porRobot=0;R.oye.vende=g=>{porRobot+=g};
@@ -16,12 +16,13 @@ const S0=(+HORAS[1]||0);if(S0){for(const q of M.campos)q.premiado=true;M.puertas
 while(t<HORAS[0]*3600&&performance.now()-T0<540000){t+=dt;K.U.comun.uT.value=t;I.usa=false;I.mx=0;I.mz=0;I.corre=false;I.gx=I.gy=0;J.cabeceo=-.9;
  // compras
  if(t>sig){sig=t+2;const acces=r=>M.puertas.some(p=>p.abierta&&p.a===r);
-  const u=K.Herramientas.lista.find(h=>!E.tiene[h.id]);if(u&&M.puertas[0].abierta&&E.monedas>=u.precio){E.monedas-=u.precio;E.tiene[u.id]=true;di('compra '+u.nombre)}
+  const u=K.Herramientas.lista.find(h=>!E.tiene[h.id]&&!K.Demo.falta(h.id));if(u&&M.puertas[0].abierta&&E.monedas>=u.precio){E.monedas-=u.precio;E.tiene[u.id]=true;di('compra '+u.nombre)}
   for(const e of C.EMBUDOS)if(!e.abierto&&acces(e.id)&&E.monedas>=E.coste(e)){E.monedas-=E.coste(e);e.abierto=true;di('embudo '+e.id)}
   const r=R.lista.find(r=>!r.bien&&acces(r.region.id));if(r&&E.monedas>=E.coste(r)*1.1){E.monedas-=E.coste(r);r.bien=true;E.tiene[r.tipo]=true;di('robot '+r.tipo+' '+r.region.id)}
   const meta=Math.min(u&&M.puertas[0].abierta?u.precio:1e9,r?E.coste(r):1e9);
   for(let k=0;k<6;k++){let m=null,mp=1e18;for(const q of E.lista){if(!E.visible(q)||q.id==='salto'||q.id==='fuente')continue;const p=E.precio(q.id);if(p<mp){mp=p;m=q}}if(m&&(mp<=E.monedas*(meta<1e9?.5:1)||mp<meta*.06&&mp<=E.monedas))E.compra(m.id);else break}
-  for(const p of M.puertas)if(!p.abierta&&M.campos[p.llave].llave){p.abierta=true;M.campos[p.llave].llave=2;di('abre '+p.nombre)}
+  for(const p of M.puertas)if(!p.abierta&&M.campos[p.llave].llave&&!K.Demo.cierra(p)){p.abierta=true;M.campos[p.llave].llave=2;di('abre '+p.nombre)}
+  if(K.Demo.acabada()){di('FIN DE LA DEMO');break}
   if(E.acabado()){di('FIN '+E.vuelta()+' semillas '+E.semillasSiguiente()+' figuras '+E.cuenta.figuras.length+' topos '+E.cuenta.topos+' dientes '+E.cuenta.dientes+' cadena '+E.cuenta.cadena);if(1)break;E.nuevaTemporada();for(let k=0;k<40;k++)for(const q of E.raices)if(E.precioRaiz(q.id)<=E.semillas)E.planta(q.id)}}
  const aq=(M.regionEn(J.x,J.z)||{}).id||'patio',f=M.campos.filter(q=>!q.hecho&&(q.plantadas||q.sueltas)&&ruta(aq,q.region)).sort((a,b)=>a.dura-b.dura)[0]||null;
  const emb=()=>C.EMBUDOS.filter(e=>e.abierto&&ruta((M.regionEn(J.x,J.z)||{}).id,e.id)).sort((a,b)=>Math.hypot(a.x-J.x,a.z-J.z)-Math.hypot(b.x-J.x,b.z-J.z))[0];
