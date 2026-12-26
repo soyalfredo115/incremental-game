@@ -24,6 +24,8 @@
     r.giro += Math.atan2(Math.sin(a - r.giro), Math.cos(a - r.giro)) * Math.min(1, dt * 9); const v = Math.min(vel(r) * dt, d), p = M.mueve(r.x, r.z, r.x - Math.sin(a) * v, r.z - Math.cos(a) * v, 0.42), hecho = Math.hypot(p[0] - r.x, p[1] - r.z); r.x = p[0]; r.z = p[1]; r.paso += hecho;
     if (hecho < v * 0.35) { r.atasco += dt; if (r.atasco > 0.35) { r.atasco = 0; r.rodeo = 0.9; r.lado = -r.lado; } } else r.atasco = 0; return false;
   }
+  /** Un campo ya segado y recogido: lo que falta por vender va por delante, que de eso depende la llave. */
+  const ultima = R.ultima = (c) => { const q = M.campos[c]; return !q.hecho && !q.plantadas && !q.sueltas; };
   const HAZ = {
     segador(r, dt) {
       if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.PLANTADA) { r.meta = Q.unaDe(r.region, r.x + Math.sin(r.i * 2.4) * 0.8, r.z + Math.cos(r.i * 2.4) * 0.8, Q.PLANTADA); if (r.meta < 0) return; } if (!va(r, Q.x[r.meta], Q.z[r.meta], 0.75, dt)) return; r.trabaja = 0.3; r.t += dt * 1.15 * E.val('segRapidez') * (1 + E.premio('robots')); if (r.t < 1) return; r.t = 0;
@@ -31,12 +33,12 @@
     },
     recogedor(r, dt) {
       const tope = E.val('recBala'), empaca = () => { C.hazBala(r.x + Math.sin(r.giro) * 0.95, r.z + Math.cos(r.giro) * 0.95, r.carga); r.carga = E.carga(); r.meta = -1; };
-      if (r.carga.n >= tope) empaca(); if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.SUELTA) { r.meta = Q.unaDe(r.region, r.x, r.z, Q.SUELTA); if (r.meta < 0) { r.espera = (r.espera || 0) + dt; if (r.carga.n && r.espera > 4) empaca(); return; } } r.espera = 0; va(r, Q.x[r.meta], Q.z[r.meta], 0.3, dt); r.t += dt * 44 * E.val('recRapidez') * (1 + E.premio('robots')); let n = Math.floor(r.t); if (n < 1) return; r.t = Math.min(r.t - n, 1); n = Math.min(n, tope - r.carga.n);
+      if (r.carga.n >= tope || (r.carga.n && r.carga.por.some((k, c) => k && ultima(c)))) empaca(); if (!(r.meta >= 0) || Q.estado[r.meta] !== Q.SUELTA) { r.meta = Q.unaDe(r.region, r.x, r.z, Q.SUELTA); if (r.meta < 0) { r.espera = (r.espera || 0) + dt; if (r.carga.n && r.espera > 4) empaca(); return; } } r.espera = 0; va(r, Q.x[r.meta], Q.z[r.meta], 0.3, dt); r.t += dt * 44 * E.val('recRapidez') * (1 + E.premio('robots')); let n = Math.floor(r.t); if (n < 1) return; r.t = Math.min(r.t - n, 1); n = Math.min(n, tope - r.carga.n);
       for (const i of Q.masCercanas(r.x, r.z, 1.15, Q.SUELTA, n)) { if (M.campos[Q.campo[i]].r !== r.region) continue; const x = Q.x[i], z = Q.z[i], y = Q.alturaDe(i), c = Q.coge(i); r.carga.por[c]++; r.carga.n++; r.trabaja = 0.3; if (r.visto) Q.vuela(x, y + 0.15, z, r.x, M.alto(r.x, r.z) + 0.75, r.z, 0.3, 0.35, c, 0.2); }
     },
     cargador(r, dt) {
       const q = C.embudoDe(r.region, r.x, r.z), balas = r.balas || (r.balas = []); if (!q.abierto) return; const llena = balas.length >= E.val('carBalas');
-      if (!llena) { if (!r.meta || !C.balas.includes(r.meta)) { r.meta = null; let md = 1e9; for (const b of C.balas) if (M.regionEn(b.x, b.z) === r.region && !R.lista.some((o) => o !== r && o.bien && o.tipo === 'cargador' && o.meta === b)) { const d = Math.hypot(b.x - r.x, b.z - r.z); if (d < md) { md = d; r.meta = b; } } } if (r.meta) { if (va(r, r.meta.x, r.meta.z, 0.95, dt)) { C.quitaBala(r.meta); balas.push(r.meta); r.meta = null; } return; } }
+      if (!llena) { if (!r.meta || !C.balas.includes(r.meta)) { r.meta = null; let md = 1e9; for (const b of C.balas) if (M.regionEn(b.x, b.z) === r.region && !R.lista.some((o) => o !== r && o.bien && o.tipo === 'cargador' && o.meta === b)) { const d = Math.hypot(b.x - r.x, b.z - r.z) - (b.carga.por.some((k, c) => k && ultima(c)) ? 1e4 : 0); if (d < md) { md = d; r.meta = b; } } } if (r.meta) { if (va(r, r.meta.x, r.meta.z, 0.95, dt)) { C.quitaBala(r.meta); balas.push(r.meta); r.meta = null; } return; } }
       if (!balas.length) return; if (!va(r, q.x, q.z, 1.9, dt)) return;
       const b = balas.pop(); let c = b.carga.por.findIndex(Boolean); const n = b.carga.n; if (r.visto) for (let i = 0; i < Math.min(14, n); i++) Q.vuela(r.x + (Math.random() - 0.5) * 0.6, M.alto(r.x, r.z) + 1.1, r.z + (Math.random() - 0.5) * 0.6, q.bx + (Math.random() - 0.5) * 0.4, q.by, q.bz + (Math.random() - 0.5) * 0.4, 0.4 + Math.random() * 0.3, 1.2, c, 0.6); const g = E.vende(b.carga); q.pulso = 1; R.oye.vende(g, q);
     },
