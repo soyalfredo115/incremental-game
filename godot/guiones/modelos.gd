@@ -67,13 +67,25 @@ static func material(i: int, copias := false) -> Material:
 		_:
 			m.shader = load("res://sombras/%s.gdshader" % SOMBRA[q.t])
 			if q.t == "copa":
-				m.set_shader_parameter("uDibujo", load("res://datos/copa%d.png" % q.dibujo))
+				m.set_shader_parameter("uDibujo", _hojas("res://datos/copa%d.png" % q.dibujo))
 			elif q.t == "gigante":
 				m.set_shader_parameter("uA", Datos.rgb(q.a))
 				m.set_shader_parameter("uB", Datos.rgb(q.b))
 				m.set_shader_parameter("uLuce", q.luce)
 	_mats[k] = m
 	return m
+
+## El dibujo de las hojas en luz lineal, con sus copias menores hechas ya así. Hechas en sRGB, el negro de lo transparente
+## pesa de más y de lejos las copas salen apagadas.
+static func _hojas(ruta: String) -> Texture2D:
+	var m: Image = load(ruta).get_image()
+	m.clear_mipmaps()
+	m.convert(Image.FORMAT_RGBAH)
+	for y in m.get_height():
+		for x in m.get_width():
+			m.set_pixel(x, y, m.get_pixel(x, y).srgb_to_linear())
+	m.generate_mipmaps()
+	return ImageTexture.create_from_image(m)
 
 static var _dos: Shader
 static func _mate(dos: bool) -> Shader:

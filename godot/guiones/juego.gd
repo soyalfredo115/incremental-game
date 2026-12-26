@@ -53,6 +53,7 @@ func _ready() -> void:
 	Ajustes.carga()
 	Entrada.aplica()
 	Ajustes.aplica(get_viewport())
+	get_viewport().size_changed.connect(func() -> void: Calidad.mide(get_viewport()))
 	sigue = Guardado.carga()
 	Logros.carga()
 	Luz.estacion(Eco.vuelta() % 4, true)
