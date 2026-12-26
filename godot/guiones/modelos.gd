@@ -3,14 +3,14 @@ class_name Modelos
 ##
 ## mundo.json
 ##   mallas      v, i: cuántos vértices e índices. El resto, dónde empieza cada tramo en mundo.bin:
-##               p posición, n normal, ix índices, c color, b brillo, a sitio de la veta, uv dibujo
+##               p posición, n normal, ix índices, c color, b brillo, a sitio de la veta, uv dibujo, h dedo y cuánto sigue a cada falange (guantes)
 ##   materiales  t: qué sombreador le toca (sombras/), y sus números
 ##   nodos       nombre, malla, mat, som (da sombra), m (matriz por filas), hijos, dato
 ##               copias + co: muchas iguales, 16 números cada una (matriz y color)
 ##               lejos: metros hasta los que se ve; sencilla: la malla que se pone de lejos
 ## Los nodos forma_* no se montan: son las hojas del césped, que usa matas.gd (ver forma()).
 
-const SOMBRA := { "mate": "mate", "copa": "copa", "suelo": "suelo", "montes": "montes", "boveda": "boveda", "gigante": "gigante", "cascada": "cascada" }
+const SOMBRA := { "mate": "mate", "copa": "copa", "suelo": "suelo", "montes": "montes", "boveda": "boveda", "gigante": "gigante", "cascada": "cascada", "tela": "tela", "punado": "punado" }
 
 static var _mallas: Dictionary = {}
 static var _mats: Dictionary = {}
@@ -37,6 +37,18 @@ static func malla(i: int) -> ArrayMesh:
 		a[Mesh.ARRAY_CUSTOM2] = _tramo(q.b, n * 4)
 	if q.has("uv"):
 		a[Mesh.ARRAY_TEX_UV] = _tramo(q.uv, n * 8).to_vector2_array()
+	if q.has("h"):
+		var w := _tramo(q.h, n * 12).to_float32_array()
+		var hu := PackedInt32Array()
+		var pe := PackedFloat32Array()
+		for j in n:
+			var d := int(w[j * 3])
+			var u := w[j * 3 + 1]
+			var k := w[j * 3 + 2]
+			hu.append_array([0, 1 + d, 6 + d, 0])
+			pe.append_array([1.0 - u, u * (1.0 - k), u * k, 0.0])
+		a[Mesh.ARRAY_BONES] = hu
+		a[Mesh.ARRAY_WEIGHTS] = pe
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, f)
 	_mallas[i] = m
@@ -68,6 +80,8 @@ static func material(i: int, copias := false) -> Material:
 			m.shader = load("res://sombras/%s.gdshader" % SOMBRA[q.t])
 			if q.t == "copa":
 				m.set_shader_parameter("uDibujo", _hojas("res://datos/copa%d.png" % q.dibujo))
+			elif q.t == "tela":
+				m.set_shader_parameter("uDibujo", load("res://datos/tela.png"))
 			elif q.t == "gigante":
 				m.set_shader_parameter("uA", Datos.rgb(q.a))
 				m.set_shader_parameter("uB", Datos.rgb(q.b))

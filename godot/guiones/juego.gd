@@ -49,6 +49,7 @@ func _ready() -> void:
 	Sorpresas.monta(self)
 	Hallazgos.monta(self)
 	Clima.monta(self)
+	Faros.monta(self)
 	Sonido.monta(self)
 	Ajustes.carga()
 	Entrada.aplica()
@@ -213,12 +214,31 @@ func paso(dt: float) -> void:
 		Hallazgos.anda(dt)
 		Gigantes.anda(dt)
 		Clima.anda(dt)
+		Faros.anda(dt)
 		Guardado.anda(dt)
 		Logros.anda(dt)
 		hud.anda(dt)
 	else:
 		Cosas.anda(dt)
 	Sonido.anda(dt, jugando and not panel)
+
+## Tirón de la cámara: un muelle que cabecea (x) y ladea (y) un poco con cada golpe que corta.
+static var _tira := Vector2.ZERO
+static var _tira_v := Vector2.ZERO
+
+static func _muelle(dt: float) -> void:
+	while dt > 0.0:
+		var h := minf(dt, 0.01)
+		_tira_v += (-190.0 * _tira - 17.0 * _tira_v) * h
+		_tira += _tira_v * h
+		dt -= 0.01
+
+static func _golpe(n: int) -> void:
+	var k := minf(1.0, 0.45 + n / 90.0)
+	match Jugador.util.id:
+		"mano": _tira_v += Vector2(0.34, 0.16 if Jugador.turno else -0.16) * k
+		"guadana": _tira_v += Vector2(-0.1, 0.42) * k
+		"rastrillo": _tira_v.x += 0.22 * k
 
 func _camara(dt: float) -> void:
 	if not empezado:
@@ -232,10 +252,12 @@ func _camara(dt: float) -> void:
 	var pie := minf(1.4, Jugador.vel / 3.5) if jugando else 0.0
 	_paseo += dt * 5.2 * pie
 	_tiembla = maxf(0.0, _tiembla - dt)
-	var k := _tiembla * 0.12
+	var s := 1.0 if Ajustes.a.sacude else 0.0
+	var k := _tiembla * 0.12 * s
+	_muelle(dt)
 	var balanceo := 0.0 if Jugador.y > 0.0 else absf(sin(_paseo)) * 0.035 * minf(1.0, pie)
 	cam.position = Vector3(Jugador.x + (randf() - 0.5) * k, Mapa.alto(Jugador.x, Jugador.z) + Jugador.OJO + Jugador.y + balanceo + (randf() - 0.5) * k, Jugador.z)
-	cam.rotation = Vector3(Jugador.cabeceo, Jugador.giro, 0)
+	cam.rotation = Vector3(Jugador.cabeceo + _tira.x * s, Jugador.giro, _tira.y * s)
 
 func dibuja(dt: float) -> void:
 	_camara(dt)
@@ -267,11 +289,17 @@ static func _vibra(f: float, ms: float) -> void:
 
 static func arranca(n: int, x: float, z: float, suelta := false) -> void:
 	Sonido.mata(n)
-	Ambiente.trozos(x, z, n, Jugador.campo_de(x, z))
+	_golpe(n)
+	if Jugador.util.id != "guadana":
+		Ambiente.trozos(x, z, n, Jugador.campo_de(x, z))
 	if Jugador.util.id == "mano" or suelta:
 		yo.hud.numero(("" if suelta else "+") + Datos.puntos(n), _sitio(x, z), "suelta" if suelta else "")
 	if not Jugador.util.has("carro") and Jugador.util.id != "aspiradora":
 		_vibra(minf(0.6, 0.12 + 0.05 * sqrt(n)), 45.0)
+
+## Lo que va cayendo al paso de la guadaña.
+static func cae(n: int, x: float, z: float) -> void:
+	Ambiente.trozos(x, z, n, Jugador.campo_de(x, z))
 
 static func resiste(x: float, z: float) -> void:
 	Sonido.suelto("resiste", 0.6, 0.1)
