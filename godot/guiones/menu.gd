@@ -160,6 +160,7 @@ func _ajustes(m: Control) -> void:
 	_desliza(v, "Campo de visión", "fov", 55.0, 95.0)
 	_elige(v, "Invertir vertical", "invierte", [[false, "No"], [true, "Sí"]])
 	_elige(v, "Vibración", "vibra", [[false, "No"], [true, "Sí"]])
+	_elige(v, "Mover la cámara", "sacude", [[false, "No"], [true, "Sí"]])
 	_elige(v, "Ver FPS", "fps", [[false, "No"], [true, "Sí"]])
 	if Plataforma.puede_salir:
 		var t := Estilo.texto(Idioma.tr_("Teclas"), 28)

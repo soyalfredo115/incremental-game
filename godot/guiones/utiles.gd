@@ -3,8 +3,16 @@ class_name Utiles
 ## brazo saliendo del hombro. Cómo actúa cada herramienta está en jugador.gd.
 
 const HOMBRO: Array[Vector3] = [Vector3(0.58, -0.78, 0.0), Vector3(-0.58, -0.78, 0.0)]
-const HOMBRO2 := Vector3(0.46, -0.62, 0.05)
+const HOMBRO2 := Vector3(0.5, -0.5, 0.05)
 const REPOSO := { "mano": Vector3(0.34, -0.36, -0.8), "guadana": Vector3(0.45, -0.62, -1.45), "rastrillo": Vector3(0.3, -0.62, -1.75) }
+## Por dónde se agarra cada herramienta: mano (0 la derecha), sitio y dirección del mango, en las medidas de su figura.
+const AGARRE := {
+	"guadana": [[0, Vector3(0.004, 0, -0.42), Vector3.BACK], [1, Vector3(-0.004, -0.012, -0.74), Vector3.BACK]],
+	"rastrillo": [[0, Vector3(0, 0, -0.62), Vector3.BACK], [1, Vector3(0, 0, -1.06), Vector3.BACK]],
+	"aspiradora": [[0, Vector3(0, 0.29, 0.2), Vector3.BACK]],
+	"petardos": [[0, Vector3(0.002, -0.12, 0.006), Vector3.UP]],
+	"cortacesped": [[0, Vector3(0.3, 0.98, 1.24), Vector3.RIGHT], [1, Vector3(-0.3, 0.98, 1.24), Vector3.RIGHT]],
+}
 static var _fig: Dictionary = {}
 static var _manos: Array[Dictionary] = []
 static var _llamas: Array[Dictionary] = []
@@ -14,6 +22,8 @@ static var fuera := true ## no se ve al jugador: menú
 
 static func monta(padre: Node3D, cam: Camera3D) -> void:
 	for h in Datos.d.herramientas:
+		if h.id == "mano":
+			continue
 		var o := Modelos.nodo("util_" + h.id)
 		_fig[h.id] = o
 		o.set_meta("talla", o.scale)
@@ -22,13 +32,17 @@ static func monta(padre: Node3D, cam: Camera3D) -> void:
 			o.reparent(cam, false)
 			_sin_sombra(o)
 	for lado in ["derecha", "izquierda"]:
-		var g := _fig.mano.get_node(lado) as Node3D
-		var d: Array = []
-		for i in 4:
-			var a := Modelos.parte(g, "dedo%d" % i)
-			d.append([a, a.get_node("punta")])
-		var p := Modelos.parte(g, "pulgar")
-		_manos.append({ "g": g, "dedos": d, "pulgar": p, "punta": p.get_node("punta") })
+		var g := Modelos.nodo("mano_" + lado)
+		g.reparent(cam, false)
+		_sin_sombra(g)
+		var piel := Modelos.parte(g, "piel") as MeshInstance3D
+		var h := Skeleton3D.new() # hueso 0, la palma; 1 a 5, las falanges de cada dedo; 6 a 10, las puntas
+		for i in 11:
+			h.add_bone("h%d" % i)
+		piel.add_child(h)
+		piel.skeleton = piel.get_path_to(h)
+		piel.extra_cull_margin = 1.0
+		_manos.append({ "g": g, "huesos": h, "dato": piel.get_meta("dato"), "k": -1.0, "punado": Modelos.parte(g, "punado") })
 	var bola := SphereMesh.new()
 	bola.radius = 1.0
 	bola.height = 2.0
@@ -58,12 +72,39 @@ static func _sin_sombra(o: Node) -> void:
 	for h in o.get_children():
 		_sin_sombra(h)
 
+## Dobla los dedos: 0 abiertos, 1 puño.
 static func _cierra(m: Dictionary, k: float) -> void:
-	for d in m.dedos:
-		d[0].rotation.x = -0.15 - 1.35 * k
-		d[1].rotation.x = -0.2 - 1.5 * k
-	m.pulgar.rotation = Vector3(-0.35 - 0.5 * k, 0.75 - 0.95 * k, 0)
-	m.punta.rotation.y = -0.15 - 0.7 * k
+	if absf(k - m.k) < 0.004:
+		return
+	m.k = k
+	for i in 4:
+		_dobla(m, i, m.dato.dedos[i], Vector3(-0.12 - 1.3 * k, (1.5 - i) * 0.07 * (1.0 - k), 0), Vector3(-0.18 - 1.55 * k, 0, 0))
+	_dobla(m, 4, m.dato.pulgar, Vector3(-0.3 - 0.55 * k, 0.75 - 0.95 * k, 0), Vector3(0, -0.12 - 0.75 * k, 0))
+
+static func _dobla(m: Dictionary, i: int, d: Dictionary, a: Vector3, b: Vector3) -> void:
+	var o := Vector3(d.x, d.y, d.z)
+	var r: float = d.get("giro", 0.0)
+	var p := o + Vector3(-sin(r), 0, -cos(r)) * float(d.l)
+	var x := Transform3D(Basis(), o) * Transform3D(Basis.from_euler(a) * Basis(Vector3.UP, -r), Vector3.ZERO) * Transform3D(Basis(), -o)
+	m.huesos.set_bone_pose(1 + i, x)
+	m.huesos.set_bone_pose(6 + i, x * Transform3D(Basis(), p) * Transform3D(Basis.from_euler(b), Vector3.ZERO) * Transform3D(Basis(), -p))
+
+## Cierra los guantes alrededor del mango, con los brazos saliendo de los hombros. `x`: dónde está la figura, desde la cámara.
+static func _agarra(id: String, x: Transform3D) -> void:
+	for q: Array in AGARRE[id]:
+		var m := _manos[q[0]]
+		var p: Vector3 = x * q[1]
+		var ez := (HOMBRO[q[0]] - p).normalized()
+		var ex: Vector3 = x.basis * q[2]
+		ex = (ex - ez * ex.dot(ez)).normalized()
+		var ey := ez.cross(ex)
+		if ey.y < 0.0:
+			ex = -ex
+			ey = -ey
+		m.g.transform = Transform3D(Basis(ex, ey, ez), p + ey * 0.05 + ez * 0.085)
+		m.g.visible = true
+		m.punado.visible = false
+		_cierra(m, 0.82)
 
 ## Nubes de fuego de tebeo que crecen y se deshacen.
 static func estalla(p: Vector3, r: float) -> void:
@@ -107,9 +148,11 @@ static func dibuja(cam: Camera3D, dt: float) -> void:
 	var f := J.pasada
 	for k in _fig:
 		_fig[k].visible = k == id and not fuera
+	for m in _manos:
+		m.g.visible = id == "mano" and not fuera
 	if fuera:
 		return
-	var o: Node3D = _fig[id]
+	var o: Node3D = _fig.get(id)
 	var anda := minf(1.0, J.vel / 3.0)
 	var vaiv := sin(t * 9.0) * 0.014 * anda
 	var resp := sin(t * 1.7) * 0.005
@@ -123,13 +166,16 @@ static func dibuja(cam: Camera3D, dt: float) -> void:
 		for i in 4:
 			var r := Modelos.parte(o, "rueda%d" % i)
 			r.rotation.x -= J.vel * dt / r.get_meta("dato").r
+		_agarra(id, cam.global_transform.affine_inverse() * o.transform)
 		return
 	if id == "petardos":
 		var s := 1.0 - smoothstep(0.0, 0.35, f) if J.golpeando else 0.0
 		_pon(o, Vector3(0.3, -0.3 + vaiv + resp - s * 0.04, -0.78 + s * 0.1), Vector3(-0.12 + s * 0.3, 0.16, -0.2))
+		_agarra(id, o.transform)
 		return
 	if id == "aspiradora":
 		_pon(o, Vector3(0.36, -0.4 + vaiv + resp, -0.62 + (sin(t * 60.0) * 0.004 if J.usando else 0.0)), Vector3(0.1, 0.3, 0.05))
+		_agarra(id, o.transform)
 		return
 	var punta := cam.global_transform.affine_inverse() * Vector3(J.px, Mapa.alto(J.px, J.pz) + J.util.get("alto", 0.1), J.pz)
 	var r: Vector3 = REPOSO[id]
@@ -144,8 +190,24 @@ static func dibuja(cam: Camera3D, dt: float) -> void:
 			if suya and f > 0.4:
 				b.y += sin(clampf((f - 0.4) / 0.5, 0.0, 1.0) * PI) * 0.12
 			_lleva(_manos[i].g, b, HOMBRO[i], 0.1, lado * (0.35 - k * 0.2))
-			_cierra(_manos[i], (smoothstep(0.24, 0.36, f) if f < 0.4 else 1.0 - smoothstep(0.6, 0.9, f)) if suya else 0.22 + 0.06 * sin(t * 1.7 + i))
+			_cierra(_manos[i], (0.95 * smoothstep(0.2, 0.36, f) if f < 0.4 else lerpf(0.95, 0.24, smoothstep(0.72, 0.96, f))) if suya else 0.24 + 0.06 * sin(t * 1.7 + i))
+			var l := 1.0 - smoothstep(0.74, 0.92, f) if suya and f > J.util.momento and J.puno >= 0 else 0.0
+			var h := _manos[i].punado as MeshInstance3D
+			h.visible = l > 0.0
+			if h.visible:
+				h.scale = Vector3.ONE * l
+				h.set_instance_shader_parameter("uCampo", float(J.puno))
 		return
-	var k := smoothstep(0.0, 0.2, f) * (1.0 - smoothstep(0.66, 1.0, f)) if J.golpeando else 0.0
+	var gua := id == "guadana"
+	var k := smoothstep(0.0, 0.16 if gua else 0.2, f) * (1.0 - smoothstep(0.66, 1.0, f)) if J.golpeando else 0.0
+	var vuelta := -0.5 if gua else 0.0
+	if gua and J.golpeando: # la hoja va por donde está cortando
+		var a := J.giro - J.tajo(f)
+		var l := J.lejos() * 0.74
+		var x := J.x - sin(a) * l
+		var z := J.z - cos(a) * l
+		punta = cam.global_transform.affine_inverse() * Vector3(x, Mapa.alto(x, z) + J.util.alto, z)
+		vuelta = lerpf(-0.5, 0.05 + J.tajo(f) * 0.35, k)
 	var b := Vector3(r.x + cos(t * 4.5) * 0.01 * anda, r.y + vaiv + resp, r.z).lerp(punta, k)
-	_lleva(o, b, HOMBRO2, J.util.largo, lerpf(-0.5, 0.05, k) if id == "guadana" else 0.0)
+	_lleva(o, b, HOMBRO2, J.util.largo, vuelta)
+	_agarra(id, o.transform)

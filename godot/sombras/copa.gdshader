@@ -2,7 +2,7 @@ shader_type spatial;
 // Hojas de árboles y setos: dibujos recortados que se mecen. Las que se ven de canto desaparecen, para que no hagan rayas.
 render_mode ambient_light_disabled, cull_disabled, specular_disabled;
 #include "comun.gdshaderinc"
-uniform sampler2D uDibujo : source_color, filter_linear_mipmap;
+uniform sampler2D uDibujo : filter_linear_mipmap_anisotropic; // ya en lineal: Modelos._hojas
 varying float vTr;
 varying vec3 vN;
 varying vec3 vC;
@@ -13,6 +13,6 @@ void vertex() {
 void fragment() {
 	vec4 h = texture(uDibujo, UV); float lod = log2(max(length(dFdx(UV)), length(dFdy(UV))) * 256.0); h.rgb /= max(h.a, 0.05);
 	float a = h.a * (1.0 + max(lod, 0.0) * 0.13) * smoothstep(0.08, 0.38, abs(dot(normalize(cross(dFdx(VERTEX), dFdy(VERTEX))), normalize(VERTEX)))); if (a < 0.42) { discard; }
-	vec3 n = normalize(vN); NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz); ALBEDO = estacion(vC, vTr) * h.rgb; EMISSION = ALBEDO * cielito(n); FOG = lejania(-VERTEX.z, 1.0);
+	vec3 n = normalize(vN); NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz); ALBEDO = estacion(vC * h.rgb, vTr); EMISSION = ALBEDO * cielito(n); FOG = lejania(-VERTEX.z, 1.0);
 }
 #include "luz.gdshaderinc"

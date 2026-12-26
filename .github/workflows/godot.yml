@@ -22,6 +22,7 @@ jobs:
           curl -fsSL -o g.zip ${GODOT}_linux.x86_64.zip && unzip -q g.zip && mv Godot_v4.8-stable_linux.x86_64 "$RUNNER_TEMP/godot"
           "$RUNNER_TEMP/godot" --headless --import --path godot
       - run: $RUNNER_TEMP/godot --headless --path godot res://pruebas/mando.tscn
+      - run: $RUNNER_TEMP/godot --headless --path godot res://pruebas/alcance.tscn
       - run: $RUNNER_TEMP/godot --headless --path godot res://pruebas/robot.tscn -- 75 0 a
   windows:
     runs-on: windows-latest

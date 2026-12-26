@@ -15,6 +15,8 @@ var _antes := Vector2.ZERO
 var _cruza := {} ## la puerta que se está cruzando
 var _vacios := {}
 var _malo := 0
+var _quieto := 0.0
+var _quedaban := 0
 var j: Juego
 
 func di(s: String) -> void:
@@ -41,6 +43,8 @@ func _ready() -> void:
 	while t < tope and not Eco.acabado():
 		var us := Time.get_ticks_usec()
 		_paso()
+		if OS.has_environment("LENTO") and Time.get_ticks_usec() - us > 30000:
+			print("  lento %.0f ms en %.2f min, %s campo %s" % [(Time.get_ticks_usec() - us) / 1000.0, t / 60.0, Jugador.util.id, _aqui()])
 		caros.append((Time.get_ticks_usec() - us) / 1000.0)
 	caros.sort()
 	di("FIN de %s: %d semillas" % [Juego.estacion(Eco.vuelta()), Eco.semillas_siguiente()] if Eco.acabado() else "se acabó el tiempo en x%.0f z%.0f con %s" % [Jugador.x, Jugador.z, Jugador.util.id])
@@ -303,6 +307,16 @@ func _paso() -> void:
 	Logros.anda(DT)
 	j.hud.anda(DT)
 
+## Lleva casi un minuto sin acercarse: aparece junto a lo que busca.
+func _rescata(x: float, z: float) -> void:
+	for r: float in [0.8, 1.6, 3.0, 5.0]:
+		for k in 12:
+			var p := Vector2(x, z) + Vector2.from_angle(k * TAU / 12.0) * r
+			if Mapa.libre(p.x, p.y) and Mapa.mueve(p, p).distance_to(p) < 0.01:
+				Jugador.x = p.x
+				Jugador.z = p.y
+				return
+
 func _siega(f: Dictionary) -> void:
 	var tie := Eco.tiene
 	var id := "mano"
@@ -321,6 +335,11 @@ func _siega(f: Dictionary) -> void:
 	if i < 0:
 		return
 	var d := sqrt(Matas.dist2(i, Jugador.x, Jugador.z))
+	_quieto = _quieto + DT if f.plantadas + f.sueltas == _quedaban else 0.0
+	_quedaban = f.plantadas + f.sueltas
+	if _quieto > 50.0:
+		_quieto = 0.0
+		_rescata(Matas.x[i], Matas.z[i])
 	Jugador.giro = atan2(-(Matas.x[i] - Jugador.x), -(Matas.z[i] - Jugador.z))
 	if _viaja(Matas.x[i], Matas.z[i], { "mano": 1.6, "guadana": 1.3, "rastrillo": 1.7, "aspiradora": 2.2, "petardos": 4.6, "cortacesped": 0.6 }[id]) or id == "cortacesped":
 		Jugador.cabeceo = -atan2(1.55, maxf(0.6, d))

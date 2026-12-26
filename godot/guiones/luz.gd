@@ -37,6 +37,7 @@ static func monta(padre: Node3D, cam: Camera3D) -> void:
 	_sol.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	_sol.directional_shadow_split_1 = 0.3
 	_sol.directional_shadow_blend_splits = true
+	_sol.directional_shadow_fade_start = 0.55
 	padre.add_child(_sol)
 	var e := WorldEnvironment.new()
 	e.environment = Environment.new()

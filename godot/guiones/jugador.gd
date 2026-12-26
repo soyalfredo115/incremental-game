@@ -19,6 +19,8 @@ static var turno := 0
 static var echa: Dictionary = {} ## el molino al que se está vendiendo
 static var tiros: Array[Dictionary] = []
 static var mira := -1
+static var puno := -1 ## de qué campo es la hierba que se acaba de arrancar con la mano
+static var _freno := 0.0 ## al cortar, la pasada se clava un instante
 static var _v := Vector2.ZERO
 static var _vy := 0.0
 static var _hecho := false
@@ -162,6 +164,52 @@ static func _apunta() -> void:
 			m = Vector4(x + f.x * 1.25, z + f.y * 1.25, _radio_corte(), 0)
 	Luz.pon("uMira", m)
 
+const TAJO := Vector2(0.14, 0.58) ## entre qué partes de la pasada corta la guadaña
+static var _siega: Array[Vector2] = [] ## matas al alcance: ángulo y cuál
+static var _segadas := 0
+static var _barre := 0 ## 0 no ha llegado, 1 segando, 2 ya ha pasado
+
+## Por dónde va la hoja en ese punto de la pasada: radianes a la derecha de la mirada, de la derecha a la izquierda.
+static func tajo(p: float) -> float:
+	return lerpf(1.12, -1.12, smoothstep(TAJO.x, TAJO.y, p))
+
+## La guadaña siega según pasa: cada mata cae cuando la hoja llega a ella.
+static func _siega_ya() -> void:
+	var f := frente()
+	var r := lejos()
+	if _barre == 0:
+		_barre = 1
+		_segadas = 0
+		_siega.clear()
+		for i in Matas.cerca(x, z, r, Matas.PLANTADA):
+			var d := Vector2(Matas.x[i] - x, Matas.z[i] - z)
+			if d.dot(f) > d.length() * 0.5:
+				_siega.append(Vector2(f.angle_to(d), i))
+		_siega.sort()
+	var fin := pasada >= TAJO.y
+	var a := -9.0 if fin else tajo(pasada)
+	var fu := fuerza()
+	var k := 0
+	var n := 0
+	while _siega.size() and _siega[-1].x >= a:
+		var i := int(_siega.pop_back().y)
+		n += 1
+		if Matas.estado[i] == Matas.PLANTADA and Matas.tiron(i, fu):
+			var l := 0.35 + randf() * 0.7
+			Matas.suelta(i, Matas.x[i] + f.x * l * 0.4 + f.y * l, Matas.z[i] + f.y * l * 0.4 - f.x * l)
+			k += 1
+	_segadas += k
+	if k:
+		var p := f.rotated(maxf(a, -1.1)) * r * 0.7
+		Juego.cae(k, x + p.x, z + p.y)
+	if fin:
+		_barre = 2
+		if _segadas:
+			_freno = 0.03
+			Juego.arranca(_segadas, x + f.x * 1.3, z + f.y * 1.3, true)
+		elif n:
+			Juego.resiste(px, pz)
+
 ## El momento en que la pasada hace efecto.
 static func _actua() -> void:
 	var f := frente()
@@ -172,6 +220,7 @@ static func _actua() -> void:
 				Sonido.golpe("mano")
 				return
 			var est := Matas.estado[_meta]
+			var suyo := Matas.campo[_meta]
 			var ax := Matas.x[_meta]
 			var az := Matas.z[_meta]
 			var n := _cuantas(_meta)
@@ -187,23 +236,15 @@ static func _actua() -> void:
 					_gana(i)
 					k += 1
 			if k:
+				puno = suyo
+				_freno = 0.035
 				Juego.arranca(k, ax, az)
 			elif l.size():
 				Juego.resiste(ax, az)
 		"guadana":
 			var r := lejos()
 			toca(x + f.x * r * 0.6, z + f.y * r * 0.6, r * 0.55)
-			var fu := fuerza()
-			var k := 0
-			for i in Matas.cerca(x, z, r, Matas.PLANTADA):
-				var d := Vector2(Matas.x[i] - x, Matas.z[i] - z)
-				if d.dot(f) > d.length() * 0.5 and Matas.tiron(i, fu):
-					var a := 0.35 + randf() * 0.7
-					Matas.suelta(i, Matas.x[i] + f.x * a * 0.6 + f.y * a, Matas.z[i] + f.y * a * 0.6 - f.x * a)
-					k += 1
 			Sonido.golpe("guadana")
-			if k:
-				Juego.arranca(k, px, pz, true)
 		"rastrillo":
 			toca(px, pz, 0.7)
 			var an := 1.15 * Eco.val("rasAncho")
@@ -338,12 +379,18 @@ static func _usa(dt: float) -> void:
 		golpeando = true
 		pasada = 0.0
 		_hecho = false
+		_barre = 0
+		puno = -1
 		turno = 1 - turno
 		_meta = mira
 		_pedido = 0.0
 	var t := Vector4.ZERO
 	if golpeando:
-		pasada += dt * _cadencia()
+		var q := minf(_freno, dt * 0.8)
+		_freno -= q
+		pasada += (dt - q) * _cadencia()
+		if util.id == "guadana" and _barre < 2 and pasada >= TAJO.x:
+			_siega_ya()
 		if not _hecho and pasada >= util.momento:
 			_hecho = true
 			_actua()

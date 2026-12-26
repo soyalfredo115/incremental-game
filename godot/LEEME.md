@@ -29,6 +29,7 @@ Lo que cambie en las reglas (`js/*.js`) hay que pasarlo a mano al guion del mism
 
     godot --headless --path . res://pruebas/robot.tscn -- 75 0 a   # juega la primavera entera
     godot --headless --path . res://pruebas/mando.tscn             # todo el juego solo con mando
+    godot --headless --path . res://pruebas/alcance.tscn           # se llega andando a cada mata
     LAWN_PRUEBA=1 godot --path . res://pruebas/fotos.tscn -- <carpeta>
 
 El robot compra, abre y vende con las mismas palancas que el jugador, comprueba que no falte ni sobre una mata y que la partida

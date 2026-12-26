@@ -61,13 +61,18 @@ function saca(CAMINOS) {
 
   /* ---- figuras */
   const mundo = { mallas: [], materiales: [], nodos: [] }, trozosBin = []; let largo = 0; const mete = (ta) => { const u = new Uint8Array(ta.buffer, ta.byteOffset, ta.byteLength), o = largo; trozosBin.push(u); largo += u.length; const f = (4 - largo % 4) % 4; if (f) { trozosBin.push(new Uint8Array(f)); largo += f; } return o; };
+  /* guantes: la piel con los dedos estirados y qué dedo mueve cada vértice; los dobla un esqueleto en guiones/utiles.gd */
+  const MA = K.Manos, sin = MA.esculpe(), guantes = [], tela = MA.tela(); cam.traverse((o) => { if (o.isMesh && o.geometry.attributes.position.count === sin.p.length / 3) guantes.push(o); }); if (guantes.length !== 2) throw Error('No aparecen los guantes');
+  guantes.forEach((o) => { const g = o.geometry; g.userData.guante = true; g.attributes.position.array.set(sin.p); g.attributes.normal.array.set(sin.n); g.setAttribute('aH', new THREE.BufferAttribute(sin.w, 3)); o.userData.guarda = { dedos: MA.DEDOS, pulgar: MA.PULGAR }; });
   const mats = new Map(), copas = [], gam = (v) => Math.round(255 * Math.pow(Math.max(0, Math.min(1, v)), 1 / 2.2));
   /** Qué sombreador le toca a un material: ver guiones/modelos.gd. null si se hace en Godot aparte. */
   function mat(m, g) {
     const src = String(m.onBeforeCompile), clave = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : ''; let q = null;
-    if (m.isMeshPhongMaterial) q = { t: 'mate', mancha: /^(gasta|paleta)/.test(clave) ? 1 : 0, emi: lin(m.emissive), dos: m.side === 2 };
+    if (m === tela) q = { t: 'tela' };
+    else if (m.isMeshPhongMaterial) q = { t: 'mate', mancha: /^(gasta|paleta)/.test(clave) ? 1 : 0, emi: lin(m.emissive), dos: m.side === 2 };
     else if (m.isMeshLambertMaterial && m.map) { let k = copas.indexOf(m.map); if (k < 0) { k = copas.length; copas.push(m.map); } q = { t: 'copa', dibujo: k }; }
     else if (m.isMeshLambertMaterial) q = /Object\.assign\(s\.uniforms, u\)/.test(src) ? { t: 'suelo' } : /gl_FrontFacing/.test(src) ? { t: 'boveda' } : { t: 'montes' };
+    else if (m.isMeshBasicMaterial && m.vertexColors) q = { t: 'punado' };
     else if (m.isMeshBasicMaterial) q = { t: 'luz', color: lin(m.color), op: m.transparent ? m.opacity : 1, dos: m.side === 2 };
     else if (m.isShaderMaterial && g.attributes.aD) q = { t: 'gigante', a: lin(m.uniforms.uA.value), b: lin(m.uniforms.uB.value), luce: m.uniforms.uLuce.value };
     else if (m.isShaderMaterial && /0\.42, 0\.74, 0\.92/.test(m.fragmentShader)) q = { t: 'cascada' };
@@ -76,19 +81,19 @@ function saca(CAMINOS) {
   const hechas = new Map(), porFirma = new Map();
   /** Guarda una geometría con los vértices repetidos juntados. Color (con la veta en alfa), brillo (color y dureza) y sitio de la veta van por vértice. */
   function malla(g, m) {
-    const clave = g.uuid + (m.isMeshPhongMaterial && !g.attributes.aC ? m.uuid : ''); if (hechas.has(clave)) return hechas.get(clave);
-    const at = g.attributes, p = at.position, no = at.normal, idx = g.index ? g.index.array : null, cuantos = idx ? idx.length : p.count, pale = !!at.aC, veta = pale || /true/.test(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), quiereV = m.isMeshPhongMaterial && !!at.aV && (pale || veta), mapa = new Map(), I = [], P3 = [], N3 = [], CO = [], BR = [], V3 = [], UV = [], ex = at.aD, conUV = !!at.uv && (!!m.map || (m.isShaderMaterial && !ex));
+    const clave = g.userData.guante ? 'guante' : g.uuid + (m.isMeshPhongMaterial && !g.attributes.aC ? m.uuid : ''); if (hechas.has(clave)) return hechas.get(clave);
+    const at = g.attributes, p = at.position, no = at.normal, idx = g.index ? g.index.array : null, cuantos = idx ? idx.length : p.count, pale = !!at.aC, veta = pale || /true/.test(m.customProgramCacheKey ? m.customProgramCacheKey() : ''), quiereV = m.isMeshPhongMaterial && !!at.aV && (pale || veta), mapa = new Map(), I = [], P3 = [], N3 = [], CO = [], BR = [], V3 = [], UV = [], H3 = [], ex = at.aD, conUV = !!at.uv && (!!m.map || (m.isShaderMaterial && !ex));
     const rs = (a, i, k) => a.getComponent(i, k), q3 = (v) => Math.round(v * 2000); let firma = cuantos + '|';
     for (let j = 0; j < cuantos; j++) {
       const i = idx ? idx[j] : j, x = p.getX(i), y = p.getY(i), z = p.getZ(i), nx = no ? no.getX(i) : 0, ny = no ? no.getY(i) : 1, nz = no ? no.getZ(i) : 0; let c = [255, 255, 255, 0], b = [0, 0, 0, 0], v = [0, 0, 0], t = [0, 0];
       if (pale) { c = [gam(rs(at.aC, i, 0)), gam(rs(at.aC, i, 1)), gam(rs(at.aC, i, 2)), rs(at.aC, i, 3) > 0.5 ? 255 : 0]; const w = rs(at.aS, i, 3); b = [gam(rs(at.aS, i, 0)), gam(rs(at.aS, i, 1)), gam(rs(at.aS, i, 2)), Math.min(127, Math.round((w * 2 % 1) * 128)) + (w > 0.5 ? 128 : 0)]; }
       else { const k = m.color || { r: 1, g: 1, b: 1 }, h = at.color && m.vertexColors ? [rs(at.color, i, 0), rs(at.color, i, 1), rs(at.color, i, 2)] : [1, 1, 1]; c = m.isMeshPhongMaterial || at.color ? [gam(k.r * h[0]), gam(k.g * h[1]), gam(k.b * h[2]), veta ? 255 : 0] : c; if (m.isMeshPhongMaterial) b = [gam(m.specular.r), gam(m.specular.g), gam(m.specular.b), Math.min(127, Math.round(m.shininess))]; }
       if (quiereV) v = [rs(at.aV, i, 0), rs(at.aV, i, 1), rs(at.aV, i, 2)]; if (conUV) t = [at.uv.getX(i), at.uv.getY(i)]; if (ex) v = [ex.getX(i), ex.getY(i), ex.getZ(i)];
-      const k = [q3(x), q3(y), q3(z), Math.round(nx * 100), Math.round(ny * 100), Math.round(nz * 100), ...c, ...b, ...v.map((w) => Math.round(w * 500)), ...t.map((w) => Math.round(w * 4000))].join(); let o = mapa.get(k); if (o === undefined) { o = P3.length / 3; mapa.set(k, o); P3.push(x, y, z); N3.push(nx, ny, nz); CO.push(...c); BR.push(...b); V3.push(...v); UV.push(...t); if (firma.length < 6000) firma += q3(x) + ',' + q3(y) + ',' + q3(z) + ',' + c.join('.') + ';'; } I.push(o);
+      const k = [q3(x), q3(y), q3(z), Math.round(nx * 100), Math.round(ny * 100), Math.round(nz * 100), ...c, ...b, ...v.map((w) => Math.round(w * 500)), ...t.map((w) => Math.round(w * 4000))].join(); let o = mapa.get(k); if (o === undefined) { o = P3.length / 3; mapa.set(k, o); P3.push(x, y, z); N3.push(nx, ny, nz); CO.push(...c); BR.push(...b); V3.push(...v); UV.push(...t); if (at.aH) H3.push(rs(at.aH, i, 0), rs(at.aH, i, 1), rs(at.aH, i, 2)); if (firma.length < 6000) firma += q3(x) + ',' + q3(y) + ',' + q3(z) + ',' + c.join('.') + ';'; } I.push(o);
     }
     for (let j = 0; j < I.length; j += 3) { const w = I[j + 1]; I[j + 1] = I[j + 2]; I[j + 2] = w; } // Godot da las caras al revés que three.js
     if (quiereV && porFirma.has(firma)) { hechas.set(clave, porFirma.get(firma)); return porFirma.get(firma); } // la misma figura con otra veta: se reaprovecha
-    const q = { v: P3.length / 3, i: I.length, p: mete(new Float32Array(P3)), n: mete(new Float32Array(N3)), ix: mete(new Int32Array(I)) }; if (m.isMeshPhongMaterial || at.color) q.c = mete(new Uint8Array(CO)); if (m.isMeshPhongMaterial) q.b = mete(new Uint8Array(BR)); if (quiereV || ex) q.a = mete(new Float32Array(V3)); if (conUV) q.uv = mete(new Float32Array(UV));
+    const q = { v: P3.length / 3, i: I.length, p: mete(new Float32Array(P3)), n: mete(new Float32Array(N3)), ix: mete(new Int32Array(I)) }; if (m.isMeshPhongMaterial || at.color) q.c = mete(new Uint8Array(CO)); if (m.isMeshPhongMaterial) q.b = mete(new Uint8Array(BR)); if (quiereV || ex) q.a = mete(new Float32Array(V3)); if (at.aH) q.h = mete(new Float32Array(H3)); if (conUV) q.uv = mete(new Float32Array(UV));
     const id = mundo.mallas.length; mundo.mallas.push(q); hechas.set(clave, id); if (quiereV) porFirma.set(firma, id); return id;
   }
   const mtx = (e) => { const m = e; return [m[0], m[4], m[8], m[12], m[1], m[5], m[9], m[13], m[2], m[6], m[10], m[14]].map(r4); }; // por filas, como los MultiMesh
@@ -108,7 +113,7 @@ function saca(CAMINOS) {
   C.FUENTES.forEach((f, i) => { const g = nom(en(f.x, f.z), 'fuente' + i), l = g.children.filter((o) => o.isMesh && o.material.emissive && o.material.emissive.getHex() === 0x0a3a55); l.forEach((o, k) => nom(o, k < 2 ? 'agua' + k : 'gota' + (k - 2))); });
   C.COFRES.forEach((c, i) => { const g = nom(en(c.x, c.z), 'cofre' + i); nom(sub(g)[0], 'tapa'); nom(g.children.find((o) => o.isMesh && o.geometry.type === 'SphereGeometry'), 'oro'); });
   R.lista.forEach((r, i) => { nom(r.g, 'bicho' + i); (r.pila || []).forEach((q, k) => nom(q, 'bala' + k)); }); K.Gigantes.lista.forEach((g, i) => { nom(g.g, 'gigante' + i); nom(g.hojas, 'hojas'); nom(g.cepa, 'cepa'); nom(g.hoyo, 'hoyo' + i); });
-  const figs = cam.children.filter((o) => o.isGroup); ['mano', 'guadana', 'rastrillo', 'aspiradora', 'petardos'].forEach((id, i) => nom(figs[i], 'util_' + id)); figs[0].children.forEach((q, i) => nom(q, i ? 'izquierda' : 'derecha')); const cor = nom(gr.find((g) => g.userData.ruedas), 'util_cortacesped'); cor.userData.ruedas.forEach(([w, r], i) => { nom(w, 'rueda' + i); w.userData.guarda = { r }; });
+  const figs = cam.children.filter((o) => o.isGroup); ['mano_derecha', 'mano_izquierda', 'util_guadana', 'util_rastrillo', 'util_aspiradora', 'util_petardos'].forEach((n, i) => nom(figs[i], n)); guantes.forEach((o) => nom(o, 'piel')); figs.slice(0, 2).forEach((g) => g.traverse((o) => { if (o.isMesh && o.material.isMeshBasicMaterial) nom(o, 'punado'); })); const cor = nom(gr.find((g) => g.userData.ruedas), 'util_cortacesped'); cor.userData.ruedas.forEach(([w, r], i) => { nom(w, 'rueda' + i); w.userData.guarda = { r }; });
   const tiro = gr.find((g) => !g.name && !g.visible && g.children.length === 3); if (tiro) nom(tiro, 'tiro');
   const ocultos = esc.children.filter((o) => o.isGroup && !o.name && !o.visible); nom(ocultos[ocultos.length - 2], 'topo'); nom(ocultos[ocultos.length - 1], 'tierra'); // los dos últimos que monta sorpresas.js
   mundo.nodos = [...figs, ...esc.children.filter((o) => o !== cam && !(o.isGroup && !o.name && !o.visible))].map(nodo).filter(Boolean);
@@ -120,11 +125,13 @@ function saca(CAMINOS) {
   const bin = new Uint8Array(largo); { let o = 0; for (const u of trozosBin) { bin.set(u, o); o += u.length; } }
   const b64 = (ta) => { const u = new Uint8Array(ta.buffer, ta.byteOffset, ta.byteLength); let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); };
   const png = (c) => c.toDataURL('image/png').split(',')[1], fotos = document.createElement('canvas'), f2 = fotos.getContext('2d'); fotos.width = 96 * 9; fotos.height = 96 * 6; for (let i = 0; i < K.Hallazgos.lista.length; i++) f2.drawImage(K.UI.retrato(i), (i % 9) * 96, Math.floor(i / 9) * 96);
-  return { juego: d, mundo, bin: b64(bin), matas: [X, Z, sitio, ini, orden, trozo, hueco, campo].map(b64), alturas: b64(alt), png: { mosaicos: png(K.Mosaicos.lienzo), prado: png(cv), retratos: png(fotos), ...Object.fromEntries(copas.map((t, i) => ['copa' + i, png(t.image)])) } };
+  return { juego: d, mundo, bin: b64(bin), matas: [X, Z, sitio, ini, orden, trozo, hueco, campo].map(b64), alturas: b64(alt), png: { mosaicos: png(K.Mosaicos.lienzo), prado: png(cv), retratos: png(fotos), tela: png(tela.map.image), ...Object.fromEntries(copas.map((t, i) => ['copa' + i, png(t.image)])) } };
 }
 
 (async () => {
   const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await nav.newPage({ viewport: { width: 160, height: 90 }, locale: 'es-ES' }); p.on('pageerror', (e) => { console.error(e.message); process.exitCode = 1; });
+  /* manos.js no enseña la piel sin doblar: se le añade una línea al cargarlo */
+  await p.route('**/js/manos.js', (r) => { const t = fs.readFileSync(path.join(RAIZ, 'js/manos.js'), 'utf8'), a = '  N.guante = function'; if (!t.includes(a)) throw Error('manos.js ha cambiado'); r.fulfill({ contentType: 'text/javascript', body: t.replace(a, '  Object.assign(N, { esculpe, DEDOS, PULGAR, tela: franela });\n' + a) }); });
   await p.addInitScript(prepara); await p.goto('file://' + path.join(RAIZ, 'index.html') + '?prueba=1&calidad=alta'); await p.evaluate(() => window.EMPIEZA()); await p.waitForFunction('window.K && K.listo', null, { timeout: 120000 });
   const r = await p.evaluate(saca, CAMINOS), escribe = (n, b) => { fs.writeFileSync(path.join(SALE, n), b); console.log(n, (b.length / 1048576).toFixed(2) + ' MB'); }, de = (t) => Buffer.from(t, 'base64');
   escribe('juego.json', JSON.stringify(r.juego)); escribe('mundo.json', JSON.stringify(r.mundo)); const z = (b) => zlib.gzipSync(b, { level: 9 }); escribe('mundo.bin.gz', z(de(r.bin))); escribe('alturas.bin.gz', z(de(r.alturas))); escribe('matas.bin.gz', z(Buffer.concat(r.matas.map(de)))); for (const k in r.png) escribe(k + '.png', de(r.png[k]));

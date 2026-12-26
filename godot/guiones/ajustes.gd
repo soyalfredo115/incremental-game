@@ -1,7 +1,7 @@
 class_name Ajustes
 ## Lo que elige cada jugador en el menú. Se guarda aparte de la partida: no se pierde al empezar de nuevo.
 
-static var a := { "calidad": "auto", "volumen": 0.7, "musica": 0.5, "ambiente": 0.6, "sens": 1.0, "fps": false, "idioma": "auto", "fov": 68.0, "limite": 0, "invierte": false, "vibra": true, "completa": true, "teclas": {} }
+static var a := { "calidad": "auto", "volumen": 0.7, "musica": 0.5, "ambiente": 0.6, "sens": 1.0, "fps": false, "idioma": "auto", "fov": 68.0, "limite": 0, "invierte": false, "vibra": true, "sacude": true, "completa": true, "teclas": {} }
 
 static func carga() -> void:
 	var b := Plataforma.lee("ajustes")

@@ -91,9 +91,15 @@ static func _empaca(r: Dictionary) -> void:
 	r.carga = Eco.Carga.new()
 	r.meta = -1
 
+## Los campos ya segados y recogidos: lo que falta por vender de ellos va por delante, que de eso depende la llave.
+static var _ultimas: Array[int] = []
+
+static func apremia(c: Eco.Carga) -> bool:
+	return c.n > 0 and _ultimas.any(func(i: int) -> bool: return c.por[i] > 0)
+
 static func _recogedor(r: Dictionary, dt: float) -> void:
 	var tope := int(Eco.val("recBala"))
-	if r.carga.n >= tope:
+	if r.carga.n >= tope or apremia(r.carga):
 		_empaca(r)
 	if r.meta < 0 or Matas.estado[r.meta] != Matas.SUELTA:
 		r.meta = _busca(r, r.x, r.z, Matas.SUELTA, dt)
@@ -134,7 +140,7 @@ static func _cargador(r: Dictionary, dt: float) -> void:
 			r.va = {}
 			var md := 1e9
 			for b in Cosas.balas:
-				var d := Vector2(b.x - r.x, b.z - r.z).length()
+				var d := Vector2(b.x - r.x, b.z - r.z).length() - (1e4 if apremia(b.carga) else 0.0)
 				if d < md and is_same(Mapa.region_en(b.x, b.z), r.region) and not lista.any(func(o: Dictionary) -> bool: return o.i != r.i and o.bien and is_same(o.va, b)):
 					md = d
 					r.va = b
@@ -158,6 +164,10 @@ static func _cargador(r: Dictionary, dt: float) -> void:
 
 static func anda(dt: float) -> void:
 	_cuerda = 1.0 + Eco.premio("robots")
+	_ultimas.clear()
+	for q in Mapa.campos:
+		if not q.hecho and not q.plantadas and not q.sueltas:
+			_ultimas.append(q.i)
 	for r in lista:
 		if not r.bien:
 			continue
