@@ -9,12 +9,15 @@
   function monta() {
     try { G = new THREE.WebGLRenderer({ canvas: cv, antialias: !V.movil, powerPreference: 'high-performance' }); } catch (e) { document.getElementById('jugar').textContent = K.tr('Este equipo no puede mostrar 3D'); document.getElementById('consejo').textContent = K.tr('Prueba a activar la aceleración de gráficos del navegador, o con otro navegador.'); return false; }
     V.elegida = UI.ajustes.calidad; V.conoce(G.getContext()); G.toneMapping = THREE.NeutralToneMapping; K.Brillo.monta(G); G.shadowMap.type = THREE.PCFSoftShadowMap; esc = new THREE.Scene(); esc.fog = new THREE.Fog(U.comun.uNiebla.value, U.comun.uLejos.value.x, U.comun.uLejos.value.y); cam = new THREE.PerspectiveCamera(68, 1, 0.06, 1100); esc.add(cam);
-    Q.monta(esc); K.Herramientas.monta(cam, esc); C.monta(esc); R.monta(esc); K.Escenario.monta(esc); K.Prado.monta(esc); K.Ambiente.monta(esc); K.Hallazgos.monta(esc); K.Estaciones.monta(esc); K.Sorpresas.monta(esc); K.Clima.monta(esc); I.monta(cv); K.Mando.monta(); UI.monta(tam); tam(); addEventListener('resize', tam); montado = true; return true;
+    Q.monta(esc); K.Herramientas.monta(cam, esc); C.monta(esc); R.monta(esc); K.Escenario.monta(esc); K.Prado.monta(esc); K.Ambiente.monta(esc); K.Hallazgos.monta(esc); K.Estaciones.monta(esc); K.Sorpresas.monta(esc); K.Clima.monta(esc); K.Faros.monta(esc); I.monta(cv); K.Mando.monta(); UI.monta(tam); tam(); addEventListener('resize', tam); montado = true; return true;
   }
 
+  /* tirón de la cámara: un muelle que cabecea y ladea un poco con cada golpe que corta */
+  const mu = { x: 0, vx: 0, z: 0, vz: 0 }; function tira(n) { const id = J.def.id, k = Math.min(1, 0.45 + n / 90); if (id === 'mano') { mu.vx += 0.34 * k; mu.vz += (J.turno ? 0.16 : -0.16) * k; } else if (id === 'guadana') { mu.vz += 0.42 * k; mu.vx -= 0.1 * k; } else if (id === 'rastrillo') mu.vx += 0.22 * k; }
+  const muelle = (dt) => { for (let q = Math.min(dt, 0.05); q > 0; q -= 0.01) { const h = Math.min(q, 0.01); mu.vx += (-190 * mu.x - 17 * mu.vx) * h; mu.vz += (-190 * mu.z - 17 * mu.vz) * h; mu.x += mu.vx * h; mu.z += mu.vz * h; } };
   const p3 = new THREE.Vector3(), en = (x, y, z) => { p3.set(x, y, z).project(cam); return [U.lim((p3.x + 1) / 2, 0.08, 0.92) * innerWidth, U.lim((1 - p3.y) / 2, 0.12, 0.85) * innerHeight]; }, numero = (s, x, z, cl, h = 0.8) => { const [a, b] = en(x, M.alto(x, z) + h, z); UI.numero(s, a, b, cl); };
   Object.assign(J.oye, {
-    arranca: (n, x, z, suelta) => { S.mata(n); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n), x, z, suelta ? 'suelta' : ''); K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); }, resiste: (x, z) => { S.resiste(); K.Ambiente.trozos(x, z, 2, J.golpeC(x, z)); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.sacude(); },
+    arranca: (n, x, z, suelta) => { S.mata(n); if (J.def.id === 'mano' || suelta) numero((suelta ? '' : '+') + U.puntos(n), x, z, suelta ? 'suelta' : ''); if (J.def.id !== 'guadana') K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); tira(n); }, siega: (n, x, z) => { K.Ambiente.trozos(x, z, n, J.golpeC(x, z)); }, resiste: (x, z) => { S.resiste(); K.Ambiente.trozos(x, z, 2, J.golpeC(x, z)); }, golpe: (id) => S.golpe(id), lleno: () => { S.lleno(); UI.sacude(); },
     echa: (n, g) => { UI.gana(g); S.moneda(); }, oro: (g, x, y, z) => { S.fiesta('oro'); UI.gana(g); numero('+' + U.monedas(g), x, z, 'oro', 1.3); }, estalla: (n, x, z) => { S.bum(x, z); tiembla = 0.35; }, util: () => {},
   });
   Object.assign(E.oye, { compra: () => { S.compra(); K.Guardado.guarda(); }, campo: (q, nuevo) => { S.fiesta('campo'); UI.di(K.tr(q.nombre) + ' ✓' + (nuevo ? `\n${E.PREMIOS[q.premio[0]](q.premio[1])}` : ''), 4.5); if (K.Demo.acabada()) setTimeout(K.Demo.final, 2500); } });
@@ -33,14 +36,14 @@
   UI.retrato = (i) => (G.retrato = G.retrato || K.Hallazgos.retratos(G))(i);
   function camara(dt) {
     if (!K.jugando) { const a = t * 0.02 + 0.55; if (!montado || UI.empezado) return; const [x, z] = C.MOLINO, y = M.alto(x, z); cam.position.set(x + 13 + Math.sin(a) * 0.6, y + 1.5, z + 14.5); cam.lookAt(x + 3.6 + Math.sin(a) * 0.2, y + 6.6, z); return; }
-    UI.empezado = true; if (K.Demo.camara(cam, dt)) return; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const k = tiembla * 0.12; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); cam.rotation.set(J.cabeceo, J.giro, 0, 'YXZ');
+    UI.empezado = true; if (K.Demo.camara(cam, dt)) return; const pie = Math.min(1.4, J.vel / 3.5); paseo += dt * 5.2 * pie; tiembla = Math.max(0, tiembla - dt); const s = UI.ajustes.sacude ? 1 : 0, k = tiembla * 0.12 * s; cam.position.set(J.x + (Math.random() - 0.5) * k, M.alto(J.x, J.z) + J.ojo + J.y + (J.y > 0 ? 0 : Math.abs(Math.sin(paseo)) * 0.035 * Math.min(1, pie)) + (Math.random() - 0.5) * k, J.z); muelle(dt); cam.rotation.set(J.cabeceo + mu.x * s, J.giro, mu.z * s, 'YXZ');
   }
   function usa() { const c = C.cercana(J.x, J.z); if (c) { if (!c.usa()) S.niega(); return; } const b = J.bala(); if (b) { J.cogeBala(b); S.coge(); } }
   function paso(dt) {
     K.Mando.anda(dt); t += dt; U.comun.uT.value = t; if (K.jugando) {
       I.lee(dt); if (I.pulsa('pausa')) { if (UI.panel) UI.mejoras(false); else UI.pausa(); } if (I.pulsa('mejoras')) UI.mejoras(!UI.panel); if (UI.panel) { I.mx = I.mz = I.gx = I.gy = 0; I.usa = I.clic = false; }
       if (I.pulsa('mas')) J.cambia(1); if (I.pulsa('menos')) J.cambia(-1); for (const h of K.Herramientas.lista) if (I.pulsa('util' + h.tecla)) J.empuna(h.id); if (I.pulsa('usar')) usa();
-      J.anda(dt); R.anda(dt); E.anda(dt); C.anda(dt); K.Sorpresas.anda(dt); K.Hallazgos.anda(dt); K.Gigantes.anda(dt); K.Clima.anda(dt); UI.anda(dt); K.Guardado.anda(dt); K.Logros.anda(dt);
+      J.anda(dt); R.anda(dt); E.anda(dt); C.anda(dt); K.Sorpresas.anda(dt); K.Hallazgos.anda(dt); K.Gigantes.anda(dt); K.Clima.anda(dt); K.Faros.anda(dt); UI.anda(dt); K.Guardado.anda(dt); K.Logros.anda(dt);
     } else C.anda(dt);
     S.anda(dt, K.jugando && !UI.panel);
   }

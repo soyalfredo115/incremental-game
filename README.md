@@ -50,6 +50,8 @@ Scripts clásicos bajo `K`, sin módulos, para que abra desde `file://`. Medidas
 - `mapa.js`: regiones, campos (`M.campos`: tamaño, dureza, valor, premio y colores), puertas, alturas y choques.
 - `matas.js`: el estado de cada mata (plantada, suelta o fuera) y su dibujo.
 - `economia.js`: `E.lista` tiene cada mejora con su precio y su efecto. Monedas, premios y temporadas.
+- `faros.js`: los rayos de luz que marcan lo último que queda en un campo.
+- `manos.js`: los guantes (una sola piel esculpida al cargar), la manga y el puñado de hierba.
 - `herramientas.js`: la lista de herramientas y sus figuras. `jugador.js`: qué hace cada una, andar, cargar y vender.
 - `cosas.js`: embudos, puertas, llaves, puestos del granero, fuentes, cofres y balas. `robots.js`: los ayudantes.
 - `escenario.js`: cielo, terreno, montes, vallas, faroles y granero. `plantas.js`: árboles, arbustos, rocas y flores.

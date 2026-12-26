@@ -4,7 +4,7 @@
    Las figuras cuelgan de la cámara, con la punta hacia -z y el brazo saliendo del hombro. */
 'use strict';
 (function () {
-  const U = K.U, T = K.Herramientas = {}, N = K.Manos = {};
+  const U = K.U, T = K.Herramientas = {}, N = K.Manos;
   /* cadencia: pasadas por segundo; lejos: metros hasta donde llega; momento: parte de la pasada en la que actúa */
   T.lista = [
     { id: 'mano', nombre: 'Las manos', precio: 0, tecla: 1, cadencia: 2, lejos: 2.3, momento: 0.42, largo: 0.1, alto: 0.26 },
@@ -16,20 +16,7 @@
   ];
   T.de = (id) => T.lista.find((h) => h.id === id);
 
-  const M = U.metal, cuero = M(0xa86a34, 14), costura = M(0x6b3f1e, 10), acero = M(0x9aa2ab, 90, { side: THREE.DoubleSide }), hierro = M(0x434853, 60), madera = U.mate(0xb8733c, { veta: true }), madera2 = U.mate(0x8a5430, { veta: true }), esmalte = M(0x1c7a78, 50), laton = M(0xd9a441, 70), negro = M(0x1d1f25, 25);
-  /** Manga de camisa de cuadros, con el puño doblado y arrugas cada vez más anchas hacia el hombro. */
-  const manga = () => { const l = [[0.046, 0], [0.058, 0.002], [0.061, 0.03], [0.060, 0.056], [0.052, 0.062]]; for (let i = 1; i <= 40; i++) { const t = i / 40; l.push([0.05 + 0.03 * t + 0.0035 * Math.sin(i * 1.9) + 0.0025 * Math.sin(i * 3.7 + 1), 0.062 + 1.64 * t]); } const g = new THREE.LatheGeometry(l.map((p) => new THREE.Vector2(...p)), 22), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const y = p.getY(i), a = Math.atan2(p.getZ(i), p.getX(i)), k = y < 0.07 ? 1 : 1 + 0.05 * Math.sin(a * 3 + y * 21); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); uv.setXY(i, uv.getX(i) * 3, y * 7.5); } g.computeVertexNormals(); return g; };
-  let tela; const franela = () => { if (tela) return tela; const n = 128, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = cv.height = n; x.fillStyle = '#a8322a'; x.fillRect(0, 0, n, n); x.fillStyle = 'rgba(38,20,34,.55)'; x.fillRect(0, 0, n, 44); x.fillRect(0, 0, 44, n); x.fillStyle = 'rgba(250,226,180,.6)'; x.fillRect(0, 84, n, 5); x.fillRect(84, 0, 5, n); const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = 1000; /* RepeatWrapping */ t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return (tela = new THREE.MeshPhongMaterial({ map: t, shininess: 4, specular: 0x080808, side: THREE.DoubleSide })); };
-  /** Guante de cuero: palma hacia abajo, dedos hacia -z y el puño hacia +z. cierra(0 a 1) dobla los dedos. */
-  N.guante = function (izquierda) {
-    const g = new THREE.Group(), m = new THREE.Group(), dedos = [], cap = (r, l) => { const q = new THREE.CapsuleGeometry(r, l, 5, 12); q.rotateX(Math.PI / 2); q.translate(0, 0, -l / 2); return q; }; g.add(m);
-    U.pon(m, U.caja(0.094, 0.046, 0.105, 0.022, 5), cuero, 0, 0, 0.006); const dorso = U.bola(0.046, 18); dorso.scale(0.95, 0.45, 1.15); U.pon(m, dorso, cuero, 0, 0.012, 0.008);
-    for (let i = 0; i < 4; i++) { const x = -0.0355 + i * 0.0237, r = i === 3 ? 0.0112 : 0.0128, l = [0.036, 0.042, 0.039, 0.029][i], a = new THREE.Group(), b = new THREE.Group(), n = new THREE.TorusGeometry(r * 0.98, 0.0016, 5, 14); a.position.set(x, 0.004, -0.044 + Math.abs(i - 1.3) * 0.004); U.pon(a, cap(r, l), cuero); U.pon(a, n, costura, 0, 0, -0.008); b.position.z = -l; U.pon(b, cap(r * 0.95, l * 0.8), cuero); U.pon(b, n, costura, 0, 0, -l * 0.55); a.add(b); m.add(a); dedos.push([a, b]); U.pon(m, U.caja(0.002, 0.003, 0.05, 0.001, 1), costura, x, 0.0325 - Math.abs(i - 1.5) * 0.0035, -0.004); }
-    const p = new THREE.Group(), p2 = new THREE.Group(); p.position.set(-0.041, -0.006, 0.02); U.pon(p, cap(0.0155, 0.034), cuero); p2.position.z = -0.034; U.pon(p2, cap(0.0138, 0.026), cuero); p.add(p2); m.add(p);
-    const pu = U.cil(0.04, 0.095, 0.056, 20); U.pon(m, pu, cuero, 0, 0, 0.1, -Math.PI / 2).scale.set(1, 1, 0.8); for (const [z, r] of [[0.066, 0.0425], [0.146, 0.057]]) U.pon(m, new THREE.TorusGeometry(r, 0.0035, 6, 24), costura, 0, 0, z).scale.y = 0.8; U.pon(m, U.caja(0.07, 0.012, 0.018, 0.005, 2), costura, 0, 0.036, 0.085); U.pon(m, manga(), franela(), 0, 0, 0.128, Math.PI / 2);
-    if (izquierda) { m.scale.x = -1; }
-    const cierra = (k) => { for (const [a, b] of dedos) { a.rotation.x = -0.15 - 1.35 * k; b.rotation.x = -0.2 - 1.5 * k; } p.rotation.set(-0.35 - 0.5 * k, 0.75 - 0.95 * k, 0); p2.rotation.y = -0.15 - 0.7 * k; }; cierra(0); return { g, cierra };
-  };
+  const M = U.metal, cuero = M(0xa86a34, 14), acero = M(0x9aa2ab, 90, { side: THREE.DoubleSide }), hierro = M(0x434853, 60), madera = U.mate(0xb8733c, { veta: true }), madera2 = U.mate(0x8a5430, { veta: true }), esmalte = M(0x1c7a78, 50), laton = M(0xd9a441, 70), negro = M(0x1d1f25, 25);
   const forma = (p, grueso) => { const s = new THREE.Shape(); p.forEach((q, i) => (i ? s.lineTo(q[0], q[1]) : s.moveTo(q[0], q[1]))); const g = new THREE.ExtrudeGeometry(s, { depth: grueso, bevelEnabled: false }); g.rotateX(-Math.PI / 2); return g; }; // dibujada en planta: x a la derecha, y hacia delante
   /** Hoja curva entre dos arcos, con la punta fina. */
   const curva = (r, ancho, a0, a1, cx, cy) => { const f = [], d = []; for (let i = 0; i <= 22; i++) { const t = i / 22, a = U.mez(a0, a1, t), w = ancho * Math.pow(1 - t, 0.55); f.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); d.unshift([cx + Math.cos(a) * (r - w), cy + Math.sin(a) * (r - w)]); } return forma(f.concat(d), 0.006); };
@@ -66,14 +53,14 @@
   /** La figura sola, de pie, para enseñarla en el granero. */
   T.muestra = function (id) { const g = new THREE.Group(), f = new THREE.Group(); FIG[id](f); U.aplana(f); const giro = { guadana: [Math.PI / 2, 1.35, 0.85], rastrillo: [-Math.PI / 2, 1.35, 0.8], aspiradora: [0.25, 1.15, 1.5], petardos: [0, 1.2, 1.25], cortacesped: [0, 0.6, 0.85] }[id]; f.rotation.x = giro[0]; f.position.y = giro[1]; f.scale.setScalar(giro[2]); g.add(f); return g; };
 
-  const HOMBRO = [new THREE.Vector3(0.58, -0.78, 0.0), new THREE.Vector3(-0.58, -0.78, 0.0)], HOMBRO2 = new THREE.Vector3(0.46, -0.62, 0.05), frente = new THREE.Vector3(0, 0, -1), dir = new THREE.Vector3(), cuat = new THREE.Quaternion(), punta = new THREE.Vector3(), b = new THREE.Vector3();
+  const HOMBRO = [new THREE.Vector3(0.58, -0.78, 0.0), new THREE.Vector3(-0.58, -0.78, 0.0)], HOMBRO2 = new THREE.Vector3(0.5, -0.5, 0.05), frente = new THREE.Vector3(0, 0, -1), dir = new THREE.Vector3(), cuat = new THREE.Quaternion(), punta = new THREE.Vector3(), b = new THREE.Vector3();
   let camara, escena, manos, figs = {}; const humos = [], proyectiles = []; let hi = 0;
   /** Lleva la punta de una figura a `b` (en coordenadas de cámara), con el brazo saliendo del hombro. */
   function lleva(g, b, hombro, largo, vuelta) { dir.copy(b).sub(hombro).normalize(); g.position.copy(b).addScaledVector(dir, -largo); g.quaternion.setFromUnitVectors(frente, dir).multiply(cuat.setFromAxisAngle(frente, vuelta)); }
 
   T.monta = function (cam, esc) {
     camara = cam; escena = esc; const caja = (padre) => { const g = new THREE.Group(); g.visible = false; padre.add(g); return g; };
-    figs.mano = { g: caja(cam) }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = new THREE.Group(); n.g.scale.setScalar(1.75); g.add(n.g); U.funde(g); figs.mano.g.add(g); return { g, cierra: n.cierra }; });
+    figs.mano = { g: new THREE.Group() }; manos = [false, true].map((izq) => { const n = N.guante(izq), g = caja(cam), p = N.punado(); n.g.scale.setScalar(1.75); n.m.add(p); g.add(n.g); return { g, cierra: n.cierra, p }; });
     for (const id of ['guadana', 'rastrillo', 'aspiradora', 'petardos']) { const f = figs[id] = { g: caja(cam) }; FIG[id](f.g); U.funde(U.aplana(f.g)); if (T.de(id).apunta) f.g.scale.setScalar(1.12); }
     const c = figs.cortacesped = { g: caja(esc) }; FIG.cortacesped(c.g); U.sombrea(c.g); U.funde(U.aplana(c.g, c.g.userData.ruedas.map((w) => w[0])));
     /* bola de fuego: nace blanca, pasa por amarillo y naranja y se deshace a jirones */
@@ -87,22 +74,33 @@
   /** Nubes de tebeo que crecen y se van. */
   T.estalla = function (x, y, z, r) { for (let i = 0; i < 7; i++) { const h = humos[hi]; hi = (hi + 1) % humos.length; const a = i * 0.9, d = i ? r * 0.42 : 0; Object.assign(h, { t: 0, d: 0.5 + (i % 3) * 0.1, r: r * (i ? 0.36 : 0.55), x: x + Math.cos(a) * d, y: y + (i ? 0.2 + (i % 2) * 0.35 : 0.35), z: z + Math.sin(a) * d }); h.m.material.uniforms.c.value = i ? 0 : 1; } };
 
+  /* por dónde se agarra cada herramienta: mano (0 la derecha), sitio y dirección del mango, en las medidas de su figura */
+  const AGARRE = { guadana: [[0, 0.004, 0, -0.42, 0, 0, 1], [1, -0.004, -0.012, -0.74, 0, 0, 1]], rastrillo: [[0, 0, 0, -0.62, 0, 0, 1], [1, 0, 0, -1.06, 0, 0, 1]], aspiradora: [[0, 0, 0.29, 0.2, 0, 0, 1]], petardos: [[0, 0.002, -0.12, 0.006, 0, 1, 0]], cortacesped: [[0, 0.3, 0.98, 1.24, 1, 0, 0], [1, -0.3, 0.98, 1.24, 1, 0, 0]] };
+  const ex = new THREE.Vector3(), ey = new THREE.Vector3(), ez = new THREE.Vector3(), pg = new THREE.Vector3(), base = new THREE.Matrix4(), m4 = new THREE.Matrix4();
+  /** Cierra los guantes alrededor del mango, con los brazos saliendo de los hombros. */
+  function agarra(id, g, mundo) {
+    g.updateMatrix(); m4.copy(g.matrix); if (mundo) m4.premultiply(camara.matrixWorldInverse);
+    for (const [k, x, y, z, a, b, c] of AGARRE[id]) { const m = manos[k]; pg.set(x, y, z).applyMatrix4(m4); ez.copy(HOMBRO[k]).sub(pg).normalize(); ex.set(a, b, c).transformDirection(m4); ex.addScaledVector(ez, -ex.dot(ez)).normalize(); ey.crossVectors(ez, ex); if (ey.y < 0) { ex.negate(); ey.negate(); } base.makeBasis(ex, ey, ez); m.g.quaternion.setFromRotationMatrix(base); m.g.position.copy(pg).addScaledVector(ey, 0.05).addScaledVector(ez, 0.085); m.g.visible = true; m.p.visible = false; m.cierra(0.82); }
+  }
   const reposo = { mano: [0.34, -0.36, -0.8], guadana: [0.45, -0.62, -1.45], rastrillo: [0.3, -0.62, -1.75] };
 
   T.dibuja = function (J, dt, t) {
     for (const h of humos) { if (h.t > h.d) { h.m.visible = false; continue; } h.t += dt; const k = U.lim(h.t / h.d, 0, 1); h.m.visible = true; h.m.position.set(h.x, h.y + k * 0.7, h.z); h.m.scale.setScalar(h.r * (0.35 + 0.95 * Math.sqrt(k))); h.m.material.uniforms.k.value = k; }
     proyectiles.forEach((g, i) => { const p = J.tiros[i]; g.visible = !!p; if (p) { g.position.set(p.x, p.y, p.z); g.rotation.set(t * 9 + i, 0, t * 6); } });
-    const id = J.def.id, f = J.pasada; for (const k in figs) figs[k].g.visible = k === id && !J.fuera; if (J.fuera) return;
+    const id = J.def.id, f = J.pasada; for (const k in figs) figs[k].g.visible = k === id && !J.fuera; for (const m of manos) m.g.visible = id === 'mano' && !J.fuera; if (J.fuera) return;
     const anda = Math.min(1, J.vel / 3), vaiv = Math.sin(t * 9) * 0.014 * anda, resp = Math.sin(t * 1.7) * 0.005, d = J.def, q = figs[id];
-    if (d.carro) { const x = J.x + J.fx() * 1.45, z = J.z + J.fz() * 1.45, y = K.Mapa.alto(x, z), y2 = K.Mapa.alto(J.x, J.z); q.g.position.set(x, y + J.y + (J.usando ? Math.sin(t * 70) * 0.004 : 0), z); q.g.rotation.set(Math.atan2(y - y2, 1.45), J.giro, 0, 'YXZ'); for (const [w, r] of q.g.userData.ruedas) w.rotation.x -= J.vel * dt / r; return; }
+    if (d.carro) { const x = J.x + J.fx() * 1.45, z = J.z + J.fz() * 1.45, y = K.Mapa.alto(x, z), y2 = K.Mapa.alto(J.x, J.z); q.g.position.set(x, y + J.y + (J.usando ? Math.sin(t * 70) * 0.004 : 0), z); q.g.rotation.set(Math.atan2(y - y2, 1.45), J.giro, 0, 'YXZ'); for (const [w, r] of q.g.userData.ruedas) w.rotation.x -= J.vel * dt / r; agarra(id, q.g, true); return; }
     punta.set(J.px, K.Mapa.alto(J.px, J.pz) + (d.alto || 0.1), J.pz).applyMatrix4(camara.matrixWorldInverse);
     if (d.apunta) { // a la cadera y mirando a donde se apunta
-      const si = J.usando, salta = id === 'petardos' && J.golpeando ? (1 - U.suave(0, 0.35, f)) : 0; if (id === 'petardos') { q.g.position.set(0.3, -0.3 + vaiv + resp - salta * 0.04, -0.78 + salta * 0.1); q.g.rotation.set(-0.12 + salta * 0.3, 0.16, -0.2); return; } q.g.position.set(0.36, -0.4 + vaiv + resp - salta * 0.03, -0.62 + salta * 0.16 + (id === 'aspiradora' && si ? Math.sin(t * 60) * 0.004 : 0)); q.g.rotation.set(0.1 + salta * 0.25, 0.3, 0.05); return;
+      const si = J.usando, salta = id === 'petardos' && J.golpeando ? (1 - U.suave(0, 0.35, f)) : 0; if (id === 'petardos') { q.g.position.set(0.3, -0.3 + vaiv + resp - salta * 0.04, -0.78 + salta * 0.1); q.g.rotation.set(-0.12 + salta * 0.3, 0.16, -0.2); agarra(id, q.g); return; } q.g.position.set(0.36, -0.4 + vaiv + resp - salta * 0.03, -0.62 + salta * 0.16 + (id === 'aspiradora' && si ? Math.sin(t * 60) * 0.004 : 0)); q.g.rotation.set(0.1 + salta * 0.25, 0.3, 0.05); agarra(id, q.g); return;
     }
     const quieta = (lado) => { const r = reposo[id]; return b.set(r[0] * lado + Math.cos(t * 4.5) * 0.01 * anda, r[1] + vaiv * lado + resp, r[2]); };
     if (id === 'mano') {
-      manos.forEach((m, i) => { const lado = i ? -1 : 1, suya = J.golpeando && J.turno === i, k = suya ? (f < 0.32 ? U.suave(0, 0.32, f) : 1 - U.suave(0.44, 0.85, f)) : 0; quieta(lado).lerp(punta, k); if (suya && f > 0.4) b.y += Math.sin(U.lim((f - 0.4) / 0.5, 0, 1) * Math.PI) * 0.12; lleva(m.g, b, HOMBRO[i], 0.1, lado * (0.35 - k * 0.2)); m.cierra(suya ? (f < 0.4 ? U.suave(0.24, 0.36, f) : 1 - U.suave(0.6, 0.9, f)) : 0.22 + 0.06 * Math.sin(t * 1.7 + i)); }); return;
+      manos.forEach((m, i) => { const lado = i ? -1 : 1, suya = J.golpeando && J.turno === i, k = suya ? (f < 0.32 ? U.suave(0, 0.32, f) : 1 - U.suave(0.44, 0.85, f)) : 0; quieta(lado).lerp(punta, k); if (suya && f > 0.4) b.y += Math.sin(U.lim((f - 0.4) / 0.5, 0, 1) * Math.PI) * 0.12; lleva(m.g, b, HOMBRO[i], 0.1, lado * (0.35 - k * 0.2)); m.cierra(suya ? (f < 0.4 ? 0.95 * U.suave(0.2, 0.36, f) : U.mez(0.95, 0.24, U.suave(0.72, 0.96, f))) : 0.24 + 0.06 * Math.sin(t * 1.7 + i));
+        const lleva1 = suya && f > d.momento && J.puno >= 0 ? 1 - U.suave(0.74, 0.92, f) : 0; m.p.visible = lleva1 > 0; if (lleva1 > 0) { m.p.scale.setScalar(lleva1 * (K.Mapa.campos[J.puno].luce ? 1.1 : 1)); m.p.material.color.copy(K.Mapa.campos[J.puno].punta).multiplyScalar(0.9); } }); return;
     }
-    let k = 0, vuelta = 0; if (J.golpeando) k = U.suave(0, 0.2, f) * (1 - U.suave(0.66, 1, f)); quieta(1).lerp(punta, k); if (id === 'guadana') vuelta = U.mez(-0.5, 0.05, k); lleva(q.g, b, HOMBRO2, d.largo, vuelta);
+    let k = 0, vuelta = 0; if (J.golpeando) k = U.suave(0, id === 'guadana' ? 0.16 : 0.2, f) * (1 - U.suave(0.66, 1, f));
+    if (id === 'guadana' && J.golpeando) { const a = J.giro - J.tajo(f), l = J.lejos() * 0.74, x = J.x - Math.sin(a) * l, z = J.z - Math.cos(a) * l; punta.set(x, K.Mapa.alto(x, z) + d.alto, z).applyMatrix4(camara.matrixWorldInverse); vuelta = U.mez(-0.5, 0.05 + J.tajo(f) * 0.35, k); } else if (id === 'guadana') vuelta = -0.5;
+    quieta(1).lerp(punta, k); lleva(q.g, b, HOMBRO2, d.largo, vuelta); agarra(id, q.g);
   };
 })();

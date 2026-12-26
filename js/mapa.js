@@ -66,7 +66,7 @@
     M.pasillo = (x, z) => { const q = pared(x, z), m = 0.7, L = LA.l; if (plaza(q.i, q.j) || (q.i === 12 && q.j === 11 && q.a > 1.6)) return false; const oe = q.a < m, es = q.a > L - m, no = q.b < m, su = q.b > L - m; return !((q.o && oe) || (q.e && es) || (q.n && no) || (q.s && su) || ((oe || es) && (no || su))); };
     /** Aparta un sitio de los setos, para que nada caiga dentro. */
     M.despega = (x, z) => { const q = pared(x, z), m = 0.75, L = LA.l; return [x + (q.o ? Math.max(0, m - q.a) : 0) - (q.e ? Math.max(0, q.a - L + m) : 0), z + (q.n ? Math.max(0, m - q.b) : 0) - (q.s ? Math.max(0, q.b - L + m) : 0)]; };
-    for (let i = 0; i < LA.nx; i++) for (let j = 0; j < LA.nz; j++) if (!plaza(i, j) && !(i === 12 && j === 11)) { const q = [der(i - 1, j), der(i, j), aba(i, j - 1), aba(i, j)]; if (q.filter(Boolean).length === 1) M.callejones.push([LA.x + (i + 0.5) * LA.l, LA.z + (j + 0.5) * LA.l, [1.57, -1.57, 0, 3.14][q.indexOf(true)] ]); }
+    for (let i = 0; i < LA.nx; i++) for (let j = 0; j < LA.nz; j++) if (!plaza(i, j) && !(i === 12 && j === 11)) { const q = [der(i - 1, j), der(i, j), aba(i, j - 1), aba(i, j)]; if (q.filter(Boolean).length === 1) M.callejones.push([LA.x + (i + 0.5) * LA.l, LA.z + (j + 0.5) * LA.l, [-1.57, 1.57, 3.14, 0][q.indexOf(true)] ]); }
   }
   /** ¿Lleva mata esa casilla del campo? Casi todos están llenos; los del laberinto solo tienen los pasillos. */
   M.lleva = (q, a, b) => !q.hay || q.hay(q.cx + (a + 0.5 - q.nx / 2) * M.PASO, q.cz + (b + 0.5 - q.nz / 2) * M.PASO);
